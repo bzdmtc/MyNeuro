@@ -6,6 +6,7 @@ const dot = $("dot"), statusEl = $("status"), tip = $("tip");
 const chipSent = $("chipSent"), chipIntent = $("chipIntent"), chipMs = $("chipMs");
 
 const params = new URLSearchParams(location.search);
+const displayMode = params.get("display") === "1";
 const apiBase = (params.get("api") || "").replace(/\/$/, "");
 const endpoint = (p) => `${apiBase}${p}`;
 const assetUrl = (p) => new URL(p, location.href).href;
@@ -305,8 +306,38 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") collapse();
 });
 
+/* ---------------- QQ display mode ---------------- */
+function connectDisplayWS() {
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  const ws = new WebSocket(`${proto}://${location.host}/ws/display`);
+  ws.onopen = () => {
+    statusEl.textContent = "QQ 已连接";
+    dot.classList.add("ok");
+  };
+  ws.onmessage = (e) => {
+    let d;
+    try { d = JSON.parse(e.data); } catch (_) { return; }
+    if (d.type !== "qq_message") return;
+    addMsg("user", d.text, `QQ · ${d.user || ""}`);
+    addMsg("bot", d.reply, `${d.assistant?.sentiment || ""} · ${d.latency_ms} ms`);
+    updateEmotion(d.user_emotion, d.assistant);
+    chipMs.textContent = `${d.latency_ms} ms`;
+    play(resolveAudio(d.audio_url));
+  };
+  ws.onclose = () => {
+    statusEl.textContent = "QQ 重连中";
+    dot.classList.remove("ok");
+    setTimeout(connectDisplayWS, 2000);
+  };
+  ws.onerror = () => { try { ws.close(); } catch (_) {} };
+}
+
 /* ---------------- boot ---------------- */
 initLive2D();
+if (displayMode) {
+  document.body.classList.add("display-mode");
+  connectDisplayWS();
+}
 parent.postMessage({ source: "live2d-assistant", type: "ready" }, "*");
 fetch(endpoint("/health")).then((r) => r.json()).then(() => {
   statusEl.textContent = "在线";

@@ -192,3 +192,12 @@ button.talk.recording { background: rgba(255, 92, 122, .14); border-color: #ff5c
   font-size: 10px;
   padding: 0 9px;
 }
+
+/* full-screen QQ display: hide the phone-side composer, give Live2D more room */
+body.display-mode .composer { display: none; }
+body.display-mode .stage { flex: 1 1 62%; }
+body.display-mode .chat { flex: 1 1 38%; }
+body.display-mode .bar { height: 54px; }
+body.display-mode .bubble { font-size: 14px; }
+body.display-mode .panel { border-radius: 0; border: 0; }
+body.display-mode .tip { font-size: 11px; }

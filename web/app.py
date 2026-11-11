@@ -6,6 +6,7 @@ Run:
 from __future__ import annotations
 
 import json
+import asyncio
 import os
 import subprocess
 import threading
@@ -15,12 +16,14 @@ from collections import defaultdict
 from pathlib import Path
 
 import requests
-from fastapi import FastAPI, File, Form, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, Form, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from openai import OpenAI
 from pydantic import BaseModel
+
+import qq_adapter
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = Path(__file__).resolve().parent
@@ -66,6 +69,51 @@ app.add_middleware(
 class ChatIn(BaseModel):
     text: str
     client_id: str = "default"
+
+
+class QQMockIn(BaseModel):
+    text: str
+    user: str = "手机用户"
+
+
+CONNECTIONS: list[WebSocket] = []
+
+
+async def broadcast(event: dict) -> None:
+    dead = []
+    for ws in list(CONNECTIONS):
+        try:
+            await ws.send_json(event)
+        except Exception:
+            dead.append(ws)
+    for ws in dead:
+        if ws in CONNECTIONS:
+            CONNECTIONS.remove(ws)
+
+
+async def handle_qq(msg: dict) -> dict:
+    """Run the same agent pipeline and push the result to the Web display."""
+    cid = f"qq:{msg.get('platform')}:{msg.get('user')}:{msg.get('group')}"
+    result = await asyncio.to_thread(pipeline, msg["text"], cid)
+    event = {
+        "type": "qq_message",
+        "platform": msg.get("platform"),
+        "group": msg.get("group", ""),
+        "user": msg.get("user", ""),
+        "text": msg["text"],
+        "reply": result["reply"],
+        "user_emotion": result["user"],
+        "assistant": result["assistant"],
+        "audio_url": result["audio_url"],
+        "latency_ms": result["latency_ms"],
+        "llm_backend": result.get("llm_backend", ""),
+    }
+    await broadcast(event)
+    if qq_adapter.configured():
+        event["qq_sent"] = await asyncio.to_thread(qq_adapter.reply, msg, result["reply"])
+    else:
+        event["qq_sent"] = False
+    return event
 
 
 def emotion(text: str) -> dict:
@@ -242,6 +290,73 @@ def health():
         "asr": ASR_URL,
         "tts": TTS_URL,
     }
+
+
+@app.post("/qq/mock")
+async def qq_mock(body: QQMockIn):
+    """Phone simulator: acts like an @ message and pushes to the Web display."""
+    msg = {
+        "platform": "qq_mock",
+        "group": "demo-group",
+        "user": body.user,
+        "text": body.text.strip(),
+        "msg_id": "",
+        "kind": "group",
+    }
+    if not msg["text"]:
+        return JSONResponse({"error": "empty text"}, status_code=400)
+    return await handle_qq(msg)
+
+
+@app.post("/qq/webhook")
+async def qq_webhook(request: Request, background: BackgroundTasks):
+    """QQ official bot webhook (Ed25519 validation included)."""
+    raw = await request.body()
+    try:
+        body = json.loads(raw)
+    except Exception:
+        return JSONResponse({"error": "bad json"}, status_code=400)
+    if body.get("op") == 13:
+        d = body.get("d") or {}
+        if not qq_adapter.configured():
+            return JSONResponse({"error": "QQ_APP_ID/QQ_CLIENT_SECRET not configured"}, status_code=500)
+        return qq_adapter.validation_response(d.get("event_ts", ""), d.get("plain_token", ""))
+
+    # Verify production callbacks when secret is configured.
+    sig = request.headers.get("X-Signature-Ed25519", "")
+    ts = request.headers.get("X-Signature-Timestamp", "")
+    if qq_adapter.configured() and sig and not qq_adapter.verify_webhook(ts, raw, sig):
+        return JSONResponse({"error": "bad signature"}, status_code=401)
+
+    msg = qq_adapter.parse_event(body)
+    if not msg:
+        return {"code": 0}
+    background.add_task(handle_qq, msg)
+    return {"code": 0}
+
+
+@app.websocket("/ws/display")
+async def ws_display(ws: WebSocket):
+    await ws.accept()
+    CONNECTIONS.append(ws)
+    try:
+        while True:
+            await ws.receive_text()
+    except WebSocketDisconnect:
+        pass
+    finally:
+        if ws in CONNECTIONS:
+            CONNECTIONS.remove(ws)
+
+
+@app.get("/qq/mock")
+def qq_mock_page():
+    return FileResponse(WEB / "static" / "qq_mock.html")
+
+
+@app.get("/display.html")
+def display_page():
+    return FileResponse(WEB / "static" / "display.html")
 
 
 @app.get("/")

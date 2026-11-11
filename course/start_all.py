@@ -75,6 +75,7 @@ SERVICES = {
         "exe": ROOT / ".envs" / "zlr" / "python.exe",
         "dir": ROOT / "web",
         "port": 11040,
+        "host": "0.0.0.0",
         "env": {},
         "timeout": 30,
     },
@@ -193,7 +194,7 @@ def main() -> None:
         err = open(LOGS / f"{name}.err.log", "ab")
         env = os.environ.copy()
         env.update({k: str(v) for k, v in svc["env"].items()})
-        cmd = [str(exe), "-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--port", str(svc["port"]), "--app-dir", str(svc["dir"])]
+        cmd = [str(exe), "-m", "uvicorn", "app:app", "--host", svc.get("host", "127.0.0.1"), "--port", str(svc["port"]), "--app-dir", str(svc["dir"])]
         p = subprocess.Popen(
             cmd,
             cwd=str(svc["dir"]),
