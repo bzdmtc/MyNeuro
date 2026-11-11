@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>宿主项目 · 小零悬浮助手</title>
+  <link rel="stylesheet" href="/static/host.css">
+</head>
+<body>
+  <header class="host-head">
+    <div class="logo">HOST</div>
+    <div>
+      <h1>这是一个宿主项目页面</h1>
+      <p>右下角的小球就是“小零”。点开聊天，右键模型收起；小球可拖到任意位置。</p>
+    </div>
+  </header>
+  <main class="host-grid">
+    <section class="card"><h2>宿主内容</h2><p>页面的标题、卡片、按钮都属于宿主项目，小零不会改它们的样式。</p></section>
+    <section class="card"><h2>嵌入方式</h2><pre>&lt;script src="/assistant/embed.js"
+        data-api=""&gt;&lt;/script&gt;</pre><p>换成别的项目时，把 <code>assistant/</code> 目录拷过去并改 <code>data-api</code> 即可。</p></section>
+    <section class="card"><h2>交互</h2><p>小球拖动 → 记忆位置；点击 → 展开 Live2D + 聊天；右键模型 / Esc → 收起。</p></section>
+    <section class="card"><h2>语音</h2><p>展开后按住“按住说话”；iframe 已带 <code>allow="microphone"</code>，需要浏览器授权。</p></section>
+  </main>
+  <script src="/assistant/embed.js" data-api="" data-panel-width="420" data-panel-height="640"></script>
+</body>
+</html>

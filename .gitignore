@@ -1,0 +1,54 @@
+# Python envs / caches
+.envs/
+.conda-pkgs/
+.pip-cache/
+.tmp/
+tmp/
+__pycache__/
+*.pyc
+
+# downloads / tools
+wheels/
+_downloads/
+tools/
+pages-*/
+*.zip
+
+# secrets & generated config
+.env
+ZerolanLiveRobot/resources/config.yaml
+ZerolanLiveRobot/resources/config.before-course.yaml
+
+# large assets (keep scripts, not blobs)
+ZerolanLiveRobot/resources/static/prompts/
+ZerolanLiveRobot/resources/static/models/
+course/models/
+course/data/raw/
+course/data/silver/
+course/logs/
+course/cache/
+.secrets/
+models/
+*.onnx
+*.safetensors
+*.pth
+*.ckpt
+docs/*.log
+pip-*/
+/data/
+course/data/*.jsonl
+tmp*
+course/third_party/
+.cache/
+web/audio/
+web/__pycache__/
+web/screenshot*.png
+web/test_*.json
+web/test_*.webm
+web/smoke.json
+web/.edge*/
+web/live2d*.png
+web/cdp_*.png
+web/cdp_*.json
+web/emo_test.json
+archive/

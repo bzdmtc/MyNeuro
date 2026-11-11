@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小零</title>
+  <link rel="stylesheet" href="frame.css">
+</head>
+<body>
+  <main class="panel" id="panel">
+    <header class="bar">
+      <div class="brand"><span class="dot" id="dot"></span><b>小零</b><span id="status">连接中</span></div>
+      <div class="actions">
+        <button id="collapse" class="icon" title="收起（也可右键模型）">—</button>
+      </div>
+    </header>
+
+    <section class="stage" id="stage">
+      <canvas id="live2d"></canvas>
+      <div class="chips">
+        <span class="chip" id="chipSent">情感 · -</span>
+        <span class="chip" id="chipIntent">意图 · -</span>
+        <span class="chip" id="chipMs">- ms</span>
+      </div>
+      <div class="tip" id="tip">右键模型收起 · 说话时口型同步</div>
+      <div class="ctx" id="ctxMenu"><button id="ctxCollapse">收起小零</button></div>
+    </section>
+
+    <section class="chat" id="chat">
+      <div class="msg bot"><div class="bubble">你好，我是小零。打字或按住说话，我都会回应。</div></div>
+    </section>
+
+    <section class="composer">
+      <div class="row">
+        <input id="text" type="text" maxlength="120" placeholder="和小零说点什么…" autocomplete="off">
+        <button id="send" class="primary">发送</button>
+      </div>
+      <div class="row">
+        <button id="talk" class="talk">🎙 按住说话</button>
+        <label class="upload" title="没有麦克风时上传音频">
+          音频
+          <input id="file" type="file" accept="audio/*" hidden>
+        </label>
+      </div>
+      <div class="hint" id="hint">按住说话，松开后自动识别并回答</div>
+      <div class="micHelp" id="micHelp"></div>
+    </section>
+  </main>
+  <audio id="player" preload="auto" crossorigin="anonymous"></audio>
+  <script src="assets/vendor/live2dcubismcore.min.js"></script>
+  <script src="assets/vendor/pixi.min.js"></script>
+  <script src="assets/vendor/cubism4.min.js"></script>
+  <script src="frame.js"></script>
+</body>
+</html>
