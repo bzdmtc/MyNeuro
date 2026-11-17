@@ -34,6 +34,7 @@ def venv_python(env_name: str) -> Path:
     for candidate in (
         ROOT / ".venv" / "Scripts" / "python.exe",
         ROOT / ".envs" / env_name / "Scripts" / "python.exe",
+        ROOT / ".envs" / env_name / "python.exe",
     ):
         if candidate.is_file():
             return candidate
