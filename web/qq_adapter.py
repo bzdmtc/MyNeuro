@@ -18,6 +18,7 @@ import os
 import re
 import threading
 import time
+from pathlib import Path
 
 import requests
 try:
@@ -26,6 +27,24 @@ try:
 except ImportError:  # QQ webhook validation needs cryptography; mock still works
     InvalidSignature = Exception
     Ed25519PrivateKey = None
+
+def _load_env_file() -> None:
+    """Load .secrets/qq.env (KEY=VALUE) before reading credentials."""
+    env_file = Path(__file__).resolve().parents[1] / ".secrets" / "qq.env"
+    if not env_file.is_file():
+        return
+    try:
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+    except Exception as exc:  # noqa: BLE001
+        print(f"qq env load failed: {exc}", flush=True)
+
+
+_load_env_file()
 
 APP_ID = os.environ.get("QQ_APP_ID", "").strip()
 CLIENT_SECRET = os.environ.get("QQ_CLIENT_SECRET", "").strip()

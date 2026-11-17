@@ -58,3 +58,4 @@ archive/
 # desktop pet
 desktop/node_modules/
 desktop/dist/
+web/data/

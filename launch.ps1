@@ -81,10 +81,17 @@ if ($lan) {
 } else {
     Write-Host "  手机模拟 QQ   http://<本机局域网IP>:11040/qq/mock"
 }
-if ($env:QQ_APP_ID -and $env:QQ_CLIENT_SECRET) {
-    Write-Host "  QQ 机器人     已配置（webhook: /qq/webhook）" -ForegroundColor Green
+$qqConfigured = $false
+try {
+    $st = Invoke-RestMethod 'http://127.0.0.1:11040/api/status' -TimeoutSec 3
+    $qqConfigured = [bool]$st.qq.configured
+} catch { }
+if ($qqConfigured) {
+    Write-Host "  QQ 机器人     已配置（回调路径 /qq/webhook）" -ForegroundColor Green
+    Write-Host "  QQ 需要公网 HTTPS 能访问 11040；本机可用 SakuraFrp 等内网穿透" -ForegroundColor DarkGray
 } else {
-    Write-Host "  QQ 机器人     未配置，当前为模拟模式；配置见 docs/需求与约束.md" -ForegroundColor Yellow
+    Write-Host "  QQ 机器人     未配置（模拟模式）：复制 web\qq.env.example 到 .secrets\qq.env 填 AppID/Secret" -ForegroundColor Yellow
+    Write-Host "  配置后需重启服务，并在 QQ 开放平台填公网回调 https://<域名>/qq/webhook" -ForegroundColor DarkGray
 }
 
 if (-not $NoBrowser) {
