@@ -10,6 +10,8 @@ const displayMode = params.get("display") === "1";
 const apiBase = (params.get("api") || "").replace(/\/$/, "");
 const endpoint = (p) => `${apiBase}${p}`;
 const assetUrl = (p) => new URL(p, location.href).href;
+const charMode = params.get("mode") === "char";
+if (charMode) document.body.classList.add("char-mode");
 
 const clientId = localStorage.getItem("zlr_client") || (() => {
   const id = "c_" + Math.random().toString(36).slice(2, 10);
@@ -201,6 +203,122 @@ fileInput.onchange = () => {
   fileInput.value = "";
 };
 
+/* ---------------- 军师：图片/视频 → 文字 → 建议 ---------------- */
+const drawer = $("drawer"), analyzeBtn = $("analyzeBtn"), drawerClose = $("drawerClose");
+const mediaInput = $("media"), thumb = $("thumb"), dropText = $("dropText");
+const doAnalyzeBtn = $("doAnalyze"), resultEl = $("result");
+const ctxTime = $("ctxTime"), ctxRelation = $("ctxRelation"), ctxHistory = $("ctxHistory"), ctxNote = $("ctxNote");
+const resEmo = $("resEmo"), resScene = $("resScene"), resAdvice = $("resAdvice"), resReply = $("resReply");
+const resOcr = $("resOcr"), resMs = $("resMs"), copyReply = $("copyReply"), replayAdvice = $("replayAdvice");
+
+let mediaFile = null, lastAudio = null, analyzing = false;
+
+function localNow() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+ctxTime.value = localNow();
+
+function openDrawer() {
+  drawer.classList.add("open");
+  drawer.setAttribute("aria-hidden", "false");
+  analyzeBtn.classList.add("on");
+}
+function closeDrawer() {
+  drawer.classList.remove("open");
+  drawer.setAttribute("aria-hidden", "true");
+  analyzeBtn.classList.remove("on");
+}
+analyzeBtn.onclick = () => (drawer.classList.contains("open") ? closeDrawer() : openDrawer());
+drawerClose.onclick = closeDrawer;
+
+mediaInput.onchange = () => {
+  const f = mediaInput.files && mediaInput.files[0];
+  if (!f) return;
+  mediaFile = f;
+  const isVideo = /^video\//.test(f.type) || /\.(mp4|mov|webm|mkv|avi|m4v)$/i.test(f.name);
+  $("drop").classList.add("has-media");
+  if (isVideo) {
+    thumb.hidden = true;
+    dropText.innerHTML = `已选择视频：${f.name}<br><i>将抽 6 帧识别文字，约 10–20 秒</i>`;
+  } else {
+    const url = URL.createObjectURL(f);
+    thumb.src = url;
+    thumb.hidden = false;
+    dropText.innerHTML = `已选择图片：${f.name}<br><i>点击可重新选择</i>`;
+  }
+  resultEl.hidden = true;
+};
+
+function renderResult(d) {
+  resEmo.textContent = `对方 · ${d.sentiment} ${Math.round((d.confidence || 0) * 100)}%`;
+  resScene.textContent = d.scene || "";
+  resAdvice.textContent = d.advice || "";
+  resReply.textContent = d.reply || d.say || "";
+  resOcr.textContent = d.ocr_text || d.ocr_error || "（未识别到文字）";
+  resMs.textContent = `OCR ${d.ocr_ms} ms · DeepSeek ${d.llm_ms} ms · 共 ${d.latency_ms} ms`;
+  resultEl.hidden = false;
+}
+
+async function runAnalyze() {
+  if (analyzing) return;
+  if (!mediaFile) {
+    hint.textContent = "先选一张聊天截图或一段视频";
+    hint.style.color = "#ffb0bd";
+    return;
+  }
+  analyzing = true;
+  doAnalyzeBtn.disabled = true;
+  doAnalyzeBtn.textContent = "分析中…（约 5–10 秒）";
+  try {
+    const fd = new FormData();
+    fd.append("file", mediaFile, mediaFile.name);
+    fd.append("time_text", ctxTime.value.trim());
+    fd.append("relation", ctxRelation.value);
+    fd.append("history", ctxHistory.value.trim());
+    fd.append("note", ctxNote.value.trim());
+    fd.append("client_id", clientId);
+    const r = await fetch(endpoint("/api/analyze"), { method: "POST", body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.statusText);
+    renderResult(d);
+    addMsg("user", "【场景分析】" + (d.scene || mediaFile.name), "军师");
+    addMsg("bot", d.say || d.reply || "（没有生成建议）", `对方 ${d.sentiment} · ${d.latency_ms} ms`);
+    updateEmotion({ sentiment: d.sentiment, intent: "军师" }, { sentiment: d.sentiment });
+    chipSent.textContent = "对方 · " + d.sentiment;
+    chipIntent.textContent = "军师建议";
+    chipIntent.title = d.advice || "";
+    applyEmotion(d.sentiment);
+    playAction(d.action);
+    lastAudio = resolveAudio(d.audio_url);
+    play(lastAudio);
+    chipMs.textContent = d.latency_ms + " ms";
+    // 让出画面：读完建议后自动收起抽屉，露出小零边播报边做动作
+    setTimeout(() => { if (drawer.classList.contains("open")) closeDrawer(); }, 1600);
+  } catch (e) {
+    hint.textContent = "分析失败：" + e.message;
+    hint.style.color = "#ffb0bd";
+  } finally {
+    analyzing = false;
+    doAnalyzeBtn.disabled = false;
+    doAnalyzeBtn.textContent = "开始分析";
+  }
+}
+doAnalyzeBtn.onclick = runAnalyze;
+
+copyReply.onclick = async () => {
+  const text = resReply.textContent || "";
+  try {
+    await navigator.clipboard.writeText(text);
+    copyReply.textContent = "已复制";
+    setTimeout(() => (copyReply.textContent = "复制"), 1200);
+  } catch (_) {
+    copyReply.textContent = "复制失败";
+  }
+};
+replayAdvice.onclick = () => play(lastAudio);
+
 /* ---------------- Live2D ---------------- */
 let app = null, model = null, core = null, currentEmotion = "平静";
 let emotionTarget = {}, mouth = 0, speaking = false;
@@ -218,6 +336,18 @@ function applyEmotion(name) {
   currentEmotion = EMO[name] ? name : "平静";
   emotionTarget = EMO[currentEmotion];
   if (model) { try { model.motion("Idle"); } catch (_) {} }
+}
+function playAction(action) {
+  if (!model) return;
+  const map = {
+    nod: ["TapBody", 0],
+    smile: ["Idle", 1],
+    surprise: ["TapBody", 0],
+    serious: ["Idle", 6],
+    sad: ["Idle", 4],
+  };
+  const [group, index] = map[action] || ["Idle", 0];
+  try { model.motion(group, index); } catch (_) {}
 }
 function setParam(id, v) { try { core.setParameterValueById(id, v); } catch (_) {} }
 
@@ -292,6 +422,7 @@ $("collapse").onclick = collapse;
 const ctxMenu = $("ctxMenu");
 $("stage").addEventListener("contextmenu", (e) => {
   e.preventDefault();
+  if (charMode) { collapse(); return; }
   const x = Math.min(e.clientX, window.innerWidth - 126);
   const y = Math.min(e.clientY, window.innerHeight - 48);
   ctxMenu.style.left = Math.max(6, x) + "px";
@@ -303,7 +434,29 @@ document.addEventListener("pointerdown", (e) => {
   if (!ctxMenu.contains(e.target)) ctxMenu.style.display = "none";
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") collapse();
+  if (e.key !== "Escape") return;
+  if (drawer.classList.contains("open")) { closeDrawer(); return; }
+  collapse();
+});
+
+/* ---------------- 宿主页桥接（character 模式） ---------------- */
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || d.source !== "l2d-host") return;
+  if (d.type === "emotion" && d.sentiment) applyEmotion(d.sentiment);
+  if (d.type === "action" && d.action) playAction(d.action);
+  if (d.type === "speak" && d.audio_url) {
+    lastAudio = resolveAudio(d.audio_url);
+    play(lastAudio);
+  }
+  if (d.type === "express") {
+    if (d.sentiment) applyEmotion(d.sentiment);
+    if (d.action) playAction(d.action);
+    if (d.audio_url) {
+      lastAudio = resolveAudio(d.audio_url);
+      play(lastAudio);
+    }
+  }
 });
 
 /* ---------------- QQ display mode ---------------- */
@@ -334,6 +487,17 @@ function connectDisplayWS() {
 
 /* ---------------- boot ---------------- */
 initLive2D();
+
+if (params.get("tab") === "analyze") setTimeout(openDrawer, 320);
+if (params.get("debug") === "1") {
+  setTimeout(() => {
+    const r = drawer.getBoundingClientRect();
+    const p = $("panel").getBoundingClientRect();
+    const b = analyzeBtn.getBoundingClientRect();
+    document.title = `DBG drawer=${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)} panel=${Math.round(p.width)}x${Math.round(p.height)} btn=${Math.round(b.left)},${Math.round(b.width)}`;
+  }, 1500);
+}
+
 if (displayMode) {
   document.body.classList.add("display-mode");
   connectDisplayWS();

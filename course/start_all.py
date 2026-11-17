@@ -22,23 +22,53 @@ PIDS = LOGS / "pids.json"
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
 
+MODELS = ROOT / "course" / "models"
+SENSEVOICE_MODEL = MODELS / "sensevoice" / "model.int8.onnx"
+ROBERTA4_MODEL = MODELS / "roberta4_affect.onnx"
+COSY_MODEL = ROOT / "course" / "third_party" / "CosyVoice" / "pretrained_models" / "CosyVoice2-0.5B"
+LOCAL_LLM_MODEL = MODELS / "Qwen2.5-3B-Instruct"
+
+# Laptop/desktop share one template: use the repo-local .venv when present,
+# otherwise keep the original per-service envs on the desktop machine.
+def venv_python(env_name: str) -> Path:
+    for candidate in (
+        ROOT / ".venv" / "Scripts" / "python.exe",
+        ROOT / ".envs" / env_name / "Scripts" / "python.exe",
+    ):
+        if candidate.is_file():
+            return candidate
+    return ROOT / ".envs" / env_name / "Scripts" / "python.exe"
+
+
+def service_available(name: str) -> bool:
+    if name == "asr" and not SENSEVOICE_MODEL.is_file():
+        print(f"[skip] asr: {SENSEVOICE_MODEL} not found; run download_model.py")
+        return False
+    if name == "tts-cosy" and not COSY_MODEL.is_dir():
+        print(f"[skip] tts-cosy: {COSY_MODEL} not found")
+        return False
+    if name == "local-llm" and not LOCAL_LLM_MODEL.is_dir():
+        print(f"[skip] local-llm: {LOCAL_LLM_MODEL} not found")
+        return False
+    return True
+
 SERVICES = {
     "asr": {
-        "exe": ROOT / ".envs" / "asr" / "Scripts" / "python.exe",
+        "exe": venv_python("asr"),
         "dir": ROOT / "course" / "services" / "asr_service",
         "port": 11001,
         "env": {},
         "timeout": 30,
     },
     "tts-edge": {
-        "exe": ROOT / ".envs" / "asr" / "Scripts" / "python.exe",
+        "exe": venv_python("asr"),
         "dir": ROOT / "course" / "services" / "tts_service",
         "port": 11004,
         "env": {},
         "timeout": 30,
     },
     "tts-cosy": {
-        "exe": ROOT / ".envs" / "cosy" / "Scripts" / "python.exe",
+        "exe": venv_python("cosy"),
         "dir": ROOT / "course" / "services" / "tts_cosy_service",
         "port": 11005,
         "env": {
@@ -48,7 +78,7 @@ SERVICES = {
         "timeout": 90,
     },
     "local-llm": {
-        "exe": ROOT / ".envs" / "cosy" / "Scripts" / "python.exe",
+        "exe": venv_python("cosy"),
         "dir": ROOT / "course" / "services" / "local_llm_service",
         "port": 11435,
         "env": {
@@ -58,21 +88,21 @@ SERVICES = {
         "timeout": 180,
     },
     "emotion": {
-        "exe": ROOT / ".envs" / "asr" / "Scripts" / "python.exe",
+        "exe": venv_python("asr"),
         "dir": ROOT / "course" / "services" / "emotion_service",
         "port": 11020,
         "env": {"EMOTION_BACKEND": "hybrid4"},
         "timeout": 30,
     },
     "dashboard": {
-        "exe": ROOT / ".envs" / "asr" / "Scripts" / "python.exe",
+        "exe": venv_python("asr"),
         "dir": ROOT / "course" / "services" / "dashboard",
         "port": 11030,
         "env": {},
         "timeout": 30,
     },
     "web": {
-        "exe": ROOT / ".envs" / "zlr" / "python.exe",
+        "exe": venv_python("zlr"),
         "dir": ROOT / "web",
         "port": 11040,
         "host": "0.0.0.0",
@@ -165,11 +195,46 @@ def stop_all() -> None:
     PIDS.unlink(missing_ok=True)
 
 
+def load_qq_env() -> None:
+    path = ROOT / ".secrets" / "qq.env"
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip())
+
+
+def start_qq_ws(pids: dict) -> None:
+    if not (os.environ.get("QQ_APP_ID") and os.environ.get("QQ_CLIENT_SECRET")):
+        print("[skip] qq-ws: no QQ credentials")
+        return
+    bot = ROOT / "course" / "services" / "qq_ws_service" / "bot.py"
+    if not bot.is_file():
+        print("[skip] qq-ws: bot.py missing")
+        return
+    out = open(LOGS / "qq_ws.out.log", "ab")
+    err = open(LOGS / "qq_ws.err.log", "ab")
+    p = subprocess.Popen(
+        [str(venv_python("zlr")), str(bot)],
+        cwd=str(ROOT),
+        env=os.environ.copy(),
+        stdout=out,
+        stderr=err,
+        creationflags=CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP,
+    )
+    pids["qq-ws"] = p.pid
+    print(f"[start] qq-ws pid={p.pid}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stop", action="store_true")
     ap.add_argument("--only", default="", help="start one service, e.g. web")
     args = ap.parse_args()
+    load_qq_env()
     if args.stop:
         stop_all()
         return
@@ -183,6 +248,8 @@ def main() -> None:
             pids = {}
     services = {k: v for k, v in SERVICES.items() if not args.only or k == args.only}
     for name, svc in services.items():
+        if not service_available(name):
+            continue
         exe = svc["exe"]
         if not Path(exe).is_file():
             print(f"[skip] {name}: missing {exe}")
@@ -194,7 +261,14 @@ def main() -> None:
         err = open(LOGS / f"{name}.err.log", "ab")
         env = os.environ.copy()
         env.update({k: str(v) for k, v in svc["env"].items()})
+
+        if name == "emotion" and not ROBERTA4_MODEL.is_file():
+            # No affect model on this machine: the sidecar falls back to rules.
+            env["EMOTION_BACKEND"] = "rules"
+            print("[skip] emotion: roberta4_affect.onnx not found, backend=rules")
+        
         cmd = [str(exe), "-m", "uvicorn", "app:app", "--host", svc.get("host", "127.0.0.1"), "--port", str(svc["port"]), "--app-dir", str(svc["dir"])]
+
         p = subprocess.Popen(
             cmd,
             cwd=str(svc["dir"]),
@@ -222,9 +296,14 @@ def main() -> None:
         else:
             print(f"[FAIL] {name} {svc['port']} not healthy in {svc['timeout']}s")
 
+    if not args.only:
+        start_qq_ws(pids)
+        PIDS.write_text(json.dumps(pids, ensure_ascii=False, indent=2), encoding="utf-8")
+
     print("dashboard: http://127.0.0.1:11030")
     print("stop: python course\\start_all.py --stop")
 
 
 if __name__ == "__main__":
     main()
+

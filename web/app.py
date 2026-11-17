@@ -8,7 +8,9 @@ from __future__ import annotations
 import json
 import asyncio
 import os
+import shutil
 import subprocess
+import tempfile
 import threading
 import time
 import uuid
@@ -281,6 +283,230 @@ async def voice_chat(audio: UploadFile = File(...), client_id: str = Form("defau
     return result
 
 
+# ---------------- scene analysis: image/video -> OCR -> advice (军师) ----------------
+
+MEDIA_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v"}
+VIDEO_EXTS = {".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v"}
+SENTIMENTS = ("开心", "平静", "生气", "惊讶", "难过")
+ACTIONS = ("nod", "smile", "surprise", "serious", "sad")
+
+ANALYST_SYSTEM = (
+    "你是“小零”，用户身边的社交/恋爱军师。用户会给你聊天截图或视频中识别出的文字，"
+    "以及场景信息（时间、关系、对话历史、补充说明）。你要判断对话中另一方此刻的情绪，"
+    "并给出用户能直接说出口的回复建议。"
+    "只依据给定信息推断，不要编造没出现的事实；信息不足时直说“信息有点少”。"
+    "不要使用 PUA、操控或贬低对方的话术，建议要真诚、可执行。"
+    "若文字里同时有生气和委屈/失落，优先判为“难过”（表面生气、底层委屈）。"
+)
+
+_OCR_ENGINE = None
+_OCR_LOCK = threading.Lock()
+
+
+def ocr_lines(path: Path, limit: int = 40) -> list[str]:
+    """OCR one image; returns unique non-empty lines."""
+    global _OCR_ENGINE
+    with _OCR_LOCK:
+        if _OCR_ENGINE is None:
+            from rapidocr_onnxruntime import RapidOCR
+
+            _OCR_ENGINE = RapidOCR()
+        result, _ = _OCR_ENGINE(str(path))
+    lines: list[str] = []
+    for item in result or []:
+        text = (item[1] or "").strip()
+        if text and text not in lines:
+            lines.append(text)
+    return lines[:limit]
+
+
+def extract_frames(video: Path, out_dir: Path, limit: int = 6) -> list[Path]:
+    """Sample one frame every 2s (max `limit` frames) through ffmpeg."""
+    pattern = out_dir / "frame_%02d.jpg"
+    subprocess.run(
+        [str(FFMPEG), "-y", "-loglevel", "error", "-i", str(video),
+         "-vf", "fps=1/2,scale='min(1280,iw)':-2",
+         "-frames:v", str(limit), str(pattern)],
+        capture_output=True,
+        timeout=120,
+    )
+    return sorted(out_dir.glob("frame_*.jpg"))
+
+
+def media_text(path: Path, workdir: Path) -> tuple[str, int]:
+    """Return (ocr_text, frames_used)."""
+    if path.suffix.lower() in VIDEO_EXTS:
+        frames = extract_frames(path, workdir)
+        lines: list[str] = []
+        for frame in frames:
+            for line in ocr_lines(frame):
+                if line not in lines:
+                    lines.append(line)
+        return "\n".join(lines), len(frames)
+    return "\n".join(ocr_lines(path)), 1
+
+
+def build_analyst_prompt(ocr_text: str, time_text: str, relation: str, history: str, note: str) -> str:
+    return (
+        "[场景信息]\n"
+        f"时间：{time_text or '未提供'}\n"
+        f"关系：{relation or '未提供'}\n"
+        f"补充：{note or '无'}\n"
+        f"对话历史：\n{history or '无'}\n\n"
+        "[画面识别文字]\n"
+        f"{ocr_text or '（未识别到文字，只能依据场景信息）'}\n\n"
+        "请只输出 JSON，字段如下：\n"
+        '{"scene":"一句话场景概括，≤30字","sentiment":"开心|平静|生气|惊讶|难过",'
+        '"confidence":0到1的小数,"advice":"2-3句分析+具体策略，口语化","say":"小零要读出来的话，'
+        '≤60字，包含一句可直接发的回复","reply":"可直接复制发送的一句话，≤40字",'
+        '"action":"nod|smile|surprise|serious|sad"}'
+    )
+
+
+def sidecar_hint(data: dict) -> tuple[str, str, float]:
+    sent = data.get("sentiment") if data.get("sentiment") in SENTIMENTS else "平静"
+    try:
+        conf = max(0.0, min(1.0, float(data.get("confidence", 0.6))))
+    except Exception:  # noqa: BLE001
+        conf = 0.6
+    action = data.get("action") if data.get("action") in ACTIONS else {
+        "开心": "smile", "生气": "serious", "惊讶": "surprise", "难过": "sad", "平静": "nod",
+    }[sent]
+    return sent, action, conf
+
+
+@app.post("/api/analyze")
+async def analyze_media(
+    file: UploadFile = File(...),
+    time_text: str = Form(""),
+    relation: str = Form(""),
+    history: str = Form(""),
+    note: str = Form(""),
+    client_id: str = Form("default"),
+):
+    if client is None:
+        return JSONResponse({"error": "DeepSeek key missing: .secrets/deepseek.key"}, status_code=503)
+    t0 = time.perf_counter()
+    raw = await file.read()
+    if not raw:
+        return JSONResponse({"error": "空文件"}, status_code=400)
+    if len(raw) > 80 * 1024 * 1024:
+        return JSONResponse({"error": "文件超过 80 MB，请压缩或截取片段"}, status_code=413)
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in MEDIA_EXTS:
+        return JSONResponse({"error": f"不支持的格式：{ext or '未知'}"}, status_code=415)
+
+    work = Path(tempfile.mkdtemp(prefix="analyze_", dir=str(AUDIO)))
+    src = work / f"input{ext}"
+    src.write_bytes(raw)
+    ocr_error = ""
+    frames = 0
+    try:
+        try:
+            ocr_text, frames = media_text(src, work)
+        except Exception as exc:  # noqa: BLE001
+            ocr_text, ocr_error = "", str(exc)[:200]
+        ocr_ms = round((time.perf_counter() - t0) * 1000)
+
+        prompt = build_analyst_prompt(ocr_text, time_text, relation, history, note)
+        messages = [
+            {"role": "system", "content": ANALYST_SYSTEM},
+            {"role": "user", "content": prompt},
+        ]
+        llm_t0 = time.perf_counter()
+        try:
+            resp = client.chat.completions.create(
+                model=MODEL,
+                messages=messages,
+                temperature=0.4,
+                max_tokens=600,
+                timeout=40,
+                response_format={"type": "json_object"},
+            )
+            content = (resp.choices[0].message.content or "{}").strip()
+            if content.startswith("```"):
+                content = content.strip("`")
+                content = content.split("\n", 1)[1] if "\n" in content else content
+            data = json.loads(content)
+        except Exception as exc:  # noqa: BLE001
+            return JSONResponse({"error": f"分析失败：{str(exc)[:200]}"}, status_code=502)
+        llm_ms = round((time.perf_counter() - llm_t0) * 1000)
+
+        sent, action, conf = sidecar_hint(data)
+        say = (data.get("say") or data.get("reply") or "").strip()
+        audio = tts(say, sent) if say else None
+        total_ms = round((time.perf_counter() - t0) * 1000)
+        return {
+            "ok": True,
+            "ocr_text": ocr_text,
+            "ocr_error": ocr_error,
+            "frames": frames,
+            "scene": (data.get("scene") or "").strip(),
+            "sentiment": sent,
+            "confidence": round(conf, 2),
+            "advice": (data.get("advice") or "").strip(),
+            "say": say,
+            "reply": (data.get("reply") or "").strip(),
+            "action": action,
+            "audio_url": audio,
+            "ocr_ms": ocr_ms,
+            "llm_ms": llm_ms,
+            "latency_ms": total_ms,
+        }
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+PET_LOCK = threading.Lock()
+PET_EVENTS: list[dict] = []
+PET_SEQ = 0
+PET_LAST = 0.0
+
+
+class PetSay(BaseModel):
+    sentiment: str = "平静"
+    action: str = "nod"
+    audio_url: str | None = None
+    text: str = ""
+
+
+@app.post("/api/pet/say")
+def pet_say(body: PetSay):
+    """浏览器把「要念的话 + 表情 + 动作」推给桌宠，桌宠轮询取走。"""
+    global PET_SEQ
+    with PET_LOCK:
+        PET_SEQ += 1
+        PET_EVENTS.append({"id": PET_SEQ, **body.model_dump()})
+        del PET_EVENTS[:-50]
+    return {"ok": True, "id": PET_SEQ}
+
+
+@app.get("/api/pet/events")
+def pet_events(after: int = 0):
+    global PET_LAST
+    with PET_LOCK:
+        PET_LAST = time.time()
+        return {"events": [e for e in PET_EVENTS if e["id"] > after], "last": PET_SEQ}
+
+
+@app.get("/api/status")
+def status():
+    targets = {
+        "asr": "http://127.0.0.1:11001/health",
+        "tts": "http://127.0.0.1:11004/health",
+        "emotion": "http://127.0.0.1:11020/health",
+    }
+    out = {}
+    for name, url in targets.items():
+        try:
+            out[name] = requests.get(url, timeout=1.5).json()
+        except Exception as exc:  # noqa: BLE001
+            out[name] = {"status": "down", "error": str(exc)[:80]}
+    out["web"] = {"status": "ok"}
+    out["pet"] = {"status": "ok" if time.time() - PET_LAST < 12 else "down"}
+    return out
+
+
 @app.get("/health")
 def health():
     return {
@@ -361,7 +587,7 @@ def display_page():
 
 @app.get("/")
 def index():
-    return FileResponse(WEB / "static" / "index.html")
+    return FileResponse(WEB / "static" / "index.html", headers={"Cache-Control": "no-store"})
 
 
 app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
