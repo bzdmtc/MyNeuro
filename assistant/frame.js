@@ -6,6 +6,7 @@ const dot = $("dot"), statusEl = $("status"), tip = $("tip");
 const chipSent = $("chipSent"), chipIntent = $("chipIntent"), chipMs = $("chipMs");
 
 const params = new URLSearchParams(location.search);
+const displayMode = params.get("display") === "1";
 const apiBase = (params.get("api") || "").replace(/\/$/, "");
 const endpoint = (p) => `${apiBase}${p}`;
 const assetUrl = (p) => new URL(p, location.href).href;
@@ -458,8 +459,35 @@ window.addEventListener("message", (e) => {
   }
 });
 
+/* ---------------- QQ display mode ---------------- */
+function connectDisplayWS() {
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  const ws = new WebSocket(`${proto}://${location.host}/ws/display`);
+  ws.onopen = () => {
+    statusEl.textContent = "QQ 已连接";
+    dot.classList.add("ok");
+  };
+  ws.onmessage = (e) => {
+    let d;
+    try { d = JSON.parse(e.data); } catch (_) { return; }
+    if (d.type !== "qq_message") return;
+    addMsg("user", d.text, `QQ · ${d.user || ""}`);
+    addMsg("bot", d.reply, `${d.assistant?.sentiment || ""} · ${d.latency_ms} ms`);
+    updateEmotion(d.user_emotion, d.assistant);
+    chipMs.textContent = `${d.latency_ms} ms`;
+    play(resolveAudio(d.audio_url));
+  };
+  ws.onclose = () => {
+    statusEl.textContent = "QQ 重连中";
+    dot.classList.remove("ok");
+    setTimeout(connectDisplayWS, 2000);
+  };
+  ws.onerror = () => { try { ws.close(); } catch (_) {} };
+}
+
 /* ---------------- boot ---------------- */
 initLive2D();
+
 if (params.get("tab") === "analyze") setTimeout(openDrawer, 320);
 if (params.get("debug") === "1") {
   setTimeout(() => {
@@ -468,6 +496,11 @@ if (params.get("debug") === "1") {
     const b = analyzeBtn.getBoundingClientRect();
     document.title = `DBG drawer=${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)},${Math.round(r.height)} panel=${Math.round(p.width)}x${Math.round(p.height)} btn=${Math.round(b.left)},${Math.round(b.width)}`;
   }, 1500);
+}
+
+if (displayMode) {
+  document.body.classList.add("display-mode");
+  connectDisplayWS();
 }
 parent.postMessage({ source: "live2d-assistant", type: "ready" }, "*");
 fetch(endpoint("/health")).then((r) => r.json()).then(() => {

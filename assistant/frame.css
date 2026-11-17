@@ -194,6 +194,7 @@ button.talk.recording { background: rgba(255, 92, 122, .14); border-color: #ff5c
   padding: 0 9px;
 }
 
+
 /* ---------------- 场景分析抽屉 ---------------- */
 .drawer {
   position: absolute;
@@ -310,3 +311,14 @@ body.char-mode .tip,
 body.char-mode .drawer { display: none; }
 body.char-mode .stage { border-radius: 16px; overflow: hidden; background: transparent; }
 body.char-mode #live2d { filter: drop-shadow(0 8px 26px rgba(0,0,0,.35)); }
+
+
+/* full-screen QQ display: hide the phone-side composer, give Live2D more room */
+body.display-mode .composer { display: none; }
+body.display-mode .stage { flex: 1 1 62%; }
+body.display-mode .chat { flex: 1 1 38%; }
+body.display-mode .bar { height: 54px; }
+body.display-mode .bubble { font-size: 14px; }
+body.display-mode .panel { border-radius: 0; border: 0; }
+body.display-mode .tip { font-size: 11px; }
+

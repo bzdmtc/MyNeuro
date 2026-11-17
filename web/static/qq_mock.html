@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>手机端 · @小零</title>
+  <style>
+    :root { --bg:#0b0d12; --panel:#151a25; --line:#2a3347; --text:#e8ebf2; --muted:#8b93a7; --accent:#5b8cff; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; padding:18px; overflow-x:hidden; background:radial-gradient(600px 400px at 50% 0%,#1b2540,#0b0d12 60%); color:var(--text); font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; }
+    .head { text-align:center; margin:8px 0 18px; }
+    .head h1 { font-size:20px; margin:0 0 6px; }
+    .head p { color:var(--muted); font-size:12px; margin:0; }
+    .card { width:calc(100vw - 44px); max-width:430px; margin:0 auto; overflow:hidden; background:rgba(21,26,37,.95); border:1px solid var(--line); border-radius:16px; padding:14px; }
+    .label { font-size:12px; color:var(--muted); margin-bottom:6px; }
+    .composer { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; min-width:0; width:100%; }
+    input { width:100%; min-width:0; height:44px; border-radius:10px; border:1px solid var(--line); background:#0d1119; color:var(--text); padding:0 12px; font-size:14px; outline:none; }
+    input:focus { border-color:var(--accent); }
+    button { flex:0 0 auto; height:44px; border:0; border-radius:10px; background:linear-gradient(135deg,#3f6ee0,#5b8cff); color:#fff; padding:0 16px; font-size:14px; cursor:pointer; }
+    button:disabled { opacity:.5; }
+    .at { font-size:11px; color:var(--accent); margin-top:8px; }
+    .result { margin-top:14px; display:none; }
+    .bubble { padding:10px 12px; border-radius:12px; background:#1a2130; border:1px solid var(--line); font-size:13px; line-height:1.6; white-space:pre-wrap; }
+    .meta { font-size:10px; color:var(--muted); margin:5px 0 10px; }
+    .link { display:block; text-align:center; margin-top:18px; color:var(--muted); font-size:12px; }
+    .err { color:#ff9faf; font-size:12px; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <h1>手机端 · 模拟 QQ 群</h1>
+    <p>输入后 @小零，电脑上的 Live2D 会同步说话、做表情</p>
+  </div>
+  <div class="card">
+    <div class="label">群消息（自动带 @小零）</div>
+    <div class="composer">
+      <input id="text" placeholder="今天工作有点累…" maxlength="120" autocomplete="off">
+      <button id="send">发送</button>
+    </div>
+    <div class="at">@小零 会收到这条消息</div>
+    <div class="err" id="err"></div>
+    <div class="result" id="result">
+      <div class="bubble" id="reply"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+    <a class="link" href="/display.html" target="_blank">在电脑上打开展示页 →</a>
+  </div>
+  <script>
+    const input = document.getElementById('text');
+    const btn = document.getElementById('send');
+    const err = document.getElementById('err');
+    const result = document.getElementById('result');
+    const reply = document.getElementById('reply');
+    const meta = document.getElementById('meta');
+
+    async function send() {
+      const text = input.value.trim();
+      if (!text) return;
+      btn.disabled = true;
+      err.textContent = '';
+      try {
+        const r = await fetch('/qq/mock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, user: '手机端' }),
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || r.statusText);
+        result.style.display = 'block';
+        reply.textContent = d.reply;
+        meta.textContent = `${d.assistant.sentiment} · ${d.latency_ms} ms · ${d.llm_backend || ''}`;
+        input.value = '';
+      } catch (e) {
+        err.textContent = '发送失败：' + e.message;
+      } finally {
+        btn.disabled = false;
+        input.focus();
+      }
+    }
+    btn.onclick = send;
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+  </script>
+</body>
+</html>
