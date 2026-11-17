@@ -13,22 +13,22 @@ function Start-PetFallback {
     if (-not (Test-Path $edge)) { $edge = 'C:\Program Files\Microsoft\Edge\Application\msedge.exe' }
     if (Test-Path $edge) {
         Start-Process $edge -ArgumentList "--app=$web/static/pet.html", '--window-size=300,420', '--window-position=1180,700'
-        Write-Host '已用 Edge 应用窗口启动桌宠（同页面、可对话、可做表情）。' -ForegroundColor Green
+        Write-Host 'Pet window started with Edge (pet page, chat/expressions available).' -ForegroundColor Green
     } else {
-        Write-Host 'Electron 和 Edge 均不可用。' -ForegroundColor Red
+        Write-Host 'Neither Electron nor Edge is available.' -ForegroundColor Red
     }
 }
 
-# 当前 Windows 会话里 Electron 33/30 都会在创建窗口前崩溃，默认走 Edge 应用窗口；
-# 需要尝试原生 Electron 时加 -Electron。
+# Electron 33/30 crashes before creating a window in this Windows session.
+# Default to the Edge app window; use -Electron to try native Electron.
 if (-not $Electron) {
     Start-PetFallback
-    Write-Host "Web 聊天：$web"
+    Write-Host "Web: $web"
     exit 0
 }
 
 if (-not (Test-Path $exe)) {
-    Write-Host '缺少 Electron，回退到 Edge 应用窗口。' -ForegroundColor Yellow
+    Write-Host 'Electron missing, falling back to Edge.' -ForegroundColor Yellow
     Start-PetFallback
     exit 0
 }
@@ -41,9 +41,8 @@ try {
     if ($status.pet.status -eq 'ok') { $petOk = $true }
 } catch {}
 if (-not $petOk) {
-    # Electron 在部分非交互/远程会话里无法创建窗口，用 Edge 应用窗口兜底。
     Start-PetFallback
 } else {
-    Write-Host '桌宠已启动：拖动移动，右键收起成球，点击小球展开。' -ForegroundColor Green
+    Write-Host 'Pet window started with Electron.' -ForegroundColor Green
 }
-Write-Host "Web 聊天：$web"
+Write-Host "Web: $web"
