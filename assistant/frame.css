@@ -14,6 +14,7 @@ html, body { height: 100%; margin: 0; background: transparent; overflow: hidden;
 body { font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; color: var(--text); }
 
 .panel {
+  position: relative;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -192,3 +193,120 @@ button.talk.recording { background: rgba(255, 92, 122, .14); border-color: #ff5c
   font-size: 10px;
   padding: 0 9px;
 }
+
+/* ---------------- 场景分析抽屉 ---------------- */
+.drawer {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(17, 23, 34, .99), rgba(11, 15, 23, .995));
+  transform: translateX(102%);
+  transition: transform .22s ease;
+  border-left: 1px solid var(--line);
+}
+.drawer.open { transform: translateX(0); }
+.drawer-bar {
+  height: 46px; flex: none;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 12px 0 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.drawer-body {
+  flex: 1; min-height: 0; overflow-y: auto;
+  padding: 10px 12px 14px;
+  display: grid; gap: 8px; align-content: start;
+}
+.drawer-body label { display: grid; gap: 4px; font-size: 10.5px; color: var(--muted); }
+.drawer-body textarea, .drawer-body select, .drawer-body input[type="text"] {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0b1018;
+  color: var(--text);
+  font-size: 12px;
+  padding: 7px 9px;
+  outline: none;
+  font-family: inherit;
+  resize: vertical;
+}
+.drawer-body textarea:focus, .drawer-body select:focus, .drawer-body input:focus { border-color: var(--accent); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.drop {
+  position: relative;
+  min-height: 92px;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  border: 1px dashed #33405a;
+  border-radius: 11px;
+  background: #0c121c;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+  padding: 10px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.drop i { font-style: normal; font-size: 10px; color: #5c6580; }
+.drop:hover { border-color: var(--accent); }
+.drop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #070a10; }
+.wide { width: 100%; height: 36px; font-weight: 600; }
+.result {
+  margin-top: 2px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #121a27;
+  padding: 10px;
+  display: grid; gap: 7px;
+}
+.res-head { display: flex; align-items: center; gap: 6px; }
+.res-scene { font-size: 11px; color: var(--muted); }
+.res-advice { font-size: 12px; line-height: 1.65; white-space: pre-wrap; }
+.res-reply {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; line-height: 1.5;
+  background: rgba(91, 140, 255, .1);
+  border: 1px solid rgba(91, 140, 255, .28);
+  border-radius: 8px;
+  padding: 7px 9px;
+  white-space: pre-wrap;
+}
+.res-reply span { flex: 1; }
+.mini {
+  height: 24px; font-size: 10px; padding: 0 8px;
+  border-radius: 7px; flex: none;
+}
+.res-ocr { font-size: 10px; color: var(--muted); }
+.res-ocr pre {
+  margin: 5px 0 0; max-height: 110px; overflow: auto;
+  white-space: pre-wrap; word-break: break-word;
+  background: #0a0f18; border: 1px solid var(--line);
+  border-radius: 7px; padding: 6px 7px;
+  font-size: 10px; color: #aeb7cc;
+}
+.res-actions { display: flex; align-items: center; justify-content: space-between; }
+button.on { border-color: var(--accent); color: var(--text); }
+@media (prefers-reduced-motion: reduce) {
+  .drawer { transition: none; }
+}
+.icon-btn {
+  width: 36px; padding: 0; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 15px;
+}
+.icon-btn.on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(91,140,255,.18); }
+.result[hidden] { display: none; }
+.drop.has-media { min-height: 150px; }
+.res-head { flex-wrap: wrap; }
+.res-scene { line-height: 1.4; min-width: 0; }
+body.char-mode .panel { background: transparent; border: 0; border-radius: 0; }
+body.char-mode .bar,
+body.char-mode .chat,
+body.char-mode .composer,
+body.char-mode .chips,
+body.char-mode .tip,
+body.char-mode .drawer { display: none; }
+body.char-mode .stage { border-radius: 16px; overflow: hidden; background: transparent; }
+body.char-mode #live2d { filter: drop-shadow(0 8px 26px rgba(0,0,0,.35)); }

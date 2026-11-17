@@ -3,24 +3,122 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>宿主项目 · 小零悬浮助手</title>
-  <link rel="stylesheet" href="/static/host.css">
+  <title>小零 · AI 虚拟主播</title>
+  <link rel="stylesheet" href="/static/host.css?v=3">
 </head>
 <body>
-  <header class="host-head">
-    <div class="logo">HOST</div>
-    <div>
-      <h1>这是一个宿主项目页面</h1>
-      <p>右下角的小球就是“小零”。点开聊天，右键模型收起；小球可拖到任意位置。</p>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="side-top">
+        <div class="brand"><span class="logo">零</span><b>小零</b><em>AI 虚拟主播</em></div>
+        <button id="newChat" class="new-chat">＋ 新对话</button>
+      </div>
+      <div class="side-label">最近对话</div>
+      <div class="chat-list" id="chatList"></div>
+      <div class="side-foot">
+        <button id="warSide" class="side-action">🖼 场景军师</button>
+        <div class="status-row" id="statusRow">
+          <span class="dot" data-k="asr" title="ASR"></span>
+          <span class="dot" data-k="emotion" title="情感"></span>
+          <span class="dot" data-k="tts" title="TTS"></span>
+          <span class="dot" data-k="web" title="Web"></span>
+          <span class="status-text" id="statusText">连接中…</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="main-head">
+        <button id="sideToggle" class="icon-btn" title="侧边栏">☰</button>
+        <div class="head-title">
+          <b id="chatTitle">新对话</b>
+          <span id="headSub">DeepSeek · 语音 · 表情</span>
+        </div>
+        <div class="head-right">
+          <span class="badge" id="petBadge">桌宠离线</span>
+        </div>
+      </header>
+
+      <section class="thread" id="thread">
+        <div class="welcome" id="welcome">
+          <div class="welcome-logo">零</div>
+          <h1>你好，我是小零</h1>
+          <p>可以陪你聊天、听你说话，也能看聊天截图帮你出主意。<br>回复会由桌面上的小零念出来。</p>
+          <div class="suggests">
+            <button data-s="今天有点累，陪我聊聊">今天有点累，陪我聊聊</button>
+            <button data-s="夸夸我，给我点能量">夸夸我，给我点能量</button>
+            <button data-s="帮我想个直播开场白">帮我想个直播开场白</button>
+            <button data-act="war">分析一段聊天截图</button>
+          </div>
+        </div>
+        <div class="msgs" id="msgs"></div>
+      </section>
+
+      <section class="composer">
+        <div class="composer-box" id="composerBox">
+          <button id="plusBtn" class="plus" title="上传">＋</button>
+          <textarea id="text" rows="1" placeholder="发消息给小零…" autocomplete="off"></textarea>
+          <button id="micBtn" class="mic" title="按住说话">🎙</button>
+          <button id="send" class="send" title="发送">发送</button>
+        </div>
+        <div class="composer-tip" id="hint">Enter 发送 · Shift+Enter 换行 · 按住 🎙 说话</div>
+        <div class="plus-menu" id="plusMenu" hidden>
+          <button id="menuWar">🖼 图片 / 视频分析</button>
+          <button id="menuAudio">🎧 上传音频</button>
+        </div>
+        <input id="file" type="file" accept="audio/*" hidden>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="warModal" hidden>
+    <div class="modal-card">
+      <header class="modal-head">
+        <b>场景分析 · 军师</b>
+        <button id="warClose" class="icon" title="关闭">×</button>
+      </header>
+      <div class="modal-body">
+        <label class="drop" id="drop">
+          <input id="media" type="file" accept="image/*,video/*" hidden>
+          <span id="dropText">点击上传聊天截图 / 视频<br><i>图片或 15 秒内短视频均可</i></span>
+          <img id="thumb" alt="" hidden>
+        </label>
+        <div class="grid2">
+          <label>时间<input id="ctxTime" type="text" placeholder="昨晚 22:30"></label>
+          <label>关系
+            <select id="ctxRelation">
+              <option value="暧昧对象">暧昧对象</option>
+              <option value="恋人">恋人</option>
+              <option value="朋友">朋友</option>
+              <option value="同事">同事</option>
+              <option value="家人">家人</option>
+              <option value="陌生人">陌生人</option>
+            </select>
+          </label>
+        </div>
+        <label>对话历史<textarea id="ctxHistory" rows="3" placeholder="粘贴最近几条对话，例如：&#10;她：你怎么又不回我消息？"></textarea></label>
+        <label>场景补充<textarea id="ctxNote" rows="2" placeholder="如：她刚下班，在咖啡店，今天被领导批评了"></textarea></label>
+        <button id="doAnalyze" class="primary wide">开始分析</button>
+        <div class="result" id="result" hidden>
+          <div class="res-head">
+            <span class="chip" id="resEmo">-</span>
+            <span class="res-scene" id="resScene"></span>
+          </div>
+          <div class="res-advice" id="resAdvice"></div>
+          <div class="res-reply">
+            <span id="resReply"></span>
+            <button id="copyReply" class="mini">复制</button>
+          </div>
+          <details class="res-ocr"><summary>识别到的文字</summary><pre id="resOcr"></pre></details>
+          <div class="res-actions">
+            <button id="replayAdvice" class="mini">▶ 让宠物再读一遍</button>
+            <span class="meta" id="resMs"></span>
+          </div>
+        </div>
+      </div>
     </div>
-  </header>
-  <main class="host-grid">
-    <section class="card"><h2>宿主内容</h2><p>页面的标题、卡片、按钮都属于宿主项目，小零不会改它们的样式。</p></section>
-    <section class="card"><h2>嵌入方式</h2><pre>&lt;script src="/assistant/embed.js"
-        data-api=""&gt;&lt;/script&gt;</pre><p>换成别的项目时，把 <code>assistant/</code> 目录拷过去并改 <code>data-api</code> 即可。</p></section>
-    <section class="card"><h2>交互</h2><p>小球拖动 → 记忆位置；点击 → 展开 Live2D + 聊天；右键模型 / Esc → 收起。</p></section>
-    <section class="card"><h2>语音</h2><p>展开后按住“按住说话”；iframe 已带 <code>allow="microphone"</code>，需要浏览器授权。</p></section>
-  </main>
-  <script src="/assistant/embed.js" data-api="" data-panel-width="420" data-panel-height="640"></script>
+  </div>
+
+  <script src="/static/host.js?v=3"></script>
 </body>
 </html>

@@ -1,0 +1,436 @@
+/* 小零 Web 聊天（豆包式布局）+ 桌宠联动 */
+const $ = (id) => document.getElementById(id);
+const thread = $("thread"), msgsEl = $("msgs"), welcome = $("welcome");
+const input = $("text"), sendBtn = $("send"), micBtn = $("micBtn");
+const chatList = $("chatList"), chatTitle = $("chatTitle"), newChatBtn = $("newChat");
+const sidebar = $("sidebar"), sideToggle = $("sideToggle");
+const plusBtn = $("plusBtn"), plusMenu = $("plusMenu"), menuWar = $("menuWar"), menuAudio = $("menuAudio");
+const fileInput = $("file"), hint = $("hint"), petBadge = $("petBadge");
+
+const clientId = localStorage.getItem("zlr_client") || (() => {
+  const id = "c_" + Math.random().toString(36).slice(2, 10);
+  localStorage.setItem("zlr_client", id);
+  return id;
+})();
+
+/* ---------------- 会话存储 ---------------- */
+const STORE = "zlr_chats_v2";
+const CUR = "zlr_current_chat";
+
+function loadChats() {
+  try {
+    const v = JSON.parse(localStorage.getItem(STORE) || "[]");
+    return Array.isArray(v) ? v : [];
+  } catch (_) { return []; }
+}
+function saveChats() {
+  localStorage.setItem(STORE, JSON.stringify(chats.slice(0, 50)));
+}
+function newChatObj() {
+  return { id: "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: "新对话", ts: Date.now(), messages: [] };
+}
+function current() {
+  let c = chats.find((x) => x.id === currentId);
+  if (!c) {
+    c = newChatObj();
+    chats.unshift(c);
+    currentId = c.id;
+    saveChats();
+  }
+  return c;
+}
+function touch(chat) {
+  chat.ts = Date.now();
+  if (chat.title === "新对话") {
+    const first = chat.messages.find((m) => m.role === "user");
+    if (first) chat.title = first.text.replace(/\s+/g, " ").slice(0, 18);
+  }
+  chats = [chat, ...chats.filter((x) => x.id !== chat.id)];
+  saveChats();
+  renderList();
+  chatTitle.textContent = chat.title;
+}
+
+let chats = loadChats();
+let currentId = localStorage.getItem(CUR) || (chats[0] && chats[0].id) || null;
+
+/* ---------------- 渲染 ---------------- */
+function fmtTime(ts) {
+  const d = new Date(ts), now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const p = (n) => String(n).padStart(2, "0");
+  return sameDay ? `${p(d.getHours())}:${p(d.getMinutes())}` : `${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+function renderList() {
+  chatList.innerHTML = "";
+  const sorted = [...chats].sort((a, b) => b.ts - a.ts);
+  sorted.forEach((c) => {
+    const row = document.createElement("button");
+    row.className = "chat-item" + (c.id === currentId ? " active" : "");
+    const label = document.createElement("span");
+    label.textContent = c.title;
+    const del = document.createElement("button");
+    del.className = "del";
+    del.textContent = "×";
+    del.title = "删除";
+    del.onclick = (e) => {
+      e.stopPropagation();
+      chats = chats.filter((x) => x.id !== c.id);
+      if (currentId === c.id) currentId = chats[0] ? chats[0].id : null;
+      localStorage.setItem(CUR, currentId || "");
+      saveChats();
+      loadCurrent();
+    };
+    row.appendChild(label);
+    row.appendChild(del);
+    row.onclick = () => {
+      currentId = c.id;
+      localStorage.setItem(CUR, currentId);
+      loadCurrent();
+      if (window.innerWidth <= 900) sidebar.classList.remove("open");
+    };
+    chatList.appendChild(row);
+  });
+  if (!sorted.length) {
+    const empty = document.createElement("div");
+    empty.className = "side-label";
+    empty.textContent = "还没有对话";
+    chatList.appendChild(empty);
+  }
+}
+
+function bubbleNode(m) {
+  const row = document.createElement("div");
+  row.className = "msg " + (m.role === "user" ? "user" : "bot");
+  const av = document.createElement("div");
+  av.className = "avatar";
+  av.textContent = m.role === "user" ? "我" : "零";
+  const content = document.createElement("div");
+  content.className = "content";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = m.text;
+  content.appendChild(bubble);
+  if (m.meta) {
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.textContent = m.meta;
+    content.appendChild(meta);
+  }
+  row.appendChild(av);
+  row.appendChild(content);
+  return row;
+}
+
+function renderMessages(chat) {
+  msgsEl.innerHTML = "";
+  chat.messages.forEach((m) => msgsEl.appendChild(bubbleNode(m)));
+  welcome.style.display = chat.messages.length ? "none" : "block";
+  thread.scrollTop = thread.scrollHeight;
+}
+
+function loadCurrent() {
+  if (!currentId) { currentId = newChatObj().id; }
+  const c = current();
+  chatTitle.textContent = c.title;
+  renderList();
+  renderMessages(c);
+}
+
+function addMessage(role, text, meta) {
+  const c = current();
+  const m = { role, text, meta: meta || "", ts: Date.now() };
+  c.messages.push(m);
+  touch(c);
+  welcome.style.display = "none";
+  msgsEl.appendChild(bubbleNode(m));
+  thread.scrollTop = thread.scrollHeight;
+  return m;
+}
+
+/* ---------------- 桌宠联动 ---------------- */
+let petOnline = false;
+const ACTIONS = { 开心: "smile", 惊讶: "surprise", 生气: "serious", 难过: "sad", 平静: "nod" };
+
+function tellPet(sentiment, action, audioUrl, text) {
+  fetch("/api/pet/say", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sentiment, action: action || ACTIONS[sentiment] || "nod", audio_url: audioUrl, text }),
+  }).catch(() => {});
+  if (!petOnline && audioUrl) {
+    const a = new Audio(audioUrl);
+    a.play().catch(() => {});
+  }
+}
+
+/* ---------------- 聊天 ---------------- */
+let busy = false;
+function setBusy(v) { busy = v; sendBtn.disabled = v; }
+function typing() {
+  const row = document.createElement("div");
+  row.className = "msg bot typing";
+  row.innerHTML = '<div class="avatar">零</div><div class="content"><div class="bubble">小零在想</div></div>';
+  msgsEl.appendChild(row);
+  thread.scrollTop = thread.scrollHeight;
+  return row;
+}
+
+async function sendText(textArg) {
+  const text = (textArg !== undefined ? textArg : input.value).trim();
+  if (!text || busy) return;
+  if (textArg === undefined) input.value = "";
+  autoGrow();
+  addMessage("user", text);
+  setBusy(true);
+  const t = typing();
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, client_id: clientId }),
+    });
+    const d = await r.json();
+    t.remove();
+    if (!r.ok) throw new Error(d.error || r.statusText);
+    addMessage("bot", d.reply, `${d.assistant.sentiment} · ${d.latency_ms} ms`);
+    tellPet(d.assistant.sentiment, ACTIONS[d.assistant.sentiment], d.audio_url, d.reply);
+  } catch (e) {
+    t.remove();
+    addMessage("bot", "出错了：" + e.message);
+  } finally {
+    setBusy(false);
+    input.focus();
+  }
+}
+
+sendBtn.onclick = () => sendText();
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendText(); }
+});
+input.addEventListener("input", autoGrow);
+function autoGrow() {
+  input.style.height = "auto";
+  input.style.height = Math.min(140, input.scrollHeight) + "px";
+}
+
+/* ---------------- 麦克风 ---------------- */
+let recorder = null, chunks = [], pressed = false, stream = null;
+function setHint(t) { hint.textContent = t; }
+
+async function startTalk() {
+  if (busy || pressed) return;
+  if (!window.isSecureContext) { setHint("麦克风需要 HTTPS 或 localhost"); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setHint("当前浏览器不支持录音"); return; }
+  pressed = true;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "audio/webm";
+    recorder = new MediaRecorder(stream, { mimeType: mime });
+    chunks = [];
+    recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    recorder.onstop = () => uploadVoice(new Blob(chunks, { type: "audio/webm" }), true);
+    recorder.start();
+    micBtn.classList.add("recording");
+    setHint("正在听…松开结束");
+  } catch (e) {
+    pressed = false;
+    setHint(e.name === "NotAllowedError" ? "麦克风被拒绝：点头地址栏图标允许" : "麦克风打不开：" + e.name);
+  }
+}
+function stopTalk() {
+  if (!pressed) return;
+  pressed = false;
+  micBtn.classList.remove("recording");
+  setHint("识别中…");
+  if (recorder && recorder.state !== "inactive") recorder.stop();
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+}
+micBtn.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  try { micBtn.setPointerCapture(e.pointerId); } catch (_) {}
+  startTalk();
+});
+micBtn.addEventListener("pointerup", (e) => { e.preventDefault(); stopTalk(); });
+micBtn.addEventListener("pointercancel", stopTalk);
+
+async function uploadVoice(blob, isSpeech) {
+  if (!blob || blob.size < 1000) { setHint("太短了，再说一次？"); return; }
+  setBusy(true);
+  const t = typing();
+  try {
+    const fd = new FormData();
+    fd.append("audio", blob, isSpeech ? "speech.webm" : "upload.webm");
+    fd.append("client_id", clientId);
+    const r = await fetch("/api/voice_chat", { method: "POST", body: fd });
+    const d = await r.json();
+    t.remove();
+    if (!r.ok) throw new Error(d.error || r.statusText);
+    addMessage("user", d.transcript, "语音");
+    addMessage("bot", d.reply, `${d.assistant.sentiment} · ${d.latency_ms} ms`);
+    tellPet(d.assistant.sentiment, ACTIONS[d.assistant.sentiment], d.audio_url, d.reply);
+  } catch (e) {
+    t.remove();
+    addMessage("bot", "没听清：" + e.message);
+  } finally {
+    setBusy(false);
+    setHint("Enter 发送 · Shift+Enter 换行 · 按住 🎙 说话");
+  }
+}
+
+/* ---------------- 加号菜单 ---------------- */
+plusBtn.onclick = (e) => { e.stopPropagation(); plusMenu.hidden = !plusMenu.hidden; };
+document.addEventListener("click", (e) => {
+  if (!plusMenu.hidden && !plusMenu.contains(e.target) && e.target !== plusBtn) plusMenu.hidden = true;
+});
+menuAudio.onclick = () => { plusMenu.hidden = true; fileInput.click(); };
+fileInput.onchange = () => {
+  const f = fileInput.files && fileInput.files[0];
+  if (f) uploadVoice(f, false);
+  fileInput.value = "";
+};
+menuWar.onclick = () => { plusMenu.hidden = true; openWar(); };
+
+/* ---------------- 新对话 / 侧栏 ---------------- */
+newChatBtn.onclick = () => {
+  const c = newChatObj();
+  chats.unshift(c);
+  currentId = c.id;
+  localStorage.setItem(CUR, c.id);
+  saveChats();
+  renderList();
+  chatTitle.textContent = c.title;
+  renderMessages(c);
+  input.value = "";
+  autoGrow();
+  input.focus();
+  if (window.innerWidth <= 900) sidebar.classList.remove("open");
+};
+sideToggle.onclick = () => sidebar.classList.toggle("open");
+
+/* ---------------- 军师 ---------------- */
+const warModal = $("warModal"), warClose = $("warClose");
+const mediaInput = $("media"), thumb = $("thumb"), dropText = $("dropText"), drop = $("drop");
+const doAnalyzeBtn = $("doAnalyze"), resultEl = $("result");
+const ctxTime = $("ctxTime"), ctxRelation = $("ctxRelation"), ctxHistory = $("ctxHistory"), ctxNote = $("ctxNote");
+const resEmo = $("resEmo"), resScene = $("resScene"), resAdvice = $("resAdvice"), resReply = $("resReply");
+const resOcr = $("resOcr"), resMs = $("resMs"), copyReply = $("copyReply"), replayAdvice = $("replayAdvice");
+
+let mediaFile = null, analyzing = false, lastAudio = null;
+function localNow() {
+  const d = new Date(), p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+ctxTime.value = localNow();
+
+function openWar() { warModal.hidden = false; }
+function closeWar() { warModal.hidden = true; }
+$("warSide").onclick = openWar;
+warClose.onclick = closeWar;
+warModal.addEventListener("click", (e) => { if (e.target === warModal) closeWar(); });
+
+mediaInput.onchange = () => {
+  const f = mediaInput.files && mediaInput.files[0];
+  if (!f) return;
+  mediaFile = f;
+  const isVideo = /^video\//.test(f.type) || /\.(mp4|mov|webm|mkv|avi|m4v)$/i.test(f.name);
+  drop.classList.add("has-media");
+  if (isVideo) {
+    thumb.hidden = true;
+    dropText.innerHTML = `已选择视频：${f.name}<br><i>将抽帧识别文字，约 10–20 秒</i>`;
+  } else {
+    thumb.src = URL.createObjectURL(f);
+    thumb.hidden = false;
+    dropText.innerHTML = `已选择图片：${f.name}<br><i>点击可重新选择</i>`;
+  }
+  resultEl.hidden = true;
+};
+
+function renderResult(d) {
+  resEmo.textContent = `对方 · ${d.sentiment} ${Math.round((d.confidence || 0) * 100)}%`;
+  resScene.textContent = d.scene || "";
+  resAdvice.textContent = d.advice || "";
+  resReply.textContent = d.reply || d.say || "";
+  resOcr.textContent = d.ocr_text || d.ocr_error || "（未识别到文字）";
+  resMs.textContent = `OCR ${d.ocr_ms} ms · DeepSeek ${d.llm_ms} ms · 共 ${d.latency_ms} ms`;
+  resultEl.hidden = false;
+}
+
+async function runAnalyze() {
+  if (analyzing) return;
+  if (!mediaFile) { setHint("先选一张聊天截图或一段视频"); return; }
+  analyzing = true;
+  doAnalyzeBtn.disabled = true;
+  doAnalyzeBtn.textContent = "分析中…（约 5–10 秒）";
+  try {
+    const fd = new FormData();
+    fd.append("file", mediaFile, mediaFile.name);
+    fd.append("time_text", ctxTime.value.trim());
+    fd.append("relation", ctxRelation.value);
+    fd.append("history", ctxHistory.value.trim());
+    fd.append("note", ctxNote.value.trim());
+    fd.append("client_id", clientId);
+    const r = await fetch("/api/analyze", { method: "POST", body: fd });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.statusText);
+    renderResult(d);
+    lastAudio = d.audio_url;
+    addMessage("user", "【场景分析】" + (d.scene || mediaFile.name), "军师");
+    addMessage("bot", d.say || d.reply || "（没有生成建议）", `对方 ${d.sentiment} · ${d.latency_ms} ms`);
+    tellPet(d.sentiment, d.action, d.audio_url, d.say || d.reply);
+    setTimeout(() => { if (!warModal.hidden) closeWar(); }, 1500);
+  } catch (e) {
+    setHint("分析失败：" + e.message);
+  } finally {
+    analyzing = false;
+    doAnalyzeBtn.disabled = false;
+    doAnalyzeBtn.textContent = "开始分析";
+  }
+}
+doAnalyzeBtn.onclick = runAnalyze;
+
+copyReply.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(resReply.textContent || "");
+    copyReply.textContent = "已复制";
+    setTimeout(() => (copyReply.textContent = "复制"), 1200);
+  } catch (_) { copyReply.textContent = "复制失败"; }
+};
+replayAdvice.onclick = () => { if (lastAudio) tellPet(resEmo.dataset.sent || "平静", null, lastAudio, resReply.textContent); };
+
+/* ---------------- 状态 ---------------- */
+async function refreshStatus() {
+  try {
+    const r = await fetch("/api/status", { cache: "no-store" });
+    const d = await r.json();
+    let up = 0;
+    document.querySelectorAll(".dot").forEach((el) => {
+      const k = el.dataset.k;
+      const ok = d[k] && d[k].status === "ok";
+      el.classList.toggle("ok", ok);
+      el.classList.toggle("down", !ok);
+      if (ok) up++;
+    });
+    $("statusText").textContent = up === 4 ? "服务正常" : `${up}/4 在线`;
+    petOnline = !!(d.pet && d.pet.status === "ok");
+    petBadge.textContent = petOnline ? "桌宠在线" : "桌宠离线";
+    petBadge.classList.toggle("on", petOnline);
+  } catch (_) {
+    $("statusText").textContent = "连接失败";
+    petBadge.textContent = "桌宠离线";
+    petBadge.classList.remove("on");
+  }
+}
+refreshStatus();
+setInterval(refreshStatus, 8000);
+
+/* ---------------- 启动 ---------------- */
+document.querySelectorAll(".suggests button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.act === "war") openWar();
+    else if (btn.dataset.s) sendText(btn.dataset.s);
+  });
+});
+loadCurrent();
+input.focus();

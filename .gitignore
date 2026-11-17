@@ -1,5 +1,6 @@
 # Python envs / caches
 .envs/
+.venv/
 .conda-pkgs/
 .pip-cache/
 .tmp/
@@ -38,6 +39,7 @@ pip-*/
 /data/
 course/data/*.jsonl
 tmp*
+logs/
 course/third_party/
 .cache/
 web/audio/
@@ -52,3 +54,7 @@ web/cdp_*.png
 web/cdp_*.json
 web/emo_test.json
 archive/
+
+# desktop pet
+desktop/node_modules/
+desktop/dist/
