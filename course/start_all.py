@@ -199,6 +199,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stop", action="store_true")
     ap.add_argument("--only", default="", help="start one service, e.g. web")
+    ap.add_argument("--no-dashboard", action="store_true", help="skip dashboard (laptop launcher)")
     args = ap.parse_args()
     if args.stop:
         stop_all()
@@ -211,7 +212,10 @@ def main() -> None:
             pids = json.loads(PIDS.read_text(encoding="utf-8"))
         except Exception:
             pids = {}
-    services = {k: v for k, v in SERVICES.items() if not args.only or k == args.only}
+    services = {
+        k: v for k, v in SERVICES.items()
+        if (not args.only or k == args.only) and not (args.no_dashboard and k == "dashboard")
+    }
     for name, svc in services.items():
         if not service_available(name):
             continue

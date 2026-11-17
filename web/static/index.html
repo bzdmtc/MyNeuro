@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>小零 · AI 虚拟主播</title>
-  <link rel="stylesheet" href="/static/host.css?v=3">
+  <link rel="stylesheet" href="/static/host.css?v=4">
 </head>
 <body>
   <div class="app">
@@ -17,6 +17,10 @@
       <div class="chat-list" id="chatList"></div>
       <div class="side-foot">
         <button id="warSide" class="side-action">🖼 场景军师</button>
+        <div class="side-links">
+          <a id="qqMockLink" class="side-link" href="/qq/mock" target="_blank" rel="noopener">📱 QQ 手机模拟</a>
+          <a id="displayLink" class="side-link" href="/display.html" target="_blank" rel="noopener">🖥 QQ 大屏展示</a>
+        </div>
         <div class="status-row" id="statusRow">
           <span class="dot" data-k="asr" title="ASR"></span>
           <span class="dot" data-k="emotion" title="情感"></span>
@@ -24,6 +28,7 @@
           <span class="dot" data-k="web" title="Web"></span>
           <span class="status-text" id="statusText">连接中…</span>
         </div>
+        <div class="qq-row"><span id="qqState">QQ · 检测中</span></div>
       </div>
     </aside>
 
@@ -44,12 +49,7 @@
           <div class="welcome-logo">零</div>
           <h1>你好，我是小零</h1>
           <p>可以陪你聊天、听你说话，也能看聊天截图帮你出主意。<br>回复会由桌面上的小零念出来。</p>
-          <div class="suggests">
-            <button data-s="今天有点累，陪我聊聊">今天有点累，陪我聊聊</button>
-            <button data-s="夸夸我，给我点能量">夸夸我，给我点能量</button>
-            <button data-s="帮我想个直播开场白">帮我想个直播开场白</button>
-            <button data-act="war">分析一段聊天截图</button>
-          </div>
+          <div class="suggests" id="suggests"></div>
         </div>
         <div class="msgs" id="msgs"></div>
       </section>
@@ -86,14 +86,7 @@
         <div class="grid2">
           <label>时间<input id="ctxTime" type="text" placeholder="昨晚 22:30"></label>
           <label>关系
-            <select id="ctxRelation">
-              <option value="暧昧对象">暧昧对象</option>
-              <option value="恋人">恋人</option>
-              <option value="朋友">朋友</option>
-              <option value="同事">同事</option>
-              <option value="家人">家人</option>
-              <option value="陌生人">陌生人</option>
-            </select>
+            <select id="ctxRelation"></select>
           </label>
         </div>
         <label>对话历史<textarea id="ctxHistory" rows="3" placeholder="粘贴最近几条对话，例如：&#10;她：你怎么又不回我消息？"></textarea></label>
@@ -119,6 +112,7 @@
     </div>
   </div>
 
-  <script src="/static/host.js?v=3"></script>
+  <script src="/static/app-config.js?v=4"></script>
+  <script src="/static/host.js?v=4"></script>
 </body>
 </html>

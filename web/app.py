@@ -111,6 +111,8 @@ async def handle_qq(msg: dict) -> dict:
         "llm_backend": result.get("llm_backend", ""),
     }
     await broadcast(event)
+    sentiment = (event.get("assistant") or {}).get("sentiment", "平静")
+    push_pet_event(sentiment, PET_ACTIONS.get(sentiment, "nod"), event.get("audio_url"), event["reply"])
     if qq_adapter.configured():
         event["qq_sent"] = await asyncio.to_thread(qq_adapter.reply, msg, result["reply"])
     else:
@@ -461,6 +463,19 @@ PET_LOCK = threading.Lock()
 PET_EVENTS: list[dict] = []
 PET_SEQ = 0
 PET_LAST = 0.0
+PET_ACTIONS = {"开心": "smile", "惊讶": "surprise", "生气": "serious", "难过": "sad", "平静": "nod"}
+
+
+def push_pet_event(sentiment: str, action: str, audio_url: str | None, text: str) -> int:
+    global PET_SEQ
+    with PET_LOCK:
+        PET_SEQ += 1
+        PET_EVENTS.append({
+            "id": PET_SEQ, "sentiment": sentiment, "action": action,
+            "audio_url": audio_url, "text": text,
+        })
+        del PET_EVENTS[:-50]
+    return PET_SEQ
 
 
 class PetSay(BaseModel):
@@ -473,12 +488,8 @@ class PetSay(BaseModel):
 @app.post("/api/pet/say")
 def pet_say(body: PetSay):
     """浏览器把「要念的话 + 表情 + 动作」推给桌宠，桌宠轮询取走。"""
-    global PET_SEQ
-    with PET_LOCK:
-        PET_SEQ += 1
-        PET_EVENTS.append({"id": PET_SEQ, **body.model_dump()})
-        del PET_EVENTS[:-50]
-    return {"ok": True, "id": PET_SEQ}
+    seq = push_pet_event(body.sentiment, body.action, body.audio_url, body.text)
+    return {"ok": True, "id": seq}
 
 
 @app.get("/api/pet/events")
@@ -504,6 +515,7 @@ def status():
             out[name] = {"status": "down", "error": str(exc)[:80]}
     out["web"] = {"status": "ok"}
     out["pet"] = {"status": "ok" if time.time() - PET_LAST < 12 else "down"}
+    out["qq"] = {"configured": bool(qq_adapter.configured())}
     return out
 
 

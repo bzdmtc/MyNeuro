@@ -1,5 +1,8 @@
 /* 小零 Web 聊天（豆包式布局）+ 桌宠联动 */
 const $ = (id) => document.getElementById(id);
+const CFG = window.ZLR_CONFIG || {};
+const API = CFG.api || {};
+const STORAGE = CFG.storage || {};
 const thread = $("thread"), msgsEl = $("msgs"), welcome = $("welcome");
 const input = $("text"), sendBtn = $("send"), micBtn = $("micBtn");
 const chatList = $("chatList"), chatTitle = $("chatTitle"), newChatBtn = $("newChat");
@@ -7,15 +10,15 @@ const sidebar = $("sidebar"), sideToggle = $("sideToggle");
 const plusBtn = $("plusBtn"), plusMenu = $("plusMenu"), menuWar = $("menuWar"), menuAudio = $("menuAudio");
 const fileInput = $("file"), hint = $("hint"), petBadge = $("petBadge");
 
-const clientId = localStorage.getItem("zlr_client") || (() => {
+const clientId = localStorage.getItem(STORAGE.client || "zlr_client") || (() => {
   const id = "c_" + Math.random().toString(36).slice(2, 10);
-  localStorage.setItem("zlr_client", id);
+  localStorage.setItem(STORAGE.client || "zlr_client", id);
   return id;
 })();
 
 /* ---------------- 会话存储 ---------------- */
-const STORE = "zlr_chats_v2";
-const CUR = "zlr_current_chat";
+const STORE = STORAGE.chats || "zlr_chats_v2";
+const CUR = STORAGE.current || "zlr_current_chat";
 
 function loadChats() {
   try {
@@ -151,10 +154,10 @@ function addMessage(role, text, meta) {
 
 /* ---------------- 桌宠联动 ---------------- */
 let petOnline = false;
-const ACTIONS = { 开心: "smile", 惊讶: "surprise", 生气: "serious", 难过: "sad", 平静: "nod" };
+const ACTIONS = CFG.actions || { 开心: "smile", 惊讶: "surprise", 生气: "serious", 难过: "sad", 平静: "nod" };
 
 function tellPet(sentiment, action, audioUrl, text) {
-  fetch("/api/pet/say", {
+  fetch(API.petSay || "/api/pet/say", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ sentiment, action: action || ACTIONS[sentiment] || "nod", audio_url: audioUrl, text }),
@@ -186,7 +189,7 @@ async function sendText(textArg) {
   setBusy(true);
   const t = typing();
   try {
-    const r = await fetch("/api/chat", {
+    const r = await fetch(API.chat || "/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, client_id: clientId }),
@@ -263,7 +266,7 @@ async function uploadVoice(blob, isSpeech) {
     const fd = new FormData();
     fd.append("audio", blob, isSpeech ? "speech.webm" : "upload.webm");
     fd.append("client_id", clientId);
-    const r = await fetch("/api/voice_chat", { method: "POST", body: fd });
+    const r = await fetch(API.voice || "/api/voice_chat", { method: "POST", body: fd });
     const d = await r.json();
     t.remove();
     if (!r.ok) throw new Error(d.error || r.statusText);
@@ -323,6 +326,15 @@ function localNow() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 ctxTime.value = localNow();
+(function initRelations() {
+  const list = CFG.relations || ["暧昧对象", "恋人", "朋友", "同事", "家人", "陌生人"];
+  ctxRelation.innerHTML = "";
+  list.forEach((r) => {
+    const o = document.createElement("option");
+    o.value = r; o.textContent = r; ctxRelation.appendChild(o);
+  });
+  ctxRelation.value = CFG.defaultRelation || list[0];
+})();
 
 function openWar() { warModal.hidden = false; }
 function closeWar() { warModal.hidden = true; }
@@ -371,7 +383,7 @@ async function runAnalyze() {
     fd.append("history", ctxHistory.value.trim());
     fd.append("note", ctxNote.value.trim());
     fd.append("client_id", clientId);
-    const r = await fetch("/api/analyze", { method: "POST", body: fd });
+    const r = await fetch(API.analyze || "/api/analyze", { method: "POST", body: fd });
     const d = await r.json();
     if (!r.ok) throw new Error(d.error || r.statusText);
     renderResult(d);
@@ -402,7 +414,7 @@ replayAdvice.onclick = () => { if (lastAudio) tellPet(resEmo.dataset.sent || "�
 /* ---------------- 状态 ---------------- */
 async function refreshStatus() {
   try {
-    const r = await fetch("/api/status", { cache: "no-store" });
+    const r = await fetch(API.status || "/api/status", { cache: "no-store" });
     const d = await r.json();
     let up = 0;
     document.querySelectorAll(".dot").forEach((el) => {
@@ -416,6 +428,9 @@ async function refreshStatus() {
     petOnline = !!(d.pet && d.pet.status === "ok");
     petBadge.textContent = petOnline ? "桌宠在线" : "桌宠离线";
     petBadge.classList.toggle("on", petOnline);
+    const qq = d.qq || {};
+    const qqState = $("qqState");
+    if (qqState) qqState.textContent = qq.configured ? "QQ · 已配置" : "QQ · 模拟模式";
   } catch (_) {
     $("statusText").textContent = "连接失败";
     petBadge.textContent = "桌宠离线";
@@ -423,14 +438,39 @@ async function refreshStatus() {
   }
 }
 refreshStatus();
-setInterval(refreshStatus, 8000);
+setInterval(refreshStatus, (CFG.polling && CFG.polling.status) || 8000);
 
 /* ---------------- 启动 ---------------- */
-document.querySelectorAll(".suggests button").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    if (btn.dataset.act === "war") openWar();
-    else if (btn.dataset.s) sendText(btn.dataset.s);
+function renderSuggestions() {
+  const box = $("suggests");
+  if (!box) return;
+  box.innerHTML = "";
+  (CFG.suggestions || []).forEach((item) => {
+    const btn = document.createElement("button");
+    btn.textContent = item.text;
+    if (item.action) btn.dataset.act = item.action;
+    else btn.dataset.s = item.text;
+    btn.addEventListener("click", () => {
+      if (btn.dataset.act === "war") openWar();
+      else if (btn.dataset.s) sendText(btn.dataset.s);
+    });
+    box.appendChild(btn);
   });
-});
+}
+
+$("qqMockLink").href = (CFG.links && CFG.links.qqMock) || "/qq/mock";
+$("displayLink").href = (CFG.links && CFG.links.display) || "/display.html";
+renderSuggestions();
 loadCurrent();
 input.focus();
+
+/* 对后续扩展暴露最小应用接口；换 UI 时可直接复用 */
+window.ZLR = {
+  config: CFG,
+  sendText,
+  openWar,
+  closeWar,
+  newChat: () => newChatBtn.click(),
+  refreshStatus,
+  tellPet,
+};
