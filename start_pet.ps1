@@ -1,3 +1,6 @@
+param(
+    [switch]$Electron
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $desktop = Join-Path $root 'desktop'
@@ -10,10 +13,18 @@ function Start-PetFallback {
     if (-not (Test-Path $edge)) { $edge = 'C:\Program Files\Microsoft\Edge\Application\msedge.exe' }
     if (Test-Path $edge) {
         Start-Process $edge -ArgumentList "--app=$web/static/pet.html", '--window-size=300,420', '--window-position=1180,700'
-        Write-Host 'Electron 窗口不可用，已用 Edge 应用窗口启动桌宠。' -ForegroundColor Yellow
+        Write-Host '已用 Edge 应用窗口启动桌宠（同页面、可对话、可做表情）。' -ForegroundColor Green
     } else {
         Write-Host 'Electron 和 Edge 均不可用。' -ForegroundColor Red
     }
+}
+
+# 当前 Windows 会话里 Electron 33/30 都会在创建窗口前崩溃，默认走 Edge 应用窗口；
+# 需要尝试原生 Electron 时加 -Electron。
+if (-not $Electron) {
+    Start-PetFallback
+    Write-Host "Web 聊天：$web"
+    exit 0
 }
 
 if (-not (Test-Path $exe)) {
