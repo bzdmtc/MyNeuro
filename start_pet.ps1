@@ -1,4 +1,4 @@
-param(
+﻿param(
     [switch]$Electron
 )
 $ErrorActionPreference = 'Stop'
@@ -12,7 +12,7 @@ function Start-PetFallback {
     $edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
     if (-not (Test-Path $edge)) { $edge = 'C:\Program Files\Microsoft\Edge\Application\msedge.exe' }
     if (Test-Path $edge) {
-        Start-Process $edge -ArgumentList "--app=$web/static/pet.html", '--window-size=300,420', '--window-position=1180,700'
+        Start-Process $edge -ArgumentList "--app=$web/static/pet.html", '--window-size=300,420', '--window-position=1180,420'
         Write-Host 'Pet window started with Edge (pet page, chat/expressions available).' -ForegroundColor Green
     } else {
         Write-Host 'Neither Electron nor Edge is available.' -ForegroundColor Red
@@ -46,3 +46,4 @@ if (-not $petOk) {
     Write-Host 'Pet window started with Electron.' -ForegroundColor Green
 }
 Write-Host "Web: $web"
+
