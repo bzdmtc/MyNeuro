@@ -464,6 +464,130 @@ renderSuggestions();
 loadCurrent();
 input.focus();
 
+/* ---------------- 实时截图教练 ---------------- */
+const COACH = CFG.coach || {};
+const coachPanel = $("coachPanel"), coachBtn = $("coachBtn"), coachClose = $("coachClose");
+const coachState = $("coachState"), coachHint = $("coachHint"), coachTranscript = $("coachTranscript");
+const coachAdvice = $("coachAdvice"), coachEmo = $("coachEmo"), coachSummary = $("coachSummary");
+const coachText = $("coachText"), coachReply = $("coachReply"), coachMeta = $("coachMeta");
+const coachShot = $("coachShot"), coachSpeak = $("coachSpeak"), coachClear = $("coachClear"), coachCopy = $("coachCopy");
+
+let coachAutoSpeak = true;
+let coachOpen = false;
+let coachWs = null;
+
+function openCoach() {
+  coachPanel.hidden = false;
+  requestAnimationFrame(() => coachPanel.classList.add("open"));
+  coachBtn.classList.add("on");
+  coachOpen = true;
+}
+function closeCoach() {
+  coachPanel.classList.remove("open");
+  coachBtn.classList.remove("on");
+  coachOpen = false;
+  setTimeout(() => { if (!coachOpen) coachPanel.hidden = true; }, 200);
+}
+coachBtn.onclick = () => (coachOpen ? closeCoach() : openCoach());
+coachClose.onclick = closeCoach;
+
+function coachStatus(st) {
+  if (!st) return;
+  if (st.hotkey) {
+    coachHint.innerHTML = `按 <kbd>${st.hotkey.replace(/\+/g, "</kbd>+<kbd>")}</kbd> 截当前窗口，或点下方按钮`;
+  }
+  if (typeof st.auto_speak === "boolean") {
+    coachAutoSpeak = st.auto_speak;
+    coachSpeak.textContent = "自动播报：" + (coachAutoSpeak ? "开" : "关");
+  }
+  coachState.textContent = st.hotkey_ok === false ? "热键被占用" : "已连接";
+}
+
+function coachRender(d) {
+  if (Array.isArray(d.transcript) && d.transcript.length) {
+    coachTranscript.textContent = d.transcript.join("\n");
+    coachTranscript.scrollTop = coachTranscript.scrollHeight;
+  }
+  coachEmo.textContent = d.sentiment || "-";
+  coachSummary.textContent = d.summary || "";
+  coachText.textContent = d.advice || "";
+  coachReply.textContent = d.reply || d.say || "";
+  coachMeta.textContent = d.latency_ms ? `${d.latency_ms} ms` : "";
+  coachAdvice.hidden = false;
+  coachShot.disabled = false;
+  coachShot.textContent = "立即截图";
+  if (!coachOpen) coachBtn.classList.add("on");
+}
+
+function connectCoach() {
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  const path = COACH.ws || "/ws/coach";
+  try { coachWs = new WebSocket(`${proto}://${location.host}${path}`); } catch (_) { return; }
+  coachWs.onopen = () => { coachState.textContent = "已连接"; };
+  coachWs.onmessage = (e) => {
+    let d;
+    try { d = JSON.parse(e.data); } catch (_) { return; }
+    if (d.type === "coach_status") coachStatus(d.status);
+    else if (d.type === "coach_result") coachRender(d);
+  };
+  coachWs.onclose = () => {
+    coachState.textContent = "重连中…";
+    setTimeout(connectCoach, 2000);
+  };
+  coachWs.onerror = () => { try { coachWs.close(); } catch (_) {} };
+}
+
+coachShot.onclick = async () => {
+  coachShot.disabled = true;
+  coachShot.textContent = "截图中…";
+  try {
+    const r = await fetch(COACH.capture || "/api/coach/capture", { method: "POST" });
+    const d = await r.json();
+    if (d.skipped === "no-new-text") coachState.textContent = "没有新文字";
+    else if (d.skipped) coachState.textContent = d.skipped;
+    else coachState.textContent = "已截图";
+  } catch (e) {
+    coachState.textContent = "截图失败";
+  } finally {
+    coachShot.disabled = false;
+    coachShot.textContent = "立即截图";
+  }
+};
+
+coachSpeak.onclick = async () => {
+  const next = !coachAutoSpeak;
+  try {
+    const r = await fetch(COACH.settings || "/api/coach/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ auto_speak: next }),
+    });
+    const d = await r.json();
+    coachAutoSpeak = !!d.auto_speak;
+    coachSpeak.textContent = "自动播报：" + (coachAutoSpeak ? "开" : "关");
+  } catch (_) {}
+};
+
+coachClear.onclick = async () => {
+  coachTranscript.textContent = "";
+  coachAdvice.hidden = true;
+  try { await fetch(COACH.clear || "/api/coach/clear", { method: "POST" }); } catch (_) {}
+};
+
+coachCopy.onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(coachReply.textContent || "");
+    coachCopy.textContent = "已复制";
+    setTimeout(() => (coachCopy.textContent = "复制"), 1200);
+  } catch (_) { coachCopy.textContent = "复制失败"; }
+};
+
+fetch(COACH.status || "/api/coach/status")
+  .then((r) => r.json())
+  .then((st) => coachStatus(st))
+  .catch(() => {});
+connectCoach();
+
 /* 对后续扩展暴露最小应用接口；换 UI 时可直接复用 */
 window.ZLR = {
   config: CFG,
@@ -473,4 +597,6 @@ window.ZLR = {
   newChat: () => newChatBtn.click(),
   refreshStatus,
   tellPet,
+  openCoach,
+  closeCoach,
 };

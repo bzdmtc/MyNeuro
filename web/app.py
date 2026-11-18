@@ -27,6 +27,8 @@ from pydantic import BaseModel
 
 import qq_adapter
 from context_store import store as CONTEXT
+from coach import coach
+from ocr_engine import ocr_lines
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = Path(__file__).resolve().parent
@@ -315,25 +317,6 @@ ANALYST_SYSTEM = (
     "若文字里同时有生气和委屈/失落，优先判为“难过”（表面生气、底层委屈）。"
 )
 
-_OCR_ENGINE = None
-_OCR_LOCK = threading.Lock()
-
-
-def ocr_lines(path: Path, limit: int = 40) -> list[str]:
-    """OCR one image; returns unique non-empty lines."""
-    global _OCR_ENGINE
-    with _OCR_LOCK:
-        if _OCR_ENGINE is None:
-            from rapidocr_onnxruntime import RapidOCR
-
-            _OCR_ENGINE = RapidOCR()
-        result, _ = _OCR_ENGINE(str(path))
-    lines: list[str] = []
-    for item in result or []:
-        text = (item[1] or "").strip()
-        if text and text not in lines:
-            lines.append(text)
-    return lines[:limit]
 
 
 def extract_frames(video: Path, out_dir: Path, limit: int = 6) -> list[Path]:
@@ -514,6 +497,111 @@ def pet_events(after: int = 0):
         return {"events": [e for e in PET_EVENTS if e["id"] > after], "last": PET_SEQ}
 
 
+COACH_CONNECTIONS: list[WebSocket] = []
+
+
+async def broadcast_coach(event: dict) -> None:
+    dead = []
+    for ws in list(COACH_CONNECTIONS):
+        try:
+            await ws.send_json(event)
+        except Exception:
+            dead.append(ws)
+    for ws in dead:
+        if ws in COACH_CONNECTIONS:
+            COACH_CONNECTIONS.remove(ws)
+
+
+def coach_analyze_text(text: str) -> dict:
+    """屏幕 OCR 文本 -> 情绪 + 建议 + 可直接回复的话 + TTS。"""
+    if client is None:
+        raise RuntimeError("DeepSeek key missing: .secrets/deepseek.key")
+    system = (
+        "你是用户的聊天军师。下面是电脑屏幕上 OCR 到的聊天内容（可能有识别噪声、顺序错乱）。"
+        "请判断当前对话气氛，给用户一条能直接执行的建议，以及一句可以直接发给对方的话。"
+        "只依据文字，不要编造；信息不足就直说。不要用 PUA 或操控话术。"
+        '只输出 JSON：{"sentiment":"开心|平静|生气|惊讶|难过","summary":"不超过60字",'
+        '"advice":"2-3句，口语化","reply":"可直接发送，≤40字","say":"小零要念出来的话，≤60字",'
+        '"action":"nod|smile|surprise|serious|sad"}'
+    )
+    resp = client.chat.completions.create(
+        model=MODEL,
+        messages=[{"role": "system", "content": system}, {"role": "user", "content": text[-2000:]}],
+        temperature=0.4,
+        max_tokens=500,
+        timeout=40,
+        response_format={"type": "json_object"},
+    )
+    data = json.loads((resp.choices[0].message.content or "{}").strip())
+    sent = data.get("sentiment") if data.get("sentiment") in SENTIMENTS else "平静"
+    say = (data.get("say") or data.get("reply") or "").strip()
+    action = data.get("action") if data.get("action") in ACTIONS else {
+        "开心": "smile", "生气": "serious", "惊讶": "surprise", "难过": "sad", "平静": "nod",
+    }[sent]
+    return {
+        "sentiment": sent,
+        "summary": (data.get("summary") or "").strip(),
+        "advice": (data.get("advice") or "").strip(),
+        "reply": (data.get("reply") or "").strip(),
+        "say": say,
+        "action": action,
+        "audio_url": tts(say, sent) if say else None,
+    }
+
+
+# [面试考点] FastAPI 生命周期：startup 里注册全局热键线程；生产环境要保证只注册一次（多 worker 会冲突）。
+@app.on_event("startup")
+async def _coach_startup() -> None:
+    coach.configure(asyncio.get_running_loop(), broadcast_coach, coach_analyze_text, push_pet_event)
+    coach.start()
+
+
+class CoachSettings(BaseModel):
+    enabled: bool | None = None
+    auto_speak: bool | None = None
+
+
+@app.post("/api/coach/capture")
+async def coach_capture():
+    # [面试考点] OCR/截屏是同步阻塞调用，放进线程池，避免卡住 FastAPI 事件循环。
+    return await asyncio.to_thread(coach.capture_once, True)
+
+
+@app.post("/api/coach/clear")
+def coach_clear():
+    coach.clear()
+    return coach.status()
+
+
+@app.get("/api/coach/status")
+def coach_status():
+    return coach.status()
+
+
+@app.post("/api/coach/settings")
+def coach_settings(body: CoachSettings):
+    if body.enabled is not None:
+        coach.enabled = body.enabled
+    if body.auto_speak is not None:
+        coach.auto_speak = body.auto_speak
+    return coach.status()
+
+
+@app.websocket("/ws/coach")
+async def ws_coach(ws: WebSocket):
+    await ws.accept()
+    COACH_CONNECTIONS.append(ws)
+    try:
+        await ws.send_json({"type": "coach_status", "status": coach.status()})
+        while True:
+            await ws.receive_text()
+    except WebSocketDisconnect:
+        pass
+    finally:
+        if ws in COACH_CONNECTIONS:
+            COACH_CONNECTIONS.remove(ws)
+
+
 @app.get("/api/status")
 def status():
     targets = {
@@ -530,6 +618,7 @@ def status():
     out["web"] = {"status": "ok"}
     out["pet"] = {"status": "ok" if time.time() - PET_LAST < 12 else "down"}
     out["qq"] = {"configured": bool(qq_adapter.configured())}
+    out["coach"] = {"enabled": coach.enabled, "hotkey": coach.hotkey, "hotkey_ok": coach.hotkey_ok}
     return out
 
 

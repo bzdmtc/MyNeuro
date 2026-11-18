@@ -19,6 +19,13 @@ window.ZLR_CONFIG = {
     petSay: "/api/pet/say",
     qqMock: "/qq/mock",
   },
+  coach: {
+    capture: "/api/coach/capture",
+    status: "/api/coach/status",
+    settings: "/api/coach/settings",
+    clear: "/api/coach/clear",
+    ws: "/ws/coach",
+  },
   storage: {
     chats: "zlr_chats_v2",
     current: "zlr_current_chat",

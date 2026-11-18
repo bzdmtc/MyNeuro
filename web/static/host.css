@@ -338,3 +338,67 @@ textarea {
 }
 .side-link:hover { border-color: #cfd4e2; color: var(--text); }
 .qq-row { font-size: 10px; color: var(--muted); padding: 0 4px; }
+
+/* ---------------- 实时截图教练 ---------------- */
+.coach-btn { cursor: pointer; }
+.coach-btn.on { background: #eef1ff; border-color: #c9d3ff; color: #3b4fd8; }
+.coach-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(400px, 92vw);
+  z-index: 95;
+  display: flex; flex-direction: column;
+  background: #fff; border-left: 1px solid var(--line);
+  box-shadow: -18px 0 50px rgba(17, 22, 35, .12);
+  transform: translateX(100%);
+  transition: transform .2s ease;
+}
+.coach-panel[hidden] { display: none; }
+.coach-panel.open { transform: translateX(0); }
+.coach-head {
+  height: 54px; flex: none;
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.coach-head b { font-size: 14px; }
+.coach-head span { font-size: 10.5px; color: var(--muted); margin-left: auto; }
+.coach-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; display: grid; gap: 10px; align-content: start; }
+.coach-hint { font-size: 11px; color: var(--muted); line-height: 1.7; }
+.coach-hint kbd {
+  font-family: inherit; font-size: 10px;
+  padding: 1px 5px; border: 1px solid var(--line); border-bottom-width: 2px;
+  border-radius: 5px; background: #f6f7f9;
+}
+.coach-transcript {
+  min-height: 120px;
+  max-height: 38vh;
+  overflow-y: auto;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafbfc;
+  font-size: 12px; line-height: 1.75; color: #3a4252;
+  white-space: pre-wrap;
+}
+.coach-transcript:empty::before { content: "等待第一次截图…"; color: #a8aebb; }
+.coach-advice {
+  display: grid; gap: 8px;
+  padding: 11px;
+  border: 1px solid #d8dfff;
+  border-radius: 12px;
+  background: #f7f9ff;
+}
+.coach-advice[hidden] { display: none; }
+.coach-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.coach-summary { font-size: 11px; color: var(--muted); }
+.coach-text { font-size: 13px; line-height: 1.75; white-space: pre-wrap; }
+.coach-reply {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; line-height: 1.6; white-space: pre-wrap;
+  background: #fff; border: 1px solid #d8dfff; border-radius: 9px; padding: 8px 10px;
+}
+.coach-reply span { flex: 1; }
+.coach-foot {
+  flex: none; display: flex; gap: 6px; align-items: center;
+  padding: 10px 14px 14px; border-top: 1px solid var(--line);
+}
+.coach-foot .primary { flex: 1; height: 36px; }

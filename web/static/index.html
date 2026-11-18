@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>小零 · AI 虚拟主播</title>
-  <link rel="stylesheet" href="/static/host.css?v=4">
+  <link rel="stylesheet" href="/static/host.css?v=5">
 </head>
 <body>
   <div class="app">
@@ -40,6 +40,7 @@
           <span id="headSub">DeepSeek · 语音 · 表情</span>
         </div>
         <div class="head-right">
+          <button id="coachBtn" class="badge coach-btn" title="实时字幕 / 建议">👁 教练</button>
           <span class="badge" id="petBadge">桌宠离线</span>
         </div>
       </header>
@@ -112,7 +113,36 @@
     </div>
   </div>
 
-  <script src="/static/app-config.js?v=4"></script>
-  <script src="/static/host.js?v=4"></script>
+  <aside class="coach-panel" id="coachPanel" hidden>
+    <header class="coach-head">
+      <b>实时字幕 · 建议</b>
+      <span id="coachState">连接中…</span>
+      <button id="coachClose" class="icon" title="关闭">×</button>
+    </header>
+    <div class="coach-body">
+      <div class="coach-hint" id="coachHint">按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd> 截当前窗口，或点下方按钮</div>
+      <div class="coach-transcript" id="coachTranscript"></div>
+      <div class="coach-advice" id="coachAdvice" hidden>
+        <div class="coach-row">
+          <span class="chip" id="coachEmo">-</span>
+          <span class="coach-summary" id="coachSummary"></span>
+        </div>
+        <div class="coach-text" id="coachText"></div>
+        <div class="coach-reply">
+          <span id="coachReply"></span>
+          <button id="coachCopy" class="mini">复制</button>
+        </div>
+        <div class="meta" id="coachMeta"></div>
+      </div>
+    </div>
+    <footer class="coach-foot">
+      <button id="coachShot" class="primary">立即截图</button>
+      <button id="coachSpeak" class="mini">自动播报：开</button>
+      <button id="coachClear" class="mini">清空</button>
+    </footer>
+  </aside>
+
+  <script src="/static/app-config.js?v=5"></script>
+  <script src="/static/host.js?v=5"></script>
 </body>
 </html>
