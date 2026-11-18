@@ -54,6 +54,10 @@ web/cdp_*.png
 web/cdp_*.json
 web/emo_test.json
 archive/
+web/qq_*.png
+web/.mocktest/
+
+botpy.log
 
 # desktop pet
 desktop/node_modules/
