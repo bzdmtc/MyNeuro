@@ -38,7 +38,16 @@ function clampToScreen(x, y, w, h) {
   };
 }
 
+function hardenWindow(win) {
+  // 禁止把窗口导航到 avatar.png 之类的资源页（图片原生拖拽/误点都会触发）
+  win.webContents.on("will-navigate", (e, url) => {
+    if (!url.startsWith(WEB)) e.preventDefault();
+  });
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+}
+
 function loadWithRetry(win, url) {
+  hardenWindow(win);
   win.loadURL(url).catch(() => {});
   win.webContents.on("did-fail-load", () => {
     setTimeout(() => { if (!win.isDestroyed()) win.loadURL(url).catch(() => {}); }, 2500);
@@ -114,36 +123,44 @@ function expandPet() {
 }
 
 function bindIpc() {
-  ipcMain.on("pet:drag-start", () => {
+  // 拖动由主进程跟随鼠标实现：窗口移动后渲染进程可能丢失 pointer capture，
+  // 只靠 renderer 的 pointermove 会只动一下。
+  let petTimer = null;
+  let ballTimer = null;
+
+  function startFollow(kind) {
+    const win = kind === "pet" ? petWin : ballWin;
+    if (!win) return;
+    const w = kind === "pet" ? PET_W : BALL;
+    const h = kind === "pet" ? PET_H : BALL;
     const c = screen.getCursorScreenPoint();
-    const b = petWin.getBounds();
-    dragOffset = { x: c.x - b.x, y: c.y - b.y };
-  });
-  ipcMain.on("pet:drag-move", () => {
-    if (!dragOffset || !petWin) return;
-    const c = screen.getCursorScreenPoint();
-    const p = clampToScreen(c.x - dragOffset.x, c.y - dragOffset.y, PET_W, PET_H);
-    petWin.setBounds({ x: p.x, y: p.y, width: PET_W, height: PET_H });
-    pos = p;
-  });
-  ipcMain.on("pet:drag-end", () => {
-    dragOffset = null;
-    if (pos) savePos();
-  });
+    const b = win.getBounds();
+    const offset = { x: c.x - b.x, y: c.y - b.y };
+    const move = () => {
+      if (!win || win.isDestroyed()) return;
+      const p = screen.getCursorScreenPoint();
+      const target = clampToScreen(p.x - offset.x, p.y - offset.y, w, h);
+      win.setBounds({ x: target.x, y: target.y, width: w, height: h });
+      if (kind === "pet") pos = target;
+    };
+    const timer = setInterval(move, 16);
+    if (kind === "pet") petTimer = timer; else ballTimer = timer;
+  }
+
+  function stopFollow(kind) {
+    if (kind === "pet" && petTimer) { clearInterval(petTimer); petTimer = null; }
+    if (kind === "ball" && ballTimer) { clearInterval(ballTimer); ballTimer = null; }
+    if (kind === "pet" && pos) savePos();
+  }
+
+  ipcMain.on("pet:drag-start", () => startFollow("pet"));
+  ipcMain.on("pet:drag-move", () => {});
+  ipcMain.on("pet:drag-end", () => stopFollow("pet"));
   ipcMain.on("pet:collapse", collapseToBall);
 
-  ipcMain.on("ball:drag-start", () => {
-    const c = screen.getCursorScreenPoint();
-    const b = ballWin.getBounds();
-    ballDragOffset = { x: c.x - b.x, y: c.y - b.y };
-  });
-  ipcMain.on("ball:drag-move", () => {
-    if (!ballDragOffset || !ballWin) return;
-    const c = screen.getCursorScreenPoint();
-    const p = clampToScreen(c.x - ballDragOffset.x, c.y - ballDragOffset.y, BALL, BALL);
-    ballWin.setBounds({ x: p.x, y: p.y, width: BALL, height: BALL });
-  });
-  ipcMain.on("ball:drag-end", () => { ballDragOffset = null; });
+  ipcMain.on("ball:drag-start", () => startFollow("ball"));
+  ipcMain.on("ball:drag-move", () => {});
+  ipcMain.on("ball:drag-end", () => stopFollow("ball"));
   ipcMain.on("ball:expand", expandPet);
   ipcMain.on("ball:menu", () => {
     Menu.buildFromTemplate([

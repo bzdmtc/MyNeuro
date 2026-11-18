@@ -7,6 +7,8 @@ html, body {
   user-select: none;
   -webkit-user-select: none;
   font-family: "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-user-drag: none;
+  user-drag: none;
 }
 .ball {
   position: absolute;
@@ -21,7 +23,13 @@ html, body {
 }
 .ball:hover { transform: scale(1.05); }
 .ball:active { cursor: grabbing; }
-.ball img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ball img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  user-drag: none;
+  border-radius: 50%;
+}
 .ball .dot {
   position: absolute;
   right: 2px;

@@ -150,6 +150,16 @@ stage.addEventListener("pointerup", (e) => {
   }
 });
 stage.addEventListener("pointercancel", () => { pressed = false; if (window.petHost) window.petHost.dragEnd(); });
+document.addEventListener("pointerup", () => {
+  if (!pressed) return;
+  pressed = false;
+  if (window.petHost) window.petHost.dragEnd();
+});
+window.addEventListener("blur", () => {
+  if (!pressed) return;
+  pressed = false;
+  if (window.petHost) window.petHost.dragEnd();
+});
 
 document.addEventListener("contextmenu", (e) => {
   e.preventDefault();
