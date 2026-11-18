@@ -20,6 +20,9 @@ let tray = null;
 let dragOffset = null;
 let ballDragOffset = null;
 let pos = {};
+let petHitBox = null;
+let petMouseInside = true;
+let petDragging = false;
 
 const posFile = () => path.join(app.getPath("userData"), "pet-pos.json");
 function loadPos() {
@@ -95,7 +98,7 @@ function createPet() {
   });
   petWin.setAlwaysOnTop(true, "screen-saver");
   petWin.setIgnoreMouseEvents(false);
-  loadWithRetry(petWin, WEB + "/static/pet.html?v=6");
+  loadWithRetry(petWin, WEB + "/static/pet.html?v=7");
   petWin.once("ready-to-show", () => { petWin.show(); petWin.focus(); });
   petWin.on("closed", () => { petWin = null; });
 }
@@ -173,10 +176,11 @@ function bindIpc() {
     if (kind === "pet" && pos) savePos();
   }
 
-  ipcMain.on("pet:drag-start", () => startFollow("pet"));
+  ipcMain.on("pet:drag-start", () => { petDragging = true; try { petWin.setIgnoreMouseEvents(false); } catch (_) {} startFollow("pet"); });
   ipcMain.on("pet:drag-move", () => {});
-  ipcMain.on("pet:drag-end", () => stopFollow("pet"));
+  ipcMain.on("pet:drag-end", () => { petDragging = false; stopFollow("pet"); });
   ipcMain.on("pet:collapse", collapseToBall);
+  ipcMain.on("pet:hitbox", (_e, rect) => { petHitBox = rect; });
   ipcMain.on("pet:shape", (_e, rect) => {
     if (!petWin || !rect) return;
     try {
@@ -224,6 +228,15 @@ app.whenReady().then(() => {
     const c = screen.getCursorScreenPoint();
     const b = petWin.getBounds();
     petWin.webContents.send("cursor", { x: c.x, y: c.y, left: b.x, top: b.y, width: b.width, height: b.height });
+    if (petHitBox && !petDragging) {
+      const rx = c.x - b.x, ry = c.y - b.y;
+      const inside = rx >= petHitBox.x && rx <= petHitBox.x + petHitBox.w &&
+                     ry >= petHitBox.y && ry <= petHitBox.y + petHitBox.h;
+      if (inside !== petMouseInside) {
+        petMouseInside = inside;
+        try { petWin.setIgnoreMouseEvents(!inside, { forward: true }); } catch (_) {}
+      }
+    }
   }, 60);
 });
 

@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld("petHost", {
   dragEnd: () => ipcRenderer.send("pet:drag-end"),
   collapse: () => ipcRenderer.send("pet:collapse"),
   setShape: (rect) => ipcRenderer.send("pet:shape", rect),
+  setHitBox: (rect) => ipcRenderer.send("pet:hitbox", rect),
 
   ballDragStart: () => ipcRenderer.send("ball:drag-start"),
   ballDragMove: () => ipcRenderer.send("ball:drag-move"),

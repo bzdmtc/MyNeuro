@@ -105,6 +105,7 @@ function computeHitBox() {
   const y = Math.max(0, (H - h) / 2);
   hitBox = { x, y, w, h };
   window.__hitBox = hitBox;
+  if (window.petHost && window.petHost.setHitBox) window.petHost.setHitBox(hitBox);
   // 不裁剪窗口（避免 edge 被切）；只在拖动命中时用这个盒子
 }
 
@@ -152,11 +153,16 @@ stage.addEventListener("pointerdown", (e) => {
   const rect = canvas.getBoundingClientRect();
   if (!insideHitBox(e.clientX - rect.left, e.clientY - rect.top)) return;
   pressed = true; moved = false;
+  document.body.classList.add("dragging");
   pressAt = { x: e.screenX, y: e.screenY };
   if (window.petHost) window.petHost.dragStart();
   try { stage.setPointerCapture(e.pointerId); } catch (_) {}
 });
 stage.addEventListener("pointermove", (e) => {
+  if (!pressed && hitBox) {
+    const r = canvas.getBoundingClientRect();
+    stage.style.cursor = insideHitBox(e.clientX - r.left, e.clientY - r.top) ? "grab" : "default";
+  }
   if (!pressed) return;
   if (Math.abs(e.screenX - pressAt.x) + Math.abs(e.screenY - pressAt.y) > 5) moved = true;
   if (window.petHost) window.petHost.dragMove();
@@ -165,6 +171,7 @@ stage.addEventListener("pointerup", (e) => {
   if (!pressed) return;
   pressed = false;
   if (window.petHost) window.petHost.dragEnd();
+  document.body.classList.remove("dragging");
   try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
   if (!moved) {
     // 点一下：做个动作，并随机换个表情
@@ -174,7 +181,7 @@ stage.addEventListener("pointerup", (e) => {
     playAction(["nod", "smile", "surprise"][Math.floor(Math.random() * 3)]);
   }
 });
-stage.addEventListener("pointercancel", () => { pressed = false; if (window.petHost) window.petHost.dragEnd(); });
+stage.addEventListener("pointercancel", () => { pressed = false; document.body.classList.remove("dragging"); if (window.petHost) window.petHost.dragEnd(); });
 document.addEventListener("pointerup", () => {
   if (!pressed) return;
   pressed = false;
