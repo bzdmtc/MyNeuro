@@ -41,11 +41,11 @@ function tick() {
   if (!core) return;
   for (const [k, v] of Object.entries(emotionTarget)) setParam(k, v);
   // 眼球/头部跟随鼠标
-  setParam("ParamAngleX", gaze.x * 30);
-  setParam("ParamAngleY", -gaze.y * 25);
-  setParam("ParamBodyAngleX", gaze.x * 8);
-  setParam("ParamEyeBallX", gaze.x * 0.95);
-  setParam("ParamEyeBallY", -gaze.y * 0.95);
+  setParam("ParamAngleX", gaze.x * 45);
+  setParam("ParamAngleY", -gaze.y * 30);
+  setParam("ParamBodyAngleX", gaze.x * 10);
+  setParam("ParamEyeBallX", gaze.x);
+  setParam("ParamEyeBallY", -gaze.y);
 
   let target = 0;
   if (speaking && analyser && wave) {
@@ -227,6 +227,7 @@ async function poll() {
   }
 }
 
+window.__petVersion = 'v5';
 initLive2D();
 poll();
 setInterval(poll, 800);

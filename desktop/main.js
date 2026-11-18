@@ -95,7 +95,7 @@ function createPet() {
   });
   petWin.setAlwaysOnTop(true, "screen-saver");
   petWin.setIgnoreMouseEvents(false);
-  loadWithRetry(petWin, WEB + "/static/pet.html?v=4");
+  loadWithRetry(petWin, WEB + "/static/pet.html?v=5");
   petWin.once("ready-to-show", () => { petWin.show(); petWin.focus(); });
   petWin.on("closed", () => { petWin = null; });
 }
@@ -114,8 +114,7 @@ function createBall() {
     },
   });
   ballWin.setAlwaysOnTop(true, "screen-saver");
-  loadWithRetry(ballWin, WEB + "/static/ball.html?v=3");
-  applyBallShape();
+  loadWithRetry(ballWin, WEB + "/static/ball.html?v=5");
   ballWin.on("closed", () => { ballWin = null; });
 }
 

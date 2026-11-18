@@ -7,6 +7,11 @@ document.addEventListener("selectstart", (e) => e.preventDefault());
 
 ball.addEventListener("pointerdown", (e) => {
   if (e.button !== 0) return;
+  // 只有点在圆内才拖动，避免透明四角也能拖
+  const box = ball.getBoundingClientRect();
+  const dx = e.clientX - (box.left + box.width / 2);
+  const dy = e.clientY - (box.top + box.height / 2);
+  if (Math.hypot(dx, dy) > box.width / 2 - 2) return;
   e.preventDefault();
   pressed = true;
   moved = false;
