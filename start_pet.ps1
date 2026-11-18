@@ -1,5 +1,5 @@
 ﻿param(
-    [switch]$Electron
+    [switch]$Edge
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -13,19 +13,13 @@ function Start-PetFallback {
     if (-not (Test-Path $edge)) { $edge = 'C:\Program Files\Microsoft\Edge\Application\msedge.exe' }
     if (Test-Path $edge) {
         Start-Process $edge -ArgumentList "--app=$web/static/pet.html", '--window-size=300,420', '--window-position=900,320'
-        Write-Host 'Pet window started with Edge (pet page, chat/expressions available).' -ForegroundColor Green
+        Write-Host 'Pet window started with Edge (browser window; drag-through/eye tracking limited).' -ForegroundColor Yellow
     } else {
         Write-Host 'Neither Electron nor Edge is available.' -ForegroundColor Red
     }
 }
 
-# Electron 33/30 crashes before creating a window in this Windows session.
-# Default to the Edge app window; use -Electron to try native Electron.
-if (-not $Electron) {
-    Start-PetFallback
-    Write-Host "Web: $web"
-    exit 0
-}
+if ($Edge) { Start-PetFallback; exit 0 }
 
 if (-not (Test-Path $exe)) {
     Write-Host 'Electron missing, falling back to Edge.' -ForegroundColor Yellow
@@ -33,18 +27,21 @@ if (-not (Test-Path $exe)) {
     exit 0
 }
 
+# 关键：清掉可能继承的 ELECTRON_RUN_AS_NODE，否则 Electron 会以 Node 模式启动并立刻退出
+Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
 Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', "`"$launcher`"" -WorkingDirectory $desktop -WindowStyle Hidden
-Start-Sleep -Seconds 5
+Start-Sleep -Seconds 6
+
 $petOk = $false
 try {
     $status = Invoke-RestMethod "$web/api/status" -TimeoutSec 3
     if ($status.pet.status -eq 'ok') { $petOk = $true }
 } catch {}
-if (-not $petOk) {
-    Start-PetFallback
+
+if ($petOk) {
+    Write-Host 'Pet window started with Electron (transparent, drag, eye tracking).' -ForegroundColor Green
 } else {
-    Write-Host 'Pet window started with Electron.' -ForegroundColor Green
+    Write-Host 'Electron pet did not come online; falling back to Edge app window.' -ForegroundColor Yellow
+    Start-PetFallback
 }
 Write-Host "Web: $web"
-
-
