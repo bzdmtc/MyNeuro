@@ -22,6 +22,7 @@ let app = null, model = null, core = null;
 let emotionTarget = EMO["平静"];
 let gaze = { x: 0, y: 0 };
 let mouth = 0, speaking = false;
+let hitBox = null;
 let audioCtx = null, analyser = null, sourceNode = null, wave = null;
 
 function setParam(id, v) {
@@ -83,13 +84,35 @@ async function initLive2D() {
       model.y = h / 2 + h * 0.03;
     };
     fit();
-    window.addEventListener("resize", () => setTimeout(fit, 80));
+    computeHitBox();
+    window.addEventListener("resize", () => setTimeout(() => { fit(); computeHitBox(); }, 80));
     app.ticker.add(tick, null, -25);
     setHint("");
   } catch (e) {
     console.error(e);
     setHint("模型加载失败：" + e.message);
   }
+}
+
+function computeHitBox() {
+  if (!model) return;
+  // 人物大致居中：用模型包围盒的中间 62% 宽 / 96% 高作为可拖动区域
+  const b = model.getBounds();
+  const W = app.screen.width, H = app.screen.height;
+  const w = Math.min(b.width * 0.62, W * 0.82);
+  const h = Math.min(b.height * 0.96, H * 0.98);
+  const x = Math.max(0, (W - w) / 2);
+  const y = Math.max(0, (H - h) / 2);
+  hitBox = { x, y, w, h };
+  window.__hitBox = hitBox;
+  // 不裁剪窗口（避免 edge 被切）；只在拖动命中时用这个盒子
+}
+
+function insideHitBox(x, y) {
+  if (!hitBox) return true;
+  const pad = 6;
+  return x >= hitBox.x - pad && x <= hitBox.x + hitBox.w + pad &&
+         y >= hitBox.y - pad && y <= hitBox.y + hitBox.h + pad;
 }
 
 function setHint(t) {
@@ -126,6 +149,8 @@ let pressed = false, moved = false, pressAt = null;
 
 stage.addEventListener("pointerdown", (e) => {
   if (e.button !== 0) return;
+  const rect = canvas.getBoundingClientRect();
+  if (!insideHitBox(e.clientX - rect.left, e.clientY - rect.top)) return;
   pressed = true; moved = false;
   pressAt = { x: e.screenX, y: e.screenY };
   if (window.petHost) window.petHost.dragStart();

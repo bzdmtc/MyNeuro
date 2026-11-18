@@ -46,6 +46,25 @@ function hardenWindow(win) {
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
 }
 
+
+function circleRects(size) {
+  const rects = [];
+  const r = size / 2;
+  for (let y = 0; y < size; y++) {
+    const dy = y + 0.5 - r;
+    const half = Math.sqrt(Math.max(0, r * r - dy * dy));
+    const x = Math.round(r - half);
+    const w = Math.max(1, Math.round(half * 2));
+    rects.push({ x, y, width: w, height: 1 });
+  }
+  return rects;
+}
+
+function applyBallShape() {
+  if (!ballWin) return;
+  try { ballWin.setShape(circleRects(BALL)); } catch (e) { console.warn("setShape ball failed", e); }
+}
+
 function loadWithRetry(win, url) {
   hardenWindow(win);
   win.loadURL(url).catch(() => {});
@@ -76,7 +95,7 @@ function createPet() {
   });
   petWin.setAlwaysOnTop(true, "screen-saver");
   petWin.setIgnoreMouseEvents(false);
-  loadWithRetry(petWin, WEB + "/static/pet.html");
+  loadWithRetry(petWin, WEB + "/static/pet.html?v=4");
   petWin.once("ready-to-show", () => { petWin.show(); petWin.focus(); });
   petWin.on("closed", () => { petWin = null; });
 }
@@ -95,7 +114,8 @@ function createBall() {
     },
   });
   ballWin.setAlwaysOnTop(true, "screen-saver");
-  loadWithRetry(ballWin, WEB + "/static/ball.html");
+  loadWithRetry(ballWin, WEB + "/static/ball.html?v=3");
+  applyBallShape();
   ballWin.on("closed", () => { ballWin = null; });
 }
 
@@ -157,6 +177,12 @@ function bindIpc() {
   ipcMain.on("pet:drag-move", () => {});
   ipcMain.on("pet:drag-end", () => stopFollow("pet"));
   ipcMain.on("pet:collapse", collapseToBall);
+  ipcMain.on("pet:shape", (_e, rect) => {
+    if (!petWin || !rect) return;
+    try {
+      petWin.setShape([{ x: Math.round(rect.x), y: Math.round(rect.y), width: Math.max(1, Math.round(rect.w)), height: Math.max(1, Math.round(rect.h)) }]);
+    } catch (err) { console.warn("setShape pet failed", err); }
+  });
 
   ipcMain.on("ball:drag-start", () => startFollow("ball"));
   ipcMain.on("ball:drag-move", () => {});
