@@ -99,8 +99,8 @@ function computeHitBox() {
   // 人物大致居中：用模型包围盒的中间 62% 宽 / 96% 高作为可拖动区域
   const b = model.getBounds();
   const W = app.screen.width, H = app.screen.height;
-  const w = Math.min(b.width * 0.62, W * 0.82);
-  const h = Math.min(b.height * 0.96, H * 0.98);
+  const w = Math.min(b.width * 0.40, W * 0.55);
+  const h = Math.min(b.height * 0.90, H * 0.95);
   const x = Math.max(0, (W - w) / 2);
   const y = Math.max(0, (H - h) / 2);
   hitBox = { x, y, w, h };
@@ -227,7 +227,7 @@ async function poll() {
   }
 }
 
-window.__petVersion = 'v5';
+window.__petVersion = 'v6';
 initLive2D();
 poll();
 setInterval(poll, 800);
