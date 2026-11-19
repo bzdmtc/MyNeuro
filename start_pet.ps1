@@ -33,16 +33,25 @@ if ($SafeGpu) { $env:PET_SAFE_GPU = '1'; Write-Host 'Safe GPU mode: software ren
 # 关键：清掉可能继承的 ELECTRON_RUN_AS_NODE，否则 Electron 会以 Node 模式启动并立刻退出
 Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
 Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', "`"$launcher`"" -WorkingDirectory $desktop -WindowStyle Hidden
-Start-Sleep -Seconds 6
 
+# Electron 冷启动 + 加载 Live2D 可能要 8-15 秒；轮询等待，避免误判后同时开 Edge 窗口
 $petOk = $false
+for ($i = 0; $i -lt 20; $i++) {
+    Start-Sleep -Seconds 1
+    try {
+        $status = Invoke-RestMethod "$web/api/status" -TimeoutSec 2
+        if ($status.pet.status -eq 'ok') { $petOk = $true; break }
+    } catch {}
+}
+$electronAlive = $false
 try {
-    $status = Invoke-RestMethod "$web/api/status" -TimeoutSec 3
-    if ($status.pet.status -eq 'ok') { $petOk = $true }
+    $electronAlive = [bool](Get-Process electron -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like '*小零*' })
 } catch {}
 
 if ($petOk) {
     Write-Host 'Pet window started with Electron (transparent, drag, eye tracking).' -ForegroundColor Green
+} elseif ($electronAlive) {
+    Write-Host 'Electron window exists but pet heartbeat is not up yet; check /api/status.' -ForegroundColor Yellow
 } else {
     Write-Host 'Electron pet did not come online; falling back to Edge app window.' -ForegroundColor Yellow
     Start-PetFallback
