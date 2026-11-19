@@ -18,16 +18,17 @@ from collections import defaultdict
 from pathlib import Path
 
 import requests
-from fastapi import Depends, FastAPI, File, Form, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from openai import OpenAI
 from pydantic import BaseModel
+from sqlalchemy import func, select
 
 from auth import get_current_user, optional_user, require_perm
 from coach import coach
-from db import AuthSession, SessionLocal, get_db, init_db, utcnow
+from db import AuthSession, Conversation, Message, SessionLocal, get_db, init_db, utcnow
 from routes_admin import router as admin_router
 from security import SESSION_COOKIE, token_hash
 from routes_auth import router as auth_router
@@ -67,6 +68,20 @@ LOCK = threading.Lock()
 app = FastAPI(title="小零 Web", version="1.0")
 app.include_router(auth_router)
 app.include_router(admin_router)
+
+CSRF_EXEMPT = {"/api/auth/login", "/api/auth/csrf", "/api/pet/say"}
+
+
+@app.middleware("http")
+async def csrf_guard(request: Request, call_next):
+    """所有 /api 写操作默认校验双提交 CSRF；登录/取 token/桌宠本地推送除外。"""
+    if request.method in ("POST", "PUT", "PATCH", "DELETE") and request.url.path.startswith("/api/") and request.url.path not in CSRF_EXEMPT:
+        from security import CSRF_COOKIE
+        cookie = request.cookies.get(CSRF_COOKIE, "")
+        header = request.headers.get("X-CSRF-Token", "")
+        if not cookie or cookie != header:
+            return JSONResponse({"detail": "csrf token invalid"}, status_code=403)
+    return await call_next(request)
 # 允许把 assistant/ 目录嵌到其他本地项目；生产环境请收紧。
 app.add_middleware(
     CORSMiddleware,
@@ -79,6 +94,11 @@ app.add_middleware(
 class ChatIn(BaseModel):
     text: str
     client_id: str = "default"
+    conversation_id: int | None = None
+
+
+class ConversationPatch(BaseModel):
+    title: str
 
 
 def emotion(text: str) -> dict:
@@ -182,16 +202,17 @@ def pipeline(text: str, client_id: str, extra_context: list[dict] | None = None)
     user_emo = emotion(text)
     with LOCK:
         history = list(HISTORIES[client_id])
-    if extra_context:
-        history = list(extra_context)[-12:] + history
+    if extra_context is not None:
+        history = list(extra_context)[-12:]
     reply, backend = llm(history, text)
     reply_emo = emotion(reply)
     audio = tts(reply, reply_emo["sentiment"])
-    with LOCK:
-        HISTORIES[client_id] = (history + [
-            {"role": "user", "content": text},
-            {"role": "assistant", "content": reply},
-        ])[-20:]
+    if extra_context is None:
+        with LOCK:
+            HISTORIES[client_id] = (history + [
+                {"role": "user", "content": text},
+                {"role": "assistant", "content": reply},
+            ])[-20:]
     return {
         "reply": reply,
         "user": user_emo,
@@ -227,25 +248,141 @@ def transcribe(data: bytes) -> str:
         tmp_wav.unlink(missing_ok=True)
 
 
+def get_conversation(db, user_id: int, conversation_id: int | None) -> Conversation:
+    if conversation_id:
+        conv = db.scalar(select(Conversation).where(
+            Conversation.id == conversation_id, Conversation.user_id == user_id))
+        if not conv:
+            raise HTTPException(status_code=404, detail="conversation not found")
+        return conv
+    conv = Conversation(user_id=user_id, title="新对话")
+    db.add(conv)
+    db.commit()
+    db.refresh(conv)
+    return conv
+
+
+def conversation_history(db, conv: Conversation, limit: int = 12) -> list[dict]:
+    rows = db.scalars(
+        select(Message).where(Message.conversation_id == conv.id).order_by(Message.id.desc()).limit(limit)
+    ).all()
+    return [{"role": m.role, "content": m.content} for m in reversed(rows)]
+
+
+def run_chat_turn(db, user, text: str, conversation_id: int | None) -> dict:
+    conv = get_conversation(db, user.id, conversation_id)
+    history = conversation_history(db, conv)
+    db.add(Message(conversation_id=conv.id, user_id=user.id, role="user", content=text))
+    if conv.title == "新对话":
+        conv.title = text.replace("\n", " ").strip()[:18] or "新对话"
+    conv.updated_at = utcnow()
+    db.commit()
+
+    result = pipeline(text, f"user:{user.id}", history)
+    db.add(Message(
+        conversation_id=conv.id, user_id=user.id, role="assistant", content=result["reply"],
+        emotion=result["assistant"].get("sentiment", ""), latency_ms=result.get("latency_ms", 0),
+    ))
+    conv.updated_at = utcnow()
+    db.commit()
+    result["conversation_id"] = conv.id
+    result["title"] = conv.title
+    return result
+
+
 @app.post("/api/chat")
-def chat(body: ChatIn, user=Depends(require_perm("chat.use"))):
+def chat(body: ChatIn, user=Depends(require_perm("chat.use")), db=Depends(get_db)):
     text = body.text.strip()
     if not text:
         return JSONResponse({"error": "empty text"}, status_code=400)
-    return pipeline(text, body.client_id)
+    return run_chat_turn(db, user, text, body.conversation_id)
 
 
 @app.post("/api/voice_chat")
-async def voice_chat(audio: UploadFile = File(...), client_id: str = Form("default"), user=Depends(require_perm("chat.use"))):
+async def voice_chat(
+    audio: UploadFile = File(...),
+    client_id: str = Form("default"),
+    conversation_id: int | None = Form(None),
+    user=Depends(require_perm("chat.use")),
+    db=Depends(get_db),
+):
     try:
         transcript = transcribe(await audio.read())
     except Exception as exc:  # noqa: BLE001
         return JSONResponse({"error": f"ASR failed: {exc}"}, status_code=500)
     if not transcript.strip():
         return JSONResponse({"error": "没有听清，再说一次？"}, status_code=400)
-    result = pipeline(transcript, client_id)
+    result = run_chat_turn(db, user, transcript, conversation_id)
     result["transcript"] = transcript
     return result
+
+
+@app.get("/api/conversations")
+def list_conversations(user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    rows = db.scalars(
+        select(Conversation).where(Conversation.user_id == user.id).order_by(Conversation.updated_at.desc())
+    ).all()
+    out = []
+    for c in rows:
+        count = db.scalar(select(func.count()).select_from(Message).where(Message.conversation_id == c.id))
+        out.append({
+            "id": c.id, "title": c.title, "message_count": count or 0,
+            "created_at": c.created_at.isoformat(timespec="seconds"),
+            "updated_at": c.updated_at.isoformat(timespec="seconds"),
+        })
+    return {"conversations": out}
+
+
+@app.post("/api/conversations")
+def create_conversation(user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    conv = Conversation(user_id=user.id, title="新对话")
+    db.add(conv)
+    db.commit()
+    db.refresh(conv)
+    return {"id": conv.id, "title": conv.title}
+
+
+@app.get("/api/conversations/{cid}/messages")
+def conversation_messages(cid: int, user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    conv = db.scalar(select(Conversation).where(Conversation.id == cid, Conversation.user_id == user.id))
+    if not conv:
+        raise HTTPException(status_code=404, detail="conversation not found")
+    rows = db.scalars(select(Message).where(Message.conversation_id == cid).order_by(Message.id)).all()
+    return {
+        "conversation": {"id": conv.id, "title": conv.title},
+        "messages": [
+            {
+                "id": m.id, "role": m.role, "text": m.content,
+                "meta": (f"{m.emotion} · {m.latency_ms} ms" if m.role == "assistant" and m.emotion else ""),
+                "created_at": m.created_at.isoformat(timespec="seconds"),
+            }
+            for m in rows
+        ],
+    }
+
+
+@app.patch("/api/conversations/{cid}")
+def rename_conversation(cid: int, body: ConversationPatch, user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    conv = db.scalar(select(Conversation).where(Conversation.id == cid, Conversation.user_id == user.id))
+    if not conv:
+        raise HTTPException(status_code=404, detail="conversation not found")
+    title = body.title.strip()[:80]
+    if not title:
+        raise HTTPException(status_code=400, detail="empty title")
+    conv.title = title
+    conv.updated_at = utcnow()
+    db.commit()
+    return {"ok": True, "id": conv.id, "title": conv.title}
+
+
+@app.delete("/api/conversations/{cid}")
+def delete_conversation(cid: int, user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    conv = db.scalar(select(Conversation).where(Conversation.id == cid, Conversation.user_id == user.id))
+    if not conv:
+        raise HTTPException(status_code=404, detail="conversation not found")
+    db.delete(conv)
+    db.commit()
+    return {"ok": True}
 
 
 # ---------------- scene analysis: image/video -> OCR -> advice (军师) ----------------

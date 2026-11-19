@@ -10,52 +10,59 @@ const sidebar = $("sidebar"), sideToggle = $("sideToggle");
 const plusBtn = $("plusBtn"), plusMenu = $("plusMenu"), menuWar = $("menuWar"), menuAudio = $("menuAudio");
 const fileInput = $("file"), hint = $("hint"), petBadge = $("petBadge");
 
+// 所有同源 /api 写请求自动带 CSRF（登录页除外）
+const _fetch = window.fetch.bind(window);
+window.fetch = (url, opts) => {
+  const o = Object.assign({}, opts || {});
+  const method = (o.method || "GET").toUpperCase();
+  if (method !== "GET" && typeof url === "string" && url.startsWith("/api/")) {
+    const row = document.cookie.split("; ").find((x) => x.startsWith("zlr_csrf="));
+    const token = row ? decodeURIComponent(row.split("=").slice(1).join("=")) : "";
+    o.headers = Object.assign({}, o.headers || {}, { "X-CSRF-Token": token });
+  }
+  return _fetch(url, o);
+};
+
 const clientId = localStorage.getItem(STORAGE.client || "zlr_client") || (() => {
   const id = "c_" + Math.random().toString(36).slice(2, 10);
   localStorage.setItem(STORAGE.client || "zlr_client", id);
   return id;
 })();
 
-/* ---------------- 会话存储 ---------------- */
-const STORE = STORAGE.chats || "zlr_chats_v2";
-const CUR = STORAGE.current || "zlr_current_chat";
+/* ---------------- 会话存储（服务端） ---------------- */
+let chats = [];
+let currentId = null;
 
-function loadChats() {
-  try {
-    const v = JSON.parse(localStorage.getItem(STORE) || "[]");
-    return Array.isArray(v) ? v : [];
-  } catch (_) { return []; }
+async function fetchChats() {
+  const r = await fetch("/api/conversations", { cache: "no-store" });
+  if (r.status === 401) { location.replace("/login"); return; }
+  if (!r.ok) return;
+  const d = await r.json();
+  chats = (d.conversations || []).map((c) => ({
+    id: c.id, title: c.title, ts: Date.parse(c.updated_at) || Date.now(), messages: [],
+  }));
 }
-function saveChats() {
-  localStorage.setItem(STORE, JSON.stringify(chats.slice(0, 50)));
-}
-function newChatObj() {
-  return { id: "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: "新对话", ts: Date.now(), messages: [] };
-}
-function current() {
-  let c = chats.find((x) => x.id === currentId);
-  if (!c) {
-    c = newChatObj();
-    chats.unshift(c);
-    currentId = c.id;
-    saveChats();
-  }
+
+async function createChat() {
+  const r = await fetch("/api/conversations", { method: "POST" });
+  if (r.status === 401) { location.replace("/login"); return null; }
+  const d = await r.json();
+  const c = { id: d.id, title: d.title, ts: Date.now(), messages: [] };
+  chats.unshift(c);
+  currentId = c.id;
   return c;
 }
+
+function current() {
+  return chats.find((x) => x.id === currentId) || null;
+}
+
 function touch(chat) {
   chat.ts = Date.now();
-  if (chat.title === "新对话") {
-    const first = chat.messages.find((m) => m.role === "user");
-    if (first) chat.title = first.text.replace(/\s+/g, " ").slice(0, 18);
-  }
   chats = [chat, ...chats.filter((x) => x.id !== chat.id)];
-  saveChats();
   renderList();
   chatTitle.textContent = chat.title;
 }
-
-let chats = loadChats();
-let currentId = localStorage.getItem(CUR) || (chats[0] && chats[0].id) || null;
 
 /* ---------------- 渲染 ---------------- */
 function fmtTime(ts) {
@@ -77,20 +84,19 @@ function renderList() {
     del.className = "del";
     del.textContent = "×";
     del.title = "删除";
-    del.onclick = (e) => {
+    del.onclick = async (e) => {
       e.stopPropagation();
+      const r = await fetch(`/api/conversations/${c.id}`, { method: "DELETE" });
+      if (!r.ok && r.status !== 404) return;
       chats = chats.filter((x) => x.id !== c.id);
       if (currentId === c.id) currentId = chats[0] ? chats[0].id : null;
-      localStorage.setItem(CUR, currentId || "");
-      saveChats();
-      loadCurrent();
+      await loadCurrent();
     };
     row.appendChild(label);
     row.appendChild(del);
-    row.onclick = () => {
+    row.onclick = async () => {
       currentId = c.id;
-      localStorage.setItem(CUR, currentId);
-      loadCurrent();
+      await loadCurrent();
       if (window.innerWidth <= 900) sidebar.classList.remove("open");
     };
     chatList.appendChild(row);
@@ -133,16 +139,26 @@ function renderMessages(chat) {
   thread.scrollTop = thread.scrollHeight;
 }
 
-function loadCurrent() {
-  if (!currentId) { currentId = newChatObj().id; }
-  const c = current();
+async function loadCurrent() {
+  if (!chats.length) await createChat();
+  let c = current();
+  if (!c) { c = chats[0]; currentId = c ? c.id : null; }
+  if (!c) return;
   chatTitle.textContent = c.title;
   renderList();
+  const r = await fetch(`/api/conversations/${c.id}/messages`, { cache: "no-store" });
+  if (r.status === 401) { location.replace("/login"); return; }
+  if (!r.ok) { renderMessages(c); return; }
+  const d = await r.json();
+  c.title = d.conversation.title;
+  c.messages = d.messages || [];
+  chatTitle.textContent = c.title;
   renderMessages(c);
 }
 
 function addMessage(role, text, meta) {
   const c = current();
+  if (!c) return null;
   const m = { role, text, meta: meta || "", ts: Date.now() };
   c.messages.push(m);
   touch(c);
@@ -192,12 +208,17 @@ async function sendText(textArg) {
     const r = await fetch(API.chat || "/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text, client_id: clientId }),
+      body: JSON.stringify({ text, client_id: clientId, conversation_id: currentId }),
     });
     if (r.status === 401) { location.replace("/login"); return; }
     const d = await r.json();
     t.remove();
-    if (!r.ok) throw new Error(d.error || r.statusText);
+    if (!r.ok) throw new Error(d.detail || d.error || r.statusText);
+    if (d.conversation_id) {
+      currentId = d.conversation_id;
+      const c = current();
+      if (c) { c.title = d.title || c.title; touch(c); }
+    }
     addMessage("bot", d.reply, `${d.assistant.sentiment} · ${d.latency_ms} ms`);
     tellPet(d.assistant.sentiment, ACTIONS[d.assistant.sentiment], d.audio_url, d.reply);
   } catch (e) {
@@ -267,10 +288,16 @@ async function uploadVoice(blob, isSpeech) {
     const fd = new FormData();
     fd.append("audio", blob, isSpeech ? "speech.webm" : "upload.webm");
     fd.append("client_id", clientId);
+    if (currentId) fd.append("conversation_id", String(currentId));
     const r = await fetch(API.voice || "/api/voice_chat", { method: "POST", body: fd });
     const d = await r.json();
     t.remove();
-    if (!r.ok) throw new Error(d.error || r.statusText);
+    if (!r.ok) throw new Error(d.detail || d.error || r.statusText);
+    if (d.conversation_id) {
+      currentId = d.conversation_id;
+      const c = current();
+      if (c) { c.title = d.title || c.title; touch(c); }
+    }
     addMessage("user", d.transcript, "语音");
     addMessage("bot", d.reply, `${d.assistant.sentiment} · ${d.latency_ms} ms`);
     tellPet(d.assistant.sentiment, ACTIONS[d.assistant.sentiment], d.audio_url, d.reply);
@@ -297,12 +324,9 @@ fileInput.onchange = () => {
 menuWar.onclick = () => { plusMenu.hidden = true; openWar(); };
 
 /* ---------------- 新对话 / 侧栏 ---------------- */
-newChatBtn.onclick = () => {
-  const c = newChatObj();
-  chats.unshift(c);
-  currentId = c.id;
-  localStorage.setItem(CUR, c.id);
-  saveChats();
+newChatBtn.onclick = async () => {
+  const c = await createChat();
+  if (!c) return;
   renderList();
   chatTitle.textContent = c.title;
   renderMessages(c);
@@ -461,16 +485,6 @@ async function bootAuth() {
     const r = await fetch("/api/auth/me", { cache: "no-store" });
     if (r.status === 401) { location.replace("/login"); return; }
     const d = await r.json();
-    // 同一浏览器换账号时，清掉上一个账号的本地会话，避免串数据
-    const owner = localStorage.getItem("zlr_owner");
-    if (owner && owner !== d.user.username) {
-      localStorage.removeItem(STORE);
-      localStorage.removeItem(CUR);
-      localStorage.setItem("zlr_owner", d.user.username);
-      location.reload();
-      return;
-    }
-    localStorage.setItem("zlr_owner", d.user.username);
     const nameEl = $("userName");
     if (nameEl) nameEl.textContent = d.user.display_name || d.user.username;
     if (d.user.permissions && d.user.permissions.includes("admin.users")) {
@@ -479,13 +493,17 @@ async function bootAuth() {
     }
   } catch (_) {}
 }
+
 $("logoutBtn").addEventListener("click", async () => {
   try { await fetch("/api/auth/logout", { method: "POST", headers: { "X-CSRF-Token": (document.cookie.split("; ").find((x) => x.startsWith("zlr_csrf=")) || "").split("=")[1] || "" } }); } catch (_) {}
   location.replace("/login");
 });
-bootAuth();
-renderSuggestions();
-loadCurrent();
+(async () => {
+  await bootAuth();
+  renderSuggestions();
+  await fetchChats();
+  await loadCurrent();
+})();
 input.focus();
 
 /* ---------------- 实时截图教练 ---------------- */

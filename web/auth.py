@@ -2,13 +2,13 @@
 from __future__ import annotations
 
 import time
-from collections import defaultdict
 from datetime import timedelta
 
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session as OrmSession
 
+from cache import CACHE
 from db import AuthSession, User, get_db, utcnow
 from security import (
     CSRF_COOKIE,
@@ -18,24 +18,22 @@ from security import (
     token_hash,
 )
 
-_ATTEMPTS: dict[str, list[float]] = defaultdict(list)
 LOGIN_LIMIT = 5
 LOGIN_WINDOW = 60
 
 
 def check_login_rate(ip: str) -> None:
-    now = time.time()
-    _ATTEMPTS[ip] = [t for t in _ATTEMPTS[ip] if now - t < LOGIN_WINDOW]
-    if len(_ATTEMPTS[ip]) >= LOGIN_LIMIT:
+    used = int(CACHE.get(f"rl:login:{ip}", 0) or 0)
+    if used >= LOGIN_LIMIT:
         raise HTTPException(status_code=429, detail="too many login attempts, retry in 1 minute")
 
 
 def record_login_failure(ip: str) -> None:
-    _ATTEMPTS[ip].append(time.time())
+    CACHE.incr(f"rl:login:{ip}", LOGIN_WINDOW)
 
 
 def clear_login_failures(ip: str) -> None:
-    _ATTEMPTS.pop(ip, None)
+    CACHE.delete(f"rl:login:{ip}")
 
 
 def client_ip(request: Request) -> str:
