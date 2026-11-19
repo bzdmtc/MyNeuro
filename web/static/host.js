@@ -194,6 +194,7 @@ async function sendText(textArg) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text, client_id: clientId }),
     });
+    if (r.status === 401) { location.replace("/login"); return; }
     const d = await r.json();
     t.remove();
     if (!r.ok) throw new Error(d.error || r.statusText);
@@ -455,6 +456,34 @@ function renderSuggestions() {
   });
 }
 
+async function bootAuth() {
+  try {
+    const r = await fetch("/api/auth/me", { cache: "no-store" });
+    if (r.status === 401) { location.replace("/login"); return; }
+    const d = await r.json();
+    // 同一浏览器换账号时，清掉上一个账号的本地会话，避免串数据
+    const owner = localStorage.getItem("zlr_owner");
+    if (owner && owner !== d.user.username) {
+      localStorage.removeItem(STORE);
+      localStorage.removeItem(CUR);
+      localStorage.setItem("zlr_owner", d.user.username);
+      location.reload();
+      return;
+    }
+    localStorage.setItem("zlr_owner", d.user.username);
+    const nameEl = $("userName");
+    if (nameEl) nameEl.textContent = d.user.display_name || d.user.username;
+    if (d.user.permissions && d.user.permissions.includes("admin.users")) {
+      const al = $("adminLink");
+      if (al) al.classList.remove("hidden");
+    }
+  } catch (_) {}
+}
+$("logoutBtn").addEventListener("click", async () => {
+  try { await fetch("/api/auth/logout", { method: "POST", headers: { "X-CSRF-Token": (document.cookie.split("; ").find((x) => x.startsWith("zlr_csrf=")) || "").split("=")[1] || "" } }); } catch (_) {}
+  location.replace("/login");
+});
+bootAuth();
 renderSuggestions();
 loadCurrent();
 input.focus();

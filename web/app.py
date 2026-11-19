@@ -18,14 +18,19 @@ from collections import defaultdict
 from pathlib import Path
 
 import requests
-from fastapi import FastAPI, File, Form, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, File, Form, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from openai import OpenAI
 from pydantic import BaseModel
 
+from auth import get_current_user, optional_user, require_perm
 from coach import coach
+from db import AuthSession, SessionLocal, get_db, init_db, utcnow
+from routes_admin import router as admin_router
+from security import SESSION_COOKIE, token_hash
+from routes_auth import router as auth_router
 from ocr_engine import ocr_lines
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,6 +65,8 @@ HISTORIES: dict[str, list[dict]] = defaultdict(list)
 LOCK = threading.Lock()
 
 app = FastAPI(title="小零 Web", version="1.0")
+app.include_router(auth_router)
+app.include_router(admin_router)
 # 允许把 assistant/ 目录嵌到其他本地项目；生产环境请收紧。
 app.add_middleware(
     CORSMiddleware,
@@ -221,7 +228,7 @@ def transcribe(data: bytes) -> str:
 
 
 @app.post("/api/chat")
-def chat(body: ChatIn):
+def chat(body: ChatIn, user=Depends(require_perm("chat.use"))):
     text = body.text.strip()
     if not text:
         return JSONResponse({"error": "empty text"}, status_code=400)
@@ -229,7 +236,7 @@ def chat(body: ChatIn):
 
 
 @app.post("/api/voice_chat")
-async def voice_chat(audio: UploadFile = File(...), client_id: str = Form("default")):
+async def voice_chat(audio: UploadFile = File(...), client_id: str = Form("default"), user=Depends(require_perm("chat.use"))):
     try:
         transcript = transcribe(await audio.read())
     except Exception as exc:  # noqa: BLE001
@@ -320,6 +327,7 @@ async def analyze_media(
     time_text: str = Form(""),
     relation: str = Form(""),
     history: str = Form(""),
+    user=Depends(require_perm("chat.use")),
     note: str = Form(""),
     client_id: str = Form("default"),
 ):
@@ -492,6 +500,7 @@ def coach_analyze_text(text: str) -> dict:
 # [面试考点] FastAPI 生命周期：startup 里注册全局热键线程；生产环境要保证只注册一次（多 worker 会冲突）。
 @app.on_event("startup")
 async def _coach_startup() -> None:
+    init_db()
     coach.configure(asyncio.get_running_loop(), broadcast_coach, coach_analyze_text, push_pet_event)
     coach.start()
 
@@ -502,7 +511,7 @@ class CoachSettings(BaseModel):
 
 
 @app.post("/api/coach/capture")
-async def coach_capture():
+async def coach_capture(user=Depends(require_perm("coach.use"))):
     # [面试考点] OCR/截屏是同步阻塞调用，放进线程池，避免卡住 FastAPI 事件循环。
     return await asyncio.to_thread(coach.capture_once, True)
 
@@ -519,7 +528,7 @@ def coach_status():
 
 
 @app.post("/api/coach/settings")
-def coach_settings(body: CoachSettings):
+def coach_settings(body: CoachSettings, user=Depends(require_perm("coach.use"))):
     if body.enabled is not None:
         coach.enabled = body.enabled
     if body.auto_speak is not None:
@@ -529,6 +538,15 @@ def coach_settings(body: CoachSettings):
 
 @app.websocket("/ws/coach")
 async def ws_coach(ws: WebSocket):
+    token = ws.cookies.get(SESSION_COOKIE)
+    db = SessionLocal()
+    try:
+        sess = db.query(AuthSession).filter(AuthSession.token_hash == token_hash(token or "")).first() if token else None
+        if not sess or sess.revoked_at is not None or sess.expires_at <= utcnow() or not sess.user or sess.user.status != "active":
+            await ws.close(code=4401)
+            return
+    finally:
+        db.close()
     await ws.accept()
     COACH_CONNECTIONS.append(ws)
     try:
@@ -572,9 +590,38 @@ def health():
     }
 
 
+@app.get("/login")
+def login_page():
+    return FileResponse(WEB / "static" / "login.html", headers={"Cache-Control": "no-store"})
+
+
 @app.get("/")
-def index():
+def index(request: Request, db=Depends(get_db)):
+    user = optional_user(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=302)
+    if user.must_change_password:
+        return RedirectResponse("/account?change=1", status_code=302)
     return FileResponse(WEB / "static" / "index.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/account")
+def account_page(request: Request, db=Depends(get_db)):
+    if not optional_user(request, db):
+        return RedirectResponse("/login", status_code=302)
+    return FileResponse(WEB / "static" / "account.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/admin")
+def admin_page(request: Request, db=Depends(get_db)):
+    user = optional_user(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=302)
+    if user.must_change_password:
+        return RedirectResponse("/account?change=1", status_code=302)
+    if "admin.users" not in {p.code for p in user.role.permissions}:
+        return RedirectResponse("/account", status_code=302)
+    return FileResponse(WEB / "static" / "admin.html", headers={"Cache-Control": "no-store"})
 
 
 app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")

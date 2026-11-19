@@ -391,3 +391,10 @@ textarea {
   padding: 10px 14px 14px; border-top: 1px solid var(--line);
 }
 .coach-foot .primary { flex: 1; height: 36px; }
+
+
+/* 账号入口 */
+.account-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.account-row .side-link { flex: 1; text-align: center; }
+.as-btn { border: 0; background: #eef2ff; color: var(--brand-dark, #3f6fe8); cursor: pointer; padding: 8px 10px; border-radius: 10px; font-size: 12px; }
+.as-btn:hover { background: #e2e9ff; }

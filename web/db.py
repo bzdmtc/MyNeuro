@@ -1,0 +1,182 @@
+"""数据库模型与会话工厂（SQLite 开发 / PostgreSQL 生产）。"""
+from __future__ import annotations
+
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Table,
+    create_engine,
+    select,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
+
+from security import hash_password
+
+WEB_DIR = Path(__file__).resolve().parent
+DATA_DIR = WEB_DIR / "data"
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+DB_URL = os.environ.get("ZLR_DB_URL", f"sqlite:///{(DATA_DIR / 'app.db').as_posix()}")
+_connect_args = {"check_same_thread": False} if DB_URL.startswith("sqlite") else {}
+engine = create_engine(DB_URL, future=True, pool_pre_ping=True, connect_args=_connect_args)
+SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc).replace(tzinfo=None)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+role_permissions = Table(
+    "role_permissions",
+    Base.metadata,
+    Column("role_id", ForeignKey("roles.id", ondelete="CASCADE"), primary_key=True),
+    Column("permission_id", ForeignKey("permissions.id", ondelete="CASCADE"), primary_key=True),
+)
+
+
+class Permission(Base):
+    __tablename__ = "permissions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(64), default="")
+
+
+class Role(Base):
+    __tablename__ = "roles"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    name: Mapped[str] = mapped_column(String(64), default="")
+    permissions: Mapped[list[Permission]] = relationship(secondary=role_permissions, lazy="selectin")
+    users: Mapped[list["User"]] = relationship(back_populates="role")
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    username: Mapped[str] = mapped_column(String(32), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    display_name: Mapped[str] = mapped_column(String(64), default="")
+    role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"))
+    status: Mapped[str] = mapped_column(String(16), default="active")  # active / disabled
+    must_change_password: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    role: Mapped[Role] = relationship(back_populates="users", lazy="joined")
+    sessions: Mapped[list["AuthSession"]] = relationship(back_populates="user")
+
+
+class AuthSession(Base):
+    __tablename__ = "sessions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    ip: Mapped[str] = mapped_column(String(64), default="")
+    user_agent: Mapped[str] = mapped_column(String(255), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    replaced_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+    user: Mapped[User] = relationship(back_populates="sessions", lazy="joined")
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    action: Mapped[str] = mapped_column(String(64), index=True)
+    target: Mapped[str] = mapped_column(String(128), default="")
+    ip: Mapped[str] = mapped_column(String(64), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+DEFAULT_PERMISSIONS = {
+    "chat.use": "使用聊天",
+    "coach.use": "使用实时教练",
+    "pet.use": "使用桌宠",
+    "profile.edit": "编辑个人资料",
+    "admin.users": "用户管理",
+    "admin.sessions": "会话管理",
+    "admin.audit": "审计日志",
+    "admin.settings": "系统设置",
+}
+
+ROLE_PERMISSIONS = {
+    "user": ["chat.use", "coach.use", "pet.use", "profile.edit"],
+    "admin": list(DEFAULT_PERMISSIONS.keys()),
+}
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def audit(db, user_id: int | None, action: str, target: str = "", ip: str = "") -> None:
+    db.add(AuditLog(user_id=user_id, action=action, target=target[:128], ip=ip[:64]))
+    db.commit()
+
+
+def init_db() -> None:
+    """开发环境自动建表；生产环境请用 Alembic 迁移（ZLR_DB_AUTO_CREATE=0）。"""
+    if os.environ.get("ZLR_DB_AUTO_CREATE", "1") == "1":
+        Base.metadata.create_all(engine)
+
+    db = SessionLocal()
+    try:
+        perms = {}
+        for code, name in DEFAULT_PERMISSIONS.items():
+            p = db.scalar(select(Permission).where(Permission.code == code))
+            if not p:
+                p = Permission(code=code, name=name)
+                db.add(p)
+                db.flush()
+            perms[code] = p
+        for role_code, codes in ROLE_PERMISSIONS.items():
+            role = db.scalar(select(Role).where(Role.code == role_code))
+            if not role:
+                role = Role(code=role_code, name="管理员" if role_code == "admin" else "普通用户")
+                db.add(role)
+                db.flush()
+            role.permissions = [perms[c] for c in codes]
+        db.commit()
+
+        admin = db.scalar(select(User).where(User.username == os.environ.get("ZLR_ADMIN_USER", "admin")))
+        if not admin:
+            username = os.environ.get("ZLR_ADMIN_USER", "admin")
+            password = os.environ.get("ZLR_ADMIN_PASSWORD", "admin123")
+            role = db.scalar(select(Role).where(Role.code == "admin"))
+            db.add(
+                User(
+                    username=username,
+                    password_hash=hash_password(password),
+                    display_name="管理员",
+                    role_id=role.id,
+                    must_change_password=True,
+                )
+            )
+            db.commit()
+            print(f"[auth] bootstrap admin created: {username} (change password after first login)")
+    finally:
+        db.close()
