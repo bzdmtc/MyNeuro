@@ -21,6 +21,9 @@ const ACTION = {
 let app = null, model = null, core = null;
 let emotionTarget = EMO["平静"];
 let gaze = { x: 0, y: 0 };
+let petCfg = { scale: 1, eye_tracking: true, eye_sensitivity: 1 };
+let lastCommand = 0;
+let fitFn = null;
 let mouth = 0, speaking = false;
 let hitBox = null;
 let audioCtx = null, analyser = null, sourceNode = null, wave = null;
@@ -78,11 +81,15 @@ async function initLive2D() {
     const fit = () => {
       const w = app.screen.width, h = app.screen.height;
       model.anchor.set(0.5, 0.5);
-      const s = Math.min(w / model.width, h / model.height) * 1.02;
+      // model.width 会随 scale 变化，先换算回 1x 基准尺寸，避免重复 fit 时越缩越小/越放越大
+      const baseW = model.width / Math.max(0.0001, model.scale.x);
+      const baseH = model.height / Math.max(0.0001, model.scale.y);
+      const s = Math.min(w / baseW, h / baseH) * 1.02 * (petCfg.scale || 1);
       model.scale.set(s);
       model.x = w / 2;
       model.y = h / 2 + h * 0.03;
     };
+    fitFn = fit;
     fit();
     computeHitBox();
     window.addEventListener("resize", () => setTimeout(() => { fit(); computeHitBox(); }, 80));
@@ -195,8 +202,31 @@ window.addEventListener("blur", () => {
 
 document.addEventListener("contextmenu", (e) => {
   e.preventDefault();
-  if (window.petHost) window.petHost.collapse();
+  if (window.petHost && window.petHost.openSettings) window.petHost.openSettings();
+  else window.open("/pet-settings", "zlr-pet-settings", "width=380,height=680");
 });
+
+async function pollPetConfig() {
+  try {
+    const r = await fetch("/api/pet/config", { cache: "no-store" });
+    if (!r.ok) return;
+    const c = await r.json();
+    petCfg = Object.assign({}, petCfg, c);
+    window.__petCfg = petCfg;
+    if (c.command_seq && c.command_seq !== lastCommand) {
+      lastCommand = c.command_seq;
+      const action = c.command;
+      if (action === "collapse" && window.petHost) window.petHost.collapse();
+      fetch("/api/pet/command/ack", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ seq: c.command_seq }),
+      }).catch(() => {});
+      if (action === "reload") location.reload();
+    }
+    if (fitFn) { fitFn(); computeHitBox(); }
+  } catch (_) {}
+}
 
 /* ---------------- 宿主消息 ---------------- */
 if (window.petHost) {
@@ -237,6 +267,8 @@ async function poll() {
 window.__petVersion = 'v6';
 initLive2D();
 poll();
+pollPetConfig();
+setInterval(pollPetConfig, 5000);
 setInterval(poll, 800);
 
 // 调试用：查看当前凝视/口型/音频状态（不影响正常逻辑）

@@ -19,6 +19,7 @@ const OPAQUE = process.env.PET_OPAQUE === "1";
 
 let petWin = null;
 let ballWin = null;
+let settingsWin = null;
 let tray = null;
 let dragOffset = null;
 let ballDragOffset = null;
@@ -101,7 +102,7 @@ function createPet() {
   });
   petWin.setAlwaysOnTop(true, "screen-saver");
   petWin.setIgnoreMouseEvents(false);
-  loadWithRetry(petWin, WEB + "/static/pet.html?v=7");
+  loadWithRetry(petWin, WEB + "/static/pet.html?v=10");
   petWin.once("ready-to-show", () => { petWin.show(); petWin.focus(); });
   petWin.on("closed", () => { petWin = null; });
 }
@@ -183,6 +184,22 @@ function bindIpc() {
   ipcMain.on("pet:drag-move", () => {});
   ipcMain.on("pet:drag-end", () => { petDragging = false; stopFollow("pet"); });
   ipcMain.on("pet:collapse", collapseToBall);
+  ipcMain.on("pet:settings-open", () => {
+    if (settingsWin && !settingsWin.isDestroyed()) {
+      settingsWin.show();
+      settingsWin.focus();
+      return;
+    }
+    settingsWin = new BrowserWindow({
+      width: 380, height: 680, minWidth: 340, minHeight: 520,
+      title: "小零设置", alwaysOnTop: true, skipTaskbar: false,
+      autoHideMenuBar: true,
+      webPreferences: { contextIsolation: true, nodeIntegration: false },
+    });
+    settingsWin.setMenuBarVisibility(false);
+    settingsWin.loadURL(WEB + "/pet-settings").catch(() => {});
+    settingsWin.on("closed", () => { settingsWin = null; });
+  });
   ipcMain.on("pet:hitbox", (_e, rect) => { petHitBox = rect; });
   ipcMain.on("pet:shape", (_e, rect) => {
     if (!petWin || !rect) return;

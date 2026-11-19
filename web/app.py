@@ -28,7 +28,7 @@ from sqlalchemy import func, select
 
 from auth import get_current_user, optional_user, require_perm
 from coach import coach
-from db import AuthSession, Conversation, Message, SessionLocal, get_db, init_db, utcnow
+from db import AuthSession, Conversation, Message, PetSetting, SessionLocal, get_db, init_db, utcnow
 from routes_admin import router as admin_router
 from security import SESSION_COOKIE, token_hash
 from routes_auth import router as auth_router
@@ -69,7 +69,7 @@ app = FastAPI(title="小零 Web", version="1.0")
 app.include_router(auth_router)
 app.include_router(admin_router)
 
-CSRF_EXEMPT = {"/api/auth/login", "/api/auth/csrf", "/api/pet/say"}
+CSRF_EXEMPT = {"/api/auth/login", "/api/auth/csrf", "/api/pet/say", "/api/pet/command/ack"}
 
 
 @app.middleware("http")
@@ -150,9 +150,9 @@ def _local_chat(messages: list[dict]) -> tuple[str, str]:
     raise RuntimeError(str(last) if last else "no local LLM")
 
 
-def llm(history: list[dict], text: str) -> tuple[str, str]:
+def llm(history: list[dict], text: str, system: str = SYSTEM) -> tuple[str, str]:
     """Return (reply, backend). DeepSeek first, then local Ollama / HF service."""
-    messages = [{"role": "system", "content": SYSTEM}]
+    messages = [{"role": "system", "content": system}]
     messages += history[-10:]
     messages.append({"role": "user", "content": text})
 
@@ -204,7 +204,11 @@ def pipeline(text: str, client_id: str, extra_context: list[dict] | None = None)
         history = list(HISTORIES[client_id])
     if extra_context is not None:
         history = list(extra_context)[-12:]
-    reply, backend = llm(history, text)
+    system = SYSTEM
+    persona = read_pet_config().get("persona_prompt") or ""
+    if persona:
+        system = f"{SYSTEM}\n\n用户补充的人格设定：{persona[:1200]}"
+    reply, backend = llm(history, text, system)
     reply_emo = emotion(reply)
     audio = tts(reply, reply_emo["sentiment"])
     if extra_context is None:
@@ -567,6 +571,126 @@ class PetSay(BaseModel):
     text: str = ""
 
 
+PET_DEFAULTS = {
+    "model_id": "hiyori",
+    "scale": 1.0,
+    "eye_tracking": True,
+    "eye_sensitivity": 1.0,
+    "click_through": True,
+    "auto_speak": True,
+    "persona_name": "小零",
+    "persona_prompt": "",
+    "command": "",
+    "command_seq": 0,
+}
+
+
+def read_pet_config(db=None) -> dict:
+    own = db is None
+    db = db or SessionLocal()
+    try:
+        row = db.get(PetSetting, 1)
+        data = json.loads(row.data) if row and row.data else {}
+        return {**PET_DEFAULTS, **data}
+    except Exception:
+        return dict(PET_DEFAULTS)
+    finally:
+        if own:
+            db.close()
+
+
+def write_pet_config(data: dict) -> dict:
+    db = SessionLocal()
+    try:
+        row = db.get(PetSetting, 1)
+        if not row:
+            row = PetSetting(id=1, data="{}")
+            db.add(row)
+        merged = {**PET_DEFAULTS, **data}
+        row.data = json.dumps(merged, ensure_ascii=False)
+        db.commit()
+        return merged
+    finally:
+        db.close()
+
+
+def local_only(request: Request) -> None:
+    host = (request.client.host if request.client else "") or ""
+    if host not in ("127.0.0.1", "::1", "::ffff:127.0.0.1", "localhost"):
+        raise HTTPException(status_code=403, detail="local access only")
+
+
+class PetSettingsIn(BaseModel):
+    model_id: str | None = None
+    scale: float | None = None
+    eye_tracking: bool | None = None
+    eye_sensitivity: float | None = None
+    click_through: bool | None = None
+    auto_speak: bool | None = None
+    persona_name: str | None = None
+    persona_prompt: str | None = None
+
+
+class PetCommandIn(BaseModel):
+    action: str
+
+
+class PetCommandAck(BaseModel):
+    seq: int
+
+
+@app.get("/api/pet/config")
+def pet_config_get(request: Request, db=Depends(get_db)):
+    local_only(request)
+    return read_pet_config(db)
+
+
+@app.get("/api/pet/settings")
+def pet_settings_get(request: Request, db=Depends(get_db)):
+    local_only(request)
+    return read_pet_config(db)
+
+
+@app.put("/api/pet/settings")
+def pet_settings_put(body: PetSettingsIn, request: Request, db=Depends(get_db)):
+    local_only(request)
+    current = read_pet_config(db)
+    updates = body.model_dump(exclude_none=True)
+    if "scale" in updates:
+        updates["scale"] = max(0.5, min(1.5, float(updates["scale"])))
+    if "eye_sensitivity" in updates:
+        updates["eye_sensitivity"] = max(0.2, min(2.0, float(updates["eye_sensitivity"])))
+    if "persona_name" in updates:
+        updates["persona_name"] = updates["persona_name"].strip()[:32]
+    if "persona_prompt" in updates:
+        updates["persona_prompt"] = updates["persona_prompt"].strip()[:2000]
+    merged = write_pet_config({**current, **updates})
+    return {"ok": True, "settings": merged}
+
+
+@app.post("/api/pet/command")
+def pet_command(body: PetCommandIn, request: Request, db=Depends(get_db)):
+    local_only(request)
+    action = body.action.strip()
+    if action not in ("collapse", "reload"):
+        raise HTTPException(status_code=400, detail="unknown command")
+    current = read_pet_config(db)
+    current["command"] = action
+    current["command_seq"] = int(current.get("command_seq", 0)) + 1
+    write_pet_config(current)
+    return {"ok": True, "command_seq": current["command_seq"]}
+
+
+@app.post("/api/pet/command/ack")
+def pet_command_ack(body: PetCommandAck, request: Request, db=Depends(get_db)):
+    local_only(request)
+    current = read_pet_config(db)
+    if int(current.get("command_seq", 0)) == int(body.seq):
+        current["command"] = ""
+        write_pet_config(current)
+    return {"ok": True}
+
+
 @app.post("/api/pet/say")
 def pet_say(body: PetSay):
     """浏览器把「要念的话 + 表情 + 动作」推给桌宠，桌宠轮询取走。"""
@@ -747,6 +871,11 @@ def account_page(request: Request, db=Depends(get_db)):
     if not optional_user(request, db):
         return RedirectResponse("/login", status_code=302)
     return FileResponse(WEB / "static" / "account.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/pet-settings")
+def pet_settings_page():
+    return FileResponse(WEB / "static" / "pet_settings.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/admin")

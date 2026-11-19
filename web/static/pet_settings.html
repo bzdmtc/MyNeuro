@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小零设置</title>
+  <link rel="stylesheet" href="/static/auth.css">
+  <style>
+    body { background: #f4f6fb; }
+    .wrap { padding: 18px; }
+    .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .head h1 { font-size: 17px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tab { flex: 1; padding: 8px 6px; border-radius: 9px; border: 0; background: #eef2ff; color: #3f6fe8; font-size: 13px; }
+    .tab.on { background: #5b8cff; color: #fff; }
+    .pane { display: none; }
+    .pane.on { display: block; }
+    .card { padding: 16px; margin: 0; }
+    .val { color: var(--brand-dark); font-weight: 600; }
+    input[type="range"] { width: 100%; }
+    .row2 { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 8px; }
+    .actions { display: flex; gap: 8px; margin-top: 16px; }
+    .actions button { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <h1>小零设置</h1>
+      <span class="muted">右键角色打开</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" data-tab="look">角色</button>
+      <button class="tab" data-tab="interact">交互</button>
+      <button class="tab" data-tab="persona">人格</button>
+    </div>
+
+    <div class="pane on" id="pane-look">
+      <div class="panel card">
+        <label>模型</label>
+        <select id="modelId"><option value="hiyori">Hiyori</option></select>
+        <div class="row2">
+          <label style="margin:0">大小</label>
+          <span class="val" id="scaleVal">1.00×</span>
+        </div>
+        <input id="scale" type="range" min="0.5" max="1.5" step="0.05" value="1">
+        <div class="hint">窗口大小不变，只缩放模型；拖动命中区会随模型一起缩放。</div>
+        <div class="actions">
+          <button class="ghost" id="collapseBtn">收起成小球</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-interact">
+      <div class="panel card">
+        <div class="row2">
+          <label style="margin:0">眼球跟随</label>
+          <input id="eyeTracking" type="checkbox" style="width:auto">
+        </div>
+        <div class="row2">
+          <label style="margin:0">灵敏度</label>
+          <span class="val" id="sensVal">1.00</span>
+        </div>
+        <input id="eyeSensitivity" type="range" min="0.2" max="2" step="0.1" value="1">
+        <div class="hint">关闭后角色保持自然待机，不再跟随鼠标；拖动时自动暂停跟随。</div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-persona">
+      <div class="panel card">
+        <label>名字</label>
+        <input id="personaName" type="text" maxlength="32">
+        <label>人格 / 说话风格</label>
+        <textarea id="personaPrompt" placeholder="例如：温柔、简短，偶尔吐槽；不要自称 AI。"></textarea>
+        <div class="hint">会拼在聊天 system prompt 后面，影响回复风格。</div>
+      </div>
+    </div>
+
+    <div class="error" id="err"></div>
+    <div class="ok" id="okMsg"></div>
+    <div class="actions">
+      <button id="saveBtn">保存设置</button>
+    </div>
+    <div class="hint">API Key 仍由 `.secrets/deepseek.key` 管理；在线修改 API 在下一阶段接入。</div>
+  </div>
+
+  <script src="/static/pet_settings.js?v=1"></script>
+</body>
+</html>
