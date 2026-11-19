@@ -53,7 +53,8 @@ if ($petOk) {
 } elseif ($electronAlive) {
     Write-Host 'Electron window exists but pet heartbeat is not up yet; check /api/status.' -ForegroundColor Yellow
 } else {
-    Write-Host 'Electron pet did not come online; falling back to Edge app window.' -ForegroundColor Yellow
-    Start-PetFallback
+    Write-Host 'Electron pet did not come online. NOT auto-falling back to Edge (Edge window has no transparency/drag/eye tracking).' -ForegroundColor Red
+    Write-Host 'Try: powershell -ExecutionPolicy Bypass -File .\start_pet.ps1 -SafeGpu' -ForegroundColor Yellow
+    Write-Host 'Or force Edge (degraded): powershell -ExecutionPolicy Bypass -File .\start_pet.ps1 -Edge' -ForegroundColor Yellow
 }
 Write-Host "Web: $web"
