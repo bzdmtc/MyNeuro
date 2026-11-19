@@ -6,7 +6,6 @@
  * - storage.*  ：localStorage 键名
  * - actions.*  ：情绪 → 桌宠动作
  * - suggestions/relations：欢迎页与军师表单的选项，改 UI 只动数组
- * - links.*    ：QQ 相关页面地址
  * - polling.*  ：轮询间隔
  * - features.* ：功能开关（关掉按钮/入口）
  */
@@ -17,7 +16,6 @@ window.ZLR_CONFIG = {
     analyze: "/api/analyze",
     status: "/api/status",
     petSay: "/api/pet/say",
-    qqMock: "/qq/mock",
   },
   coach: {
     capture: "/api/coach/capture",
@@ -46,16 +44,11 @@ window.ZLR_CONFIG = {
   ],
   relations: ["暧昧对象", "恋人", "朋友", "同事", "家人", "陌生人"],
   defaultRelation: "暧昧对象",
-  links: {
-    qqMock: "/qq/mock",
-    display: "/display.html",
-  },
   polling: {
     status: 8000,
   },
   features: {
     pet: true,
-    qq: true,
     war: true,
   },
 };

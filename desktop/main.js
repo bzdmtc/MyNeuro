@@ -5,6 +5,9 @@
  * - 主进程每 60ms 把全局鼠标位置发给渲染进程，用于眼球/头部追踪
  */
 const { app, BrowserWindow, ipcMain, screen, Menu, Tray, nativeImage } = require("electron");
+
+// 兼容模式：显卡驱动冲突/透明窗口异常时用软件渲染
+if (process.env.PET_SAFE_GPU === "1") app.disableHardwareAcceleration();
 const path = require("path");
 const fs = require("fs");
 

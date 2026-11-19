@@ -1,5 +1,6 @@
 ﻿param(
-    [switch]$Edge
+    [switch]$Edge,
+    [switch]$SafeGpu
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -26,6 +27,8 @@ if (-not (Test-Path $exe)) {
     Start-PetFallback
     exit 0
 }
+
+if ($SafeGpu) { $env:PET_SAFE_GPU = '1'; Write-Host 'Safe GPU mode: software rendering.' -ForegroundColor Yellow }
 
 # 关键：清掉可能继承的 ELECTRON_RUN_AS_NODE，否则 Electron 会以 Node 模式启动并立刻退出
 Remove-Item Env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue

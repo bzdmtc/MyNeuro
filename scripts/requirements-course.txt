@@ -33,4 +33,3 @@ live2d-py==0.5.0
 PyQt5
 librosa
 rapidocr-onnxruntime
-qq-botpy

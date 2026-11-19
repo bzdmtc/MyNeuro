@@ -328,17 +328,6 @@ textarea {
 
 .side-foot { padding-bottom: 4px; }
 
-/* QQ 入口与状态 */
-.side-links { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.side-link {
-  height: 32px;
-  display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--line); border-radius: 9px;
-  background: #fff; color: #4a5160; font-size: 11px; text-decoration: none;
-}
-.side-link:hover { border-color: #cfd4e2; color: var(--text); }
-.qq-row { font-size: 10px; color: var(--muted); padding: 0 4px; }
-
 /* ---------------- 实时截图教练 ---------------- */
 .coach-btn { cursor: pointer; }
 .coach-btn.on { background: #eef1ff; border-color: #c9d3ff; color: #3b4fd8; }

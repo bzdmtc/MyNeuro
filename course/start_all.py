@@ -196,47 +196,12 @@ def stop_all() -> None:
     PIDS.unlink(missing_ok=True)
 
 
-def load_qq_env() -> None:
-    path = ROOT / ".secrets" / "qq.env"
-    if not path.is_file():
-        return
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        k, v = line.split("=", 1)
-        os.environ.setdefault(k.strip(), v.strip())
-
-
-def start_qq_ws(pids: dict) -> None:
-    if not (os.environ.get("QQ_APP_ID") and os.environ.get("QQ_CLIENT_SECRET")):
-        print("[skip] qq-ws: no QQ credentials")
-        return
-    bot = ROOT / "course" / "services" / "qq_ws_service" / "bot.py"
-    if not bot.is_file():
-        print("[skip] qq-ws: bot.py missing")
-        return
-    out = open(LOGS / "qq_ws.out.log", "ab")
-    err = open(LOGS / "qq_ws.err.log", "ab")
-    p = subprocess.Popen(
-        [str(venv_python("zlr")), str(bot)],
-        cwd=str(ROOT),
-        env=os.environ.copy(),
-        stdout=out,
-        stderr=err,
-        creationflags=CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP,
-    )
-    pids["qq-ws"] = p.pid
-    print(f"[start] qq-ws pid={p.pid}")
-
-
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stop", action="store_true")
     ap.add_argument("--only", default="", help="start one service, e.g. web")
     ap.add_argument("--no-dashboard", action="store_true", help="skip dashboard (laptop launcher)")
     args = ap.parse_args()
-    load_qq_env()
     if args.stop:
         stop_all()
         return
@@ -301,9 +266,6 @@ def main() -> None:
         else:
             print(f"[FAIL] {name} {svc['port']} not healthy in {svc['timeout']}s")
 
-    if not args.only:
-        start_qq_ws(pids)
-        PIDS.write_text(json.dumps(pids, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print("dashboard: http://127.0.0.1:11030")
     print("stop: python course\\start_all.py --stop")

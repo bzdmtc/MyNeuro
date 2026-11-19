@@ -18,15 +18,13 @@ from collections import defaultdict
 from pathlib import Path
 
 import requests
-from fastapi import BackgroundTasks, FastAPI, File, Form, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, Form, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from openai import OpenAI
 from pydantic import BaseModel
 
-import qq_adapter
-from context_store import store as CONTEXT
 from coach import coach
 from ocr_engine import ocr_lines
 
@@ -74,64 +72,6 @@ app.add_middleware(
 class ChatIn(BaseModel):
     text: str
     client_id: str = "default"
-
-
-class QQMockIn(BaseModel):
-    text: str
-    user: str = "手机用户"
-
-
-CONNECTIONS: list[WebSocket] = []
-
-
-async def broadcast(event: dict) -> None:
-    dead = []
-    for ws in list(CONNECTIONS):
-        try:
-            await ws.send_json(event)
-        except Exception:
-            dead.append(ws)
-    for ws in dead:
-        if ws in CONNECTIONS:
-            CONNECTIONS.remove(ws)
-
-
-async def handle_qq(msg: dict) -> dict:
-    """Run the same agent pipeline and push the result to the Web display."""
-    cid = f"qq:{msg.get('platform')}:{msg.get('user')}:{msg.get('group')}"
-    group_key = f"qq:{msg.get('platform')}:{msg.get('group') or msg.get('user')}"
-    prior_raw = CONTEXT.get(group_key, 12)
-    prior = [
-        {
-            "role": m.get("role") if m.get("role") in ("user", "assistant") else "user",
-            "content": ((m.get("user") + ": ") if m.get("user") else "") + str(m.get("text", "")),
-        }
-        for m in prior_raw
-    ]
-    result = await asyncio.to_thread(pipeline, msg["text"], cid, prior)
-    CONTEXT.add(group_key, {"role": "user", "user": msg.get("user", ""), "text": msg["text"]})
-    CONTEXT.add(group_key, {"role": "assistant", "user": "小零", "text": result["reply"]})
-    event = {
-        "type": "qq_message",
-        "platform": msg.get("platform"),
-        "group": msg.get("group", ""),
-        "user": msg.get("user", ""),
-        "text": msg["text"],
-        "reply": result["reply"],
-        "user_emotion": result["user"],
-        "assistant": result["assistant"],
-        "audio_url": result["audio_url"],
-        "latency_ms": result["latency_ms"],
-        "llm_backend": result.get("llm_backend", ""),
-    }
-    await broadcast(event)
-    sentiment = (event.get("assistant") or {}).get("sentiment", "平静")
-    push_pet_event(sentiment, PET_ACTIONS.get(sentiment, "nod"), event.get("audio_url"), event["reply"])
-    if qq_adapter.configured():
-        event["qq_sent"] = await asyncio.to_thread(qq_adapter.reply, msg, result["reply"])
-    else:
-        event["qq_sent"] = False
-    return event
 
 
 def emotion(text: str) -> dict:
@@ -617,84 +557,8 @@ def status():
             out[name] = {"status": "down", "error": str(exc)[:80]}
     out["web"] = {"status": "ok"}
     out["pet"] = {"status": "ok" if time.time() - PET_LAST < 12 else "down"}
-    out["qq"] = {"configured": bool(qq_adapter.configured())}
     out["coach"] = {"enabled": coach.enabled, "hotkey": coach.hotkey, "hotkey_ok": coach.hotkey_ok}
     return out
-
-
-class ContextItem(BaseModel):
-    role: str = "user"
-    user: str = ""
-    text: str
-
-
-class ContextAnalyzeIn(BaseModel):
-    question: str = ""
-
-
-@app.get("/api/context")
-def context_keys():
-    return {"keys": CONTEXT.keys()}
-
-
-@app.post("/api/context/{key}")
-def context_add(key: str, body: ContextItem):
-    text = body.text.strip()
-    if not text:
-        return JSONResponse({"error": "empty text"}, status_code=400)
-    CONTEXT.add(key, {"role": body.role, "user": body.user, "text": text, "ts": time.time()})
-    return {"ok": True, "key": key, "count": len(CONTEXT.get(key, 10000))}
-
-
-@app.get("/api/context/{key}")
-def context_get(key: str, limit: int = 20):
-    return {"key": key, "messages": CONTEXT.get(key, limit)}
-
-
-@app.delete("/api/context/{key}")
-def context_clear(key: str):
-    CONTEXT.clear(key)
-    return {"ok": True}
-
-
-@app.post("/api/context/{key}/analyze")
-def context_analyze(key: str, body: ContextAnalyzeIn):
-    msgs = CONTEXT.get(key, 40)
-    if not msgs:
-        return JSONResponse({"error": "context is empty"}, status_code=400)
-    if client is None:
-        return JSONResponse({"error": "DeepSeek key missing"}, status_code=503)
-    lines = [f"{m.get('user') or m.get('role')}: {m.get('text', '')}" for m in msgs]
-    prompt = "以下是群聊记录（按时间顺序）：\n" + "\n".join(lines)
-    if body.question:
-        prompt += f"\n\n用户想了解：{body.question}"
-    system = (
-        "你是群聊分析助手。基于给定的群聊记录，总结氛围、主要话题，并给出用户可执行的参与建议。"
-        "只输出 JSON：{\"summary\":\"不超过80字\",\"sentiment\":\"开心|平静|生气|惊讶|难过\","
-        "\"topics\":[\"最多3个\"],\"suggestions\":[\"最多3条\"]}"
-    )
-    t0 = time.perf_counter()
-    try:
-        resp = client.chat.completions.create(
-            model=MODEL,
-            messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}],
-            temperature=0.4,
-            max_tokens=600,
-            timeout=40,
-            response_format={"type": "json_object"},
-        )
-        data = json.loads((resp.choices[0].message.content or "{}").strip())
-    except Exception as exc:  # noqa: BLE001
-        return JSONResponse({"error": f"analyze failed: {str(exc)[:200]}"}, status_code=502)
-    return {
-        "key": key,
-        "count": len(msgs),
-        "summary": data.get("summary", ""),
-        "sentiment": data.get("sentiment", "平静"),
-        "topics": data.get("topics", []),
-        "suggestions": data.get("suggestions", []),
-        "latency_ms": round((time.perf_counter() - t0) * 1000),
-    }
 
 
 @app.get("/health")
@@ -706,73 +570,6 @@ def health():
         "asr": ASR_URL,
         "tts": TTS_URL,
     }
-
-
-@app.post("/qq/mock")
-async def qq_mock(body: QQMockIn):
-    """Phone simulator: acts like an @ message and pushes to the Web display."""
-    msg = {
-        "platform": "qq_mock",
-        "group": "demo-group",
-        "user": body.user,
-        "text": body.text.strip(),
-        "msg_id": "",
-        "kind": "group",
-    }
-    if not msg["text"]:
-        return JSONResponse({"error": "empty text"}, status_code=400)
-    return await handle_qq(msg)
-
-
-@app.post("/qq/webhook")
-async def qq_webhook(request: Request, background: BackgroundTasks):
-    """QQ official bot webhook (Ed25519 validation included)."""
-    raw = await request.body()
-    try:
-        body = json.loads(raw)
-    except Exception:
-        return JSONResponse({"error": "bad json"}, status_code=400)
-    if body.get("op") == 13:
-        d = body.get("d") or {}
-        if not qq_adapter.configured():
-            return JSONResponse({"error": "QQ_APP_ID/QQ_CLIENT_SECRET not configured"}, status_code=500)
-        return qq_adapter.validation_response(d.get("event_ts", ""), d.get("plain_token", ""))
-
-    # Verify production callbacks when secret is configured.
-    sig = request.headers.get("X-Signature-Ed25519", "")
-    ts = request.headers.get("X-Signature-Timestamp", "")
-    if qq_adapter.configured() and sig and not qq_adapter.verify_webhook(ts, raw, sig):
-        return JSONResponse({"error": "bad signature"}, status_code=401)
-
-    msg = qq_adapter.parse_event(body)
-    if not msg:
-        return {"code": 0}
-    background.add_task(handle_qq, msg)
-    return {"code": 0}
-
-
-@app.websocket("/ws/display")
-async def ws_display(ws: WebSocket):
-    await ws.accept()
-    CONNECTIONS.append(ws)
-    try:
-        while True:
-            await ws.receive_text()
-    except WebSocketDisconnect:
-        pass
-    finally:
-        if ws in CONNECTIONS:
-            CONNECTIONS.remove(ws)
-
-
-@app.get("/qq/mock")
-def qq_mock_page():
-    return FileResponse(WEB / "static" / "qq_mock.html")
-
-
-@app.get("/display.html")
-def display_page():
-    return FileResponse(WEB / "static" / "display.html")
 
 
 @app.get("/")

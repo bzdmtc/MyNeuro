@@ -428,9 +428,6 @@ async function refreshStatus() {
     petOnline = !!(d.pet && d.pet.status === "ok");
     petBadge.textContent = petOnline ? "桌宠在线" : "桌宠离线";
     petBadge.classList.toggle("on", petOnline);
-    const qq = d.qq || {};
-    const qqState = $("qqState");
-    if (qqState) qqState.textContent = qq.configured ? "QQ · 已配置" : "QQ · 模拟模式";
   } catch (_) {
     $("statusText").textContent = "连接失败";
     petBadge.textContent = "桌宠离线";
@@ -458,8 +455,6 @@ function renderSuggestions() {
   });
 }
 
-$("qqMockLink").href = (CFG.links && CFG.links.qqMock) || "/qq/mock";
-$("displayLink").href = (CFG.links && CFG.links.display) || "/display.html";
 renderSuggestions();
 loadCurrent();
 input.focus();
