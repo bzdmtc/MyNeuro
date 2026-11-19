@@ -137,6 +137,18 @@ class PetSetting(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
 
+
+
+class ApiSetting(Base):
+    __tablename__ = "api_settings"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
+    base_url: Mapped[str] = mapped_column(String(255), default="https://api.deepseek.com")
+    model: Mapped[str] = mapped_column(String(64), default="deepseek-chat")
+    key_ciphertext: Mapped[str] = mapped_column(Text, default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
 class AuditLog(Base):
     __tablename__ = "audit_logs"
 

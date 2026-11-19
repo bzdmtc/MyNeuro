@@ -34,6 +34,7 @@
     <div class="tabs">
       <button class="tab on" data-tab="look">角色</button>
       <button class="tab" data-tab="interact">交互</button>
+      <button class="tab" data-tab="api">API</button>
       <button class="tab" data-tab="persona">人格</button>
     </div>
 
@@ -68,6 +69,24 @@
       </div>
     </div>
 
+    <div class="pane" id="pane-api">
+      <div class="panel card">
+        <label>Base URL</label>
+        <input id="apiBase" type="text" placeholder="https://api.deepseek.com">
+        <label>模型</label>
+        <input id="apiModel" type="text" placeholder="deepseek-chat">
+        <label>API Key</label>
+        <input id="apiKey" type="password" placeholder="留空保持不变">
+        <div class="hint" id="keyHint">未配置 Key</div>
+        <div class="hint">Key 使用 Fernet 加密后存入数据库；服务端不会回传明文。</div>
+        <div class="actions">
+          <button class="ghost" id="testApiBtn">测试连接</button>
+          <button id="saveApiBtn">保存 API</button>
+        </div>
+        <div class="hint" id="apiMsg"></div>
+      </div>
+    </div>
+
     <div class="pane" id="pane-persona">
       <div class="panel card">
         <label>名字</label>
@@ -83,7 +102,6 @@
     <div class="actions">
       <button id="saveBtn">保存设置</button>
     </div>
-    <div class="hint">API Key 仍由 `.secrets/deepseek.key` 管理；在线修改 API 在下一阶段接入。</div>
   </div>
 
   <script src="/static/pet_settings.js?v=1"></script>

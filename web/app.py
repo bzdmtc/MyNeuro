@@ -26,6 +26,7 @@ from openai import OpenAI
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
+from api_config import load_api_config, mask_key, save_api_config
 from auth import get_current_user, optional_user, require_perm
 from coach import coach
 from db import AuthSession, Conversation, Message, PetSetting, SessionLocal, get_db, init_db, utcnow
@@ -55,6 +56,20 @@ SYSTEM = (
 KEY_FILE = ROOT / ".secrets" / "deepseek.key"
 API_KEY = KEY_FILE.read_text(encoding="utf-8").strip() if KEY_FILE.is_file() else ""
 client = OpenAI(api_key=API_KEY, base_url="https://api.deepseek.com") if API_KEY else None
+
+
+def refresh_llm() -> dict:
+    """从 DB/环境变量重载 API 配置；保存设置或启动时调用。"""
+    global client, MODEL
+    try:
+        cfg = load_api_config()
+    except Exception:
+        cfg = {"base_url": "https://api.deepseek.com", "model": MODEL, "api_key": API_KEY}
+    MODEL = cfg.get("model") or "deepseek-chat"
+    key = cfg.get("api_key") or ""
+    base = cfg.get("base_url") or "https://api.deepseek.com"
+    client = OpenAI(api_key=key, base_url=base, timeout=30, max_retries=1) if key else None
+    return cfg
 
 # Local fallback (Ollama). Qwen2.5-7B-Instruct Q4 fits comfortably in 16 GB.
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
@@ -639,6 +654,59 @@ class PetCommandAck(BaseModel):
     seq: int
 
 
+class ApiSettingsIn(BaseModel):
+    base_url: str
+    model: str
+    api_key: str | None = None
+
+
+@app.get("/api/pet/api")
+def api_settings_get(request: Request):
+    local_only(request)
+    cfg = load_api_config()
+    return {
+        "base_url": cfg["base_url"], "model": cfg["model"],
+        "has_key": cfg["has_key"], "key_hint": cfg["key_hint"],
+    }
+
+
+@app.put("/api/pet/api")
+def api_settings_put(body: ApiSettingsIn, request: Request):
+    local_only(request)
+    from urllib.parse import urlparse
+
+    base = body.base_url.strip().rstrip("/")
+    parsed = urlparse(base)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise HTTPException(status_code=400, detail="base_url must be http(s) URL")
+    model = body.model.strip()
+    if not model:
+        raise HTTPException(status_code=400, detail="model is required")
+    key = body.api_key.strip() if body.api_key is not None else None
+    cfg = save_api_config(base, model, key)
+    refresh_llm()
+    return {"ok": True, "base_url": cfg["base_url"], "model": cfg["model"], "has_key": cfg["has_key"], "key_hint": cfg["key_hint"]}
+
+
+@app.post("/api/pet/api/test")
+def api_settings_test(request: Request):
+    local_only(request)
+    if client is None:
+        raise HTTPException(status_code=503, detail="API key not configured")
+    t0 = time.time()
+    try:
+        resp = client.chat.completions.create(
+            model=MODEL,
+            messages=[{"role": "user", "content": "ping"}],
+            max_tokens=1,
+            timeout=15,
+        )
+        text = (resp.choices[0].message.content or "").strip()
+        return {"ok": True, "model": MODEL, "latency_ms": round((time.time() - t0) * 1000), "sample": text[:20]}
+    except Exception as exc:  # noqa: BLE001
+        return JSONResponse({"ok": False, "error": str(exc)[:240]}, status_code=502)
+
+
 @app.get("/api/pet/config")
 def pet_config_get(request: Request, db=Depends(get_db)):
     local_only(request)
@@ -762,6 +830,7 @@ def coach_analyze_text(text: str) -> dict:
 @app.on_event("startup")
 async def _coach_startup() -> None:
     init_db()
+    refresh_llm()
     coach.configure(asyncio.get_running_loop(), broadcast_coach, coach_analyze_text, push_pet_event)
     coach.start()
 
