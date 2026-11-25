@@ -1,0 +1,112 @@
+{
+  "csv": "D:\\AI_Pri_Ass\\course\\eval\\emotion_gold.csv",
+  "url": "http://127.0.0.1:11020/emotion/predict",
+  "n": 40,
+  "labels": [
+    "开心",
+    "平静",
+    "生气",
+    "惊讶"
+  ],
+  "accuracy": 0.775,
+  "macro_f1": 0.759,
+  "confusion_matrix": [
+    [
+      9,
+      0,
+      1,
+      0
+    ],
+    [
+      1,
+      11,
+      0,
+      0
+    ],
+    [
+      0,
+      6,
+      3,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      8
+    ]
+  ],
+  "classification_report": "              precision    recall  f1-score   support\n\n          开心      0.900     0.900     0.900        10\n          平静      0.611     0.917     0.733        12\n          生气      0.750     0.333     0.462         9\n          惊讶      1.000     0.889     0.941         9\n\n    accuracy                          0.775        40\n   macro avg      0.815     0.760     0.759        40\nweighted avg      0.802     0.775     0.761        40\n",
+  "confidence_0_6": {
+    "covered": 40,
+    "coverage": 1.0,
+    "accuracy": 0.775
+  },
+  "latency_ms": {
+    "p50": 23.55,
+    "p95": 42.29,
+    "max": 42.92
+  },
+  "errors": [
+    {
+      "text": "你夸得我都不好意思了",
+      "gold": "开心",
+      "pred": "生气",
+      "score": 0.78
+    },
+    {
+      "text": "我到家了",
+      "gold": "平静",
+      "pred": "开心",
+      "score": 0.996
+    },
+    {
+      "text": "你答应我的事又忘了",
+      "gold": "生气",
+      "pred": "平静",
+      "score": 0.97
+    },
+    {
+      "text": "为什么总是这样",
+      "gold": "生气",
+      "pred": "平静",
+      "score": 0.893
+    },
+    {
+      "text": "我不想跟你说了",
+      "gold": "生气",
+      "pred": "平静",
+      "score": 0.831
+    },
+    {
+      "text": "你能不能认真一点",
+      "gold": "生气",
+      "pred": "平静",
+      "score": 0.997
+    },
+    {
+      "text": "每次都是我在等你",
+      "gold": "生气",
+      "pred": "平静",
+      "score": 0.914
+    },
+    {
+      "text": "别再把责任推给我",
+      "gold": "生气",
+      "pred": "平静",
+      "score": 0.625
+    },
+    {
+      "text": "你什么时候学会做饭的",
+      "gold": "惊讶",
+      "pred": "平静",
+      "score": 0.996
+    }
+  ],
+  "label_counts": {
+    "开心": 10,
+    "平静": 12,
+    "生气": 9,
+    "惊讶": 9
+  }
+}
