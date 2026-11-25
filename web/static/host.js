@@ -107,6 +107,8 @@ function renderList() {
     empty.textContent = "还没有对话";
     chatList.appendChild(empty);
   }
+  const count = $("chatCount");
+  if (count) count.textContent = String(sorted.length);
 }
 
 function bubbleNode(m) {
@@ -451,11 +453,13 @@ async function refreshStatus() {
     });
     $("statusText").textContent = up === 4 ? "服务正常" : `${up}/4 在线`;
     petOnline = !!(d.pet && d.pet.status === "ok");
-    petBadge.textContent = petOnline ? "桌宠在线" : "桌宠离线";
+    const petText = $("petBadgeText") || petBadge;
+    petText.textContent = petOnline ? "桌宠在线" : "桌宠离线";
     petBadge.classList.toggle("on", petOnline);
   } catch (_) {
     $("statusText").textContent = "连接失败";
-    petBadge.textContent = "桌宠离线";
+    const petText = $("petBadgeText") || petBadge;
+    petText.textContent = "桌宠离线";
     petBadge.classList.remove("on");
   }
 }
@@ -487,6 +491,8 @@ async function bootAuth() {
     const d = await r.json();
     const nameEl = $("userName");
     if (nameEl) nameEl.textContent = d.user.display_name || d.user.username;
+    const menuName = $("userMenuName");
+    if (menuName) menuName.textContent = d.user.display_name || d.user.username;
     if (d.user.permissions && d.user.permissions.includes("admin.users")) {
       const al = $("adminLink");
       if (al) al.classList.remove("hidden");
@@ -513,16 +519,64 @@ const coachState = $("coachState"), coachHint = $("coachHint"), coachTranscript 
 const coachAdvice = $("coachAdvice"), coachEmo = $("coachEmo"), coachSummary = $("coachSummary");
 const coachText = $("coachText"), coachReply = $("coachReply"), coachMeta = $("coachMeta");
 const coachShot = $("coachShot"), coachSpeak = $("coachSpeak"), coachClear = $("coachClear"), coachCopy = $("coachCopy");
+const coachCapture = $("coachCapture"), coachPreview = $("coachPreview");
+const coachPreviewTitle = $("coachPreviewTitle"), coachPreviewSize = $("coachPreviewSize");
+const coachProgress = $("coachProgress"), coachProgressText = $("coachProgressText");
+const coachAnalyze = $("coachAnalyze"), coachReselect = $("coachReselect"), coachCancel = $("coachCancel");
+const coachPlay = $("coachPlay");
+const coachSource = $("coachSource"), coachRefreshSources = $("coachRefreshSources");
+const coachInterval = $("coachInterval"), coachWatchStart = $("coachWatchStart");
+const coachWatchStop = $("coachWatchStop"), coachWatchState = $("coachWatchState");
+const toastEl = $("toast");
+let toastTimer = null;
+
+function toast(message, kind = "") {
+  if (!toastEl) return;
+  toastEl.textContent = message;
+  toastEl.className = "toast show " + kind;
+  toastEl.hidden = false;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastEl.classList.remove("show");
+    setTimeout(() => { if (!toastEl.classList.contains("show")) toastEl.hidden = true; }, 220);
+  }, 3200);
+}
 
 let coachAutoSpeak = true;
 let coachOpen = false;
 let coachWs = null;
+let coachPending = null;
+let coachAudio = null;
+let coachProgressTimer1 = null;
+let coachProgressTimer2 = null;
+let coachWatchActive = false;
+
+function startCoachProgress() {
+  if (!coachProgress) return;
+  coachProgress.hidden = false;
+  coachProgressText.textContent = "正在识别屏幕文字…";
+  clearTimeout(coachProgressTimer1);
+  clearTimeout(coachProgressTimer2);
+  coachProgressTimer1 = setTimeout(() => {
+    if (!coachProgress.hidden) coachProgressText.textContent = "正在理解对话…";
+  }, 2200);
+  coachProgressTimer2 = setTimeout(() => {
+    if (!coachProgress.hidden) coachProgressText.textContent = "正在合成语音…";
+  }, 4500);
+}
+
+function stopCoachProgress() {
+  if (coachProgress) coachProgress.hidden = true;
+  clearTimeout(coachProgressTimer1);
+  clearTimeout(coachProgressTimer2);
+}
 
 function openCoach() {
   coachPanel.hidden = false;
   requestAnimationFrame(() => coachPanel.classList.add("open"));
   coachBtn.classList.add("on");
   coachOpen = true;
+  loadCoachSources();
 }
 function closeCoach() {
   coachPanel.classList.remove("open");
@@ -536,14 +590,138 @@ coachClose.onclick = closeCoach;
 function coachStatus(st) {
   if (!st) return;
   if (st.hotkey) {
-    coachHint.innerHTML = `按 <kbd>${st.hotkey.replace(/\+/g, "</kbd>+<kbd>")}</kbd> 截当前窗口，或点下方按钮`;
+    coachHint.innerHTML = `按 <kbd>${st.hotkey.replace(/\+/g, "</kbd>+<kbd>")}</kbd> 框选聊天区域，确认后再点“开始分析”`;
   }
   if (typeof st.auto_speak === "boolean") {
     coachAutoSpeak = st.auto_speak;
     coachSpeak.textContent = "自动播报：" + (coachAutoSpeak ? "开" : "关");
   }
   coachState.textContent = st.hotkey_ok === false ? "热键被占用" : "已连接";
+  if (st.watch) updateWatchControls(st.watch);
+  if (st.pending) showCoachPreview(st.pending);
 }
+
+function showCoachPreview(p) {
+  if (!p) return;
+  coachPending = p;
+  openCoach();
+  coachPreview.src = p.url || "/api/coach/preview";
+  coachPreviewTitle.textContent = p.title || "桌面区域";
+  coachPreviewSize.textContent = `${p.width || 0} × ${p.height || 0}`;
+  coachCapture.hidden = false;
+  coachAdvice.hidden = true;
+  stopCoachProgress();
+  coachState.textContent = "已框选，等待确认";
+  coachShot.disabled = false;
+  coachShot.textContent = selectedCoachHwnd() ? "重新读取窗口" : "框选截图";
+  coachAnalyze.disabled = false;
+  coachAnalyze.textContent = "开始分析";
+  toast("截图已就绪，确认区域后点击开始分析");
+}
+
+function clearCoachPreview() {
+  coachPending = null;
+  coachCapture.hidden = true;
+  coachPreview.removeAttribute("src");
+  coachAdvice.hidden = true;
+  stopCoachProgress();
+  coachAnalyze.disabled = false;
+  coachAnalyze.textContent = "开始分析";
+  coachShot.disabled = false;
+  coachShot.textContent = selectedCoachHwnd() ? "重新读取窗口" : "框选截图";
+}
+
+function selectedCoachHwnd() {
+  const v = Number(coachSource.value || 0);
+  return Number.isFinite(v) && v > 0 ? v : 0;
+}
+
+function updateWatchControls(watch, force = false) {
+  const active = !!(watch && watch.active);
+  // A delayed initial coach_status can arrive after start; never let a stale
+  // inactive snapshot turn the just-started monitor off in the UI.
+  if (!force && coachWatchActive && !active) return;
+  coachWatchActive = active;
+  const hasWindow = !!selectedCoachHwnd();
+  coachWatchStart.hidden = active;
+  coachWatchStop.hidden = !active;
+  coachWatchStart.disabled = !hasWindow || active;
+  coachWatchStop.disabled = !active;
+  coachWatchState.classList.toggle("on", active);
+  if (active) {
+    coachWatchState.textContent = `监视中 · 每 ${watch.interval || 3}s`;
+    coachWatchStart.textContent = "开始监视";
+  } else {
+    coachWatchState.textContent = hasWindow ? "未监视" : "选择窗口后可监视";
+  }
+}
+
+async function loadCoachSources() {
+  if (!coachSource) return;
+  const old = coachSource.value;
+  try {
+    const r = await fetch(COACH.sources || "/api/coach/sources", { cache: "no-store" });
+    const d = await r.json();
+    const list = d.windows || [];
+    coachSource.innerHTML = '<option value="region">框选区域</option>';
+    list.forEach((w) => {
+      const o = document.createElement("option");
+      o.value = String(w.id);
+      o.textContent = `${w.title}${w.process ? " · " + w.process : ""}`;
+      coachSource.appendChild(o);
+    });
+    if (old && [...coachSource.options].some((o) => o.value === old)) coachSource.value = old;
+    if (!list.length) {
+      const o = document.createElement("option");
+      o.value = ""; o.textContent = "未发现可截图窗口"; o.disabled = true;
+      coachSource.appendChild(o);
+    }
+    updateWatchControls(null);
+  } catch (_) {
+    coachSource.innerHTML = '<option value="region">框选区域</option>';
+    updateWatchControls(null);
+  }
+}
+
+async function startCoachWatch() {
+  const hwnd = selectedCoachHwnd();
+  if (!hwnd) {
+    toast("先在来源里选择一个窗口，再开始监视", "error");
+    return;
+  }
+  const interval = Number(coachInterval.value) || 3;
+  try {
+    const r = await fetch(COACH.watchStart || "/api/coach/watch/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hwnd, interval }),
+    });
+    const d = await r.json();
+    if (!r.ok || d.ok === false) throw new Error(d.error || d.detail || "启动失败");
+    updateWatchControls(d.watch || { active: true, interval }, true);
+    coachState.textContent = "监视中";
+    toast(`已开始监视，每 ${interval} 秒检查一次`);
+  } catch (e) {
+    toast("无法开始监视：" + e.message, "error");
+  }
+}
+
+async function stopCoachWatch() {
+  try {
+    await fetch(COACH.watchStop || "/api/coach/watch/stop", { method: "POST" });
+  } catch (_) {}
+  updateWatchControls(null, true);
+  coachState.textContent = "已停止监视";
+  toast("已停止窗口监视");
+}
+
+coachSource.addEventListener("change", () => {
+  updateWatchControls(null);
+  if (selectedCoachHwnd()) toast("已选择窗口，可点「框选截图」或开始监视");
+});
+coachRefreshSources.addEventListener("click", loadCoachSources);
+coachWatchStart.addEventListener("click", startCoachWatch);
+coachWatchStop.addEventListener("click", stopCoachWatch);
 
 function coachRender(d) {
   if (Array.isArray(d.transcript) && d.transcript.length) {
@@ -556,9 +734,20 @@ function coachRender(d) {
   coachReply.textContent = d.reply || d.say || "";
   coachMeta.textContent = d.latency_ms ? `${d.latency_ms} ms` : "";
   coachAdvice.hidden = false;
+  coachCapture.hidden = true;
+  stopCoachProgress();
   coachShot.disabled = false;
-  coachShot.textContent = "立即截图";
+  coachShot.textContent = "框选截图";
+  const watching = coachWatchStop && !coachWatchStop.hidden;
+  coachState.textContent = watching ? "监视中 · 有更新" : (d.audio_url ? "分析完成 · 语音已发送" : "分析完成");
+  coachAudio = d.audio_url || null;
+  if (coachAudio && !petOnline) {
+    // If the desktop pet is unavailable, at least let the page speak.
+    const a = new Audio(coachAudio);
+    a.play().catch(() => {});
+  }
   if (!coachOpen) coachBtn.classList.add("on");
+  toast(d.audio_url ? "分析完成，语音已发送到桌宠" : "分析完成，可以复制建议了");
 }
 
 function connectCoach() {
@@ -571,6 +760,46 @@ function connectCoach() {
     try { d = JSON.parse(e.data); } catch (_) { return; }
     if (d.type === "coach_status") coachStatus(d.status);
     else if (d.type === "coach_result") coachRender(d);
+    else if (d.type === "coach_selecting") {
+      openCoach();
+      clearCoachPreview();
+      coachCapture.hidden = true;
+      coachProgress.hidden = true;
+      coachShot.disabled = true;
+      if (d.state === "capturing") {
+        coachShot.textContent = "正在读取窗口…";
+        coachState.textContent = "正在读取窗口";
+        toast("正在读取所选窗口…");
+      } else {
+        coachShot.textContent = "等待框选…";
+        coachState.textContent = "请拖拽选择区域";
+        toast("已打开框选层，拖拽选择要分析的聊天区域");
+      }
+    }
+    else if (d.type === "coach_preview") showCoachPreview(d.preview || d);
+    else if (d.type === "coach_progress") {
+      openCoach();
+      clearTimeout(coachProgressTimer1);
+      clearTimeout(coachProgressTimer2);
+      coachProgress.hidden = false;
+      coachProgressText.textContent = d.message || "处理中…";
+      coachState.textContent = d.stage === "tts" ? "正在合成语音" : "正在分析";
+    }
+    else if (d.type === "coach_watch") {
+      updateWatchControls(d.watch || null, true);
+    }
+    else if (d.type === "coach_cancelled") {
+      clearCoachPreview();
+      stopCoachProgress();
+      coachState.textContent = "已取消";
+      toast(d.message || "已取消截图");
+    }
+    else if (d.type === "coach_error") {
+      clearCoachPreview();
+      stopCoachProgress();
+      coachState.textContent = "截图失败";
+      toast(d.message || "截图失败", "error");
+    }
   };
   coachWs.onclose = () => {
     coachState.textContent = "重连中…";
@@ -581,19 +810,78 @@ function connectCoach() {
 
 coachShot.onclick = async () => {
   coachShot.disabled = true;
-  coachShot.textContent = "截图中…";
+  coachShot.textContent = "打开框选…";
+  coachState.textContent = "等待框选";
+  const hwnd = selectedCoachHwnd();
   try {
-    const r = await fetch(COACH.capture || "/api/coach/capture", { method: "POST" });
-    const d = await r.json();
-    if (d.skipped === "no-new-text") coachState.textContent = "没有新文字";
-    else if (d.skipped) coachState.textContent = d.skipped;
-    else coachState.textContent = "已截图";
+    const url = hwnd ? (COACH.captureWindow || "/api/coach/capture-window") : (COACH.capture || "/api/coach/capture");
+    const opts = { method: "POST" };
+    if (hwnd) {
+      opts.headers = { "Content-Type": "application/json" };
+      opts.body = JSON.stringify({ hwnd });
+      coachShot.textContent = "正在读取窗口…";
+      coachState.textContent = "正在读取窗口";
+    }
+    const r = await fetch(url, opts);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.ok === false) {
+      const msg = d.message || d.skipped || d.detail || d.error || "截图启动失败";
+      coachShot.disabled = false;
+      coachShot.textContent = "框选截图";
+      coachState.textContent = "截图未启动";
+      toast(msg, "error");
+      return;
+    }
+    coachCapture.hidden = true;
+    if (!hwnd) {
+      coachState.textContent = "请拖拽选择区域";
+      toast("已打开框选层，拖拽选择聊天区域");
+    }
+    // 不在这里恢复按钮：等 coach_preview / coach_cancelled 事件。
   } catch (e) {
-    coachState.textContent = "截图失败";
-  } finally {
     coachShot.disabled = false;
-    coachShot.textContent = "立即截图";
+    coachShot.textContent = "框选截图";
+    coachState.textContent = "截图失败";
+    toast("无法打开截图，请检查窗口是否仍存在", "error");
   }
+};
+
+coachReselect.onclick = () => { if (coachShot) coachShot.click(); };
+
+coachAnalyze.onclick = async () => {
+  if (coachAnalyze.disabled) return;
+  coachAnalyze.disabled = true;
+  coachAnalyze.textContent = "分析中…";
+  startCoachProgress();
+  coachState.textContent = "正在识别…";
+  try {
+    const r = await fetch(COACH.analyze || "/api/coach/analyze-pending", { method: "POST" });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.ok === false) {
+      coachAnalyze.disabled = false;
+      coachAnalyze.textContent = "开始分析";
+      stopCoachProgress();
+      coachState.textContent = "分析失败";
+      toast(d.error || d.detail || "分析失败", "error");
+      return;
+    }
+    coachCapture.hidden = true;
+    stopCoachProgress();
+    coachRender(d);
+  } catch (e) {
+    coachAnalyze.disabled = false;
+    coachAnalyze.textContent = "开始分析";
+    stopCoachProgress();
+    coachState.textContent = "分析失败";
+    toast("分析请求失败", "error");
+  }
+};
+
+coachCancel.onclick = async () => {
+  clearCoachPreview();
+  coachState.textContent = "已取消";
+  toast("已取消本次截图");
+  try { await fetch(COACH.cancel || "/api/coach/cancel-pending", { method: "POST" }); } catch (_) {}
 };
 
 coachSpeak.onclick = async () => {
@@ -622,6 +910,15 @@ coachCopy.onclick = async () => {
     coachCopy.textContent = "已复制";
     setTimeout(() => (coachCopy.textContent = "复制"), 1200);
   } catch (_) { coachCopy.textContent = "复制失败"; }
+};
+
+coachPlay.onclick = () => {
+  if (!coachAudio) {
+    toast("这条结果还没有语音，请先分析一次", "error");
+    return;
+  }
+  const a = new Audio(coachAudio);
+  a.play().catch(() => toast("浏览器阻止了音频播放", "error"));
 };
 
 fetch(COACH.status || "/api/coach/status")

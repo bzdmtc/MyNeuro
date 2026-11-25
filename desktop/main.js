@@ -12,7 +12,7 @@ const path = require("path");
 const fs = require("fs");
 
 const WEB = "http://127.0.0.1:11040";
-const PET_W = 300;
+const PET_W = 200;
 const PET_H = 420;
 const BALL = 76;
 const OPAQUE = process.env.PET_OPAQUE === "1";
@@ -84,7 +84,7 @@ function createPet() {
   const b = pos.x != null ? clampToScreen(pos.x, pos.y, PET_W, PET_H)
     : (() => {
         const wa = screen.getPrimaryDisplay().workArea;
-        return clampToScreen(wa.x + wa.width - PET_W - 40, wa.y + wa.height - PET_H - 40, PET_W, PET_H);
+        return clampToScreen(wa.x + wa.width - PET_W, wa.y + wa.height - PET_H, PET_W, PET_H);
       })();
   petWin = new BrowserWindow({
     x: b.x, y: b.y, width: PET_W, height: PET_H,
@@ -102,7 +102,7 @@ function createPet() {
   });
   petWin.setAlwaysOnTop(true, "screen-saver");
   petWin.setIgnoreMouseEvents(false);
-  loadWithRetry(petWin, WEB + "/static/pet.html?v=10");
+  loadWithRetry(petWin, WEB + "/static/pet.html?v=28");
   petWin.once("ready-to-show", () => { petWin.show(); petWin.focus(); });
   petWin.on("closed", () => { petWin = null; });
 }

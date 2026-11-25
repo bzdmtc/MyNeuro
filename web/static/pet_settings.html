@@ -4,24 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>小零设置</title>
-  <link rel="stylesheet" href="/static/auth.css">
+  <link rel="stylesheet" href="/static/auth.css?v=2">
   <style>
-    body { background: #f4f6fb; }
-    .wrap { padding: 18px; }
-    .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .head h1 { font-size: 17px; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
-    .tab { flex: 1; padding: 8px 6px; border-radius: 9px; border: 0; background: #eef2ff; color: #3f6fe8; font-size: 13px; }
-    .tab.on { background: #5b8cff; color: #fff; }
+    body { background: #0b0c0e; }
+    .wrap { padding: 20px; min-height: 100vh; background: radial-gradient(500px 400px at 100% 0%, rgba(255,90,77,.1), transparent 65%); }
+    .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .head h1 { margin: 0; font-family: Georgia, "Songti SC", serif; font-size: 22px; font-weight: 500; }
+    .tabs { display: flex; gap: 4px; margin-bottom: 16px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.025); }
+    .tab { flex: 1; padding: 8px 5px; border-radius: 7px; border: 0; background: transparent; color: var(--muted); font-size: 11px; }
+    .tab.on { background: rgba(255,90,77,.12); color: #ffb2a9; }
     .pane { display: none; }
     .pane.on { display: block; }
-    .card { padding: 16px; margin: 0; }
-    .val { color: var(--brand-dark); font-weight: 600; }
-    input[type="range"] { width: 100%; }
+    .card { padding: 17px; margin: 0; background: rgba(20,21,25,.85); border: 1px solid var(--line); border-radius: 14px; }
+    .val { color: var(--brand-2); font-weight: 600; font-size: 11px; }
+    input[type="range"] { width: 100%; accent-color: var(--brand); }
     .row2 { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
-    .hint { color: var(--muted); font-size: 12px; line-height: 1.6; margin-top: 8px; }
-    .actions { display: flex; gap: 8px; margin-top: 16px; }
+    .hint { color: var(--muted-2); font-size: 10px; line-height: 1.7; margin-top: 9px; }
+    .actions { display: flex; gap: 7px; margin-top: 16px; }
     .actions button { flex: 1; }
+    label { margin-top: 12px; }
+    .error { min-height: 16px; }
   </style>
 </head>
 <body>
@@ -42,28 +44,17 @@
       <div class="panel card">
         <label>模型</label>
         <select id="modelId"><option value="hiyori">Hiyori</option></select>
-        <div class="row2">
-          <label style="margin:0">大小</label>
-          <span class="val" id="scaleVal">1.00×</span>
-        </div>
+        <div class="row2"><label style="margin:0">大小</label><span class="val" id="scaleVal">1.00×</span></div>
         <input id="scale" type="range" min="0.5" max="1.5" step="0.05" value="1">
         <div class="hint">窗口大小不变，只缩放模型；拖动命中区会随模型一起缩放。</div>
-        <div class="actions">
-          <button class="ghost" id="collapseBtn">收起成小球</button>
-        </div>
+        <div class="actions"><button class="ghost" id="collapseBtn">收起成小球</button></div>
       </div>
     </div>
 
     <div class="pane" id="pane-interact">
       <div class="panel card">
-        <div class="row2">
-          <label style="margin:0">眼球跟随</label>
-          <input id="eyeTracking" type="checkbox" style="width:auto">
-        </div>
-        <div class="row2">
-          <label style="margin:0">灵敏度</label>
-          <span class="val" id="sensVal">1.00</span>
-        </div>
+        <div class="row2"><label style="margin:0">眼球跟随</label><input id="eyeTracking" type="checkbox" style="width:auto; accent-color:var(--brand)"></div>
+        <div class="row2"><label style="margin:0">灵敏度</label><span class="val" id="sensVal">1.00</span></div>
         <input id="eyeSensitivity" type="range" min="0.2" max="2" step="0.1" value="1">
         <div class="hint">关闭后角色保持自然待机，不再跟随鼠标；拖动时自动暂停跟随。</div>
       </div>
@@ -99,11 +90,8 @@
 
     <div class="error" id="err"></div>
     <div class="ok" id="okMsg"></div>
-    <div class="actions">
-      <button id="saveBtn">保存设置</button>
-    </div>
+    <div class="actions"><button id="saveBtn">保存设置</button></div>
   </div>
-
-  <script src="/static/pet_settings.js?v=1"></script>
+  <script src="/static/pet_settings.js?v=2"></script>
 </body>
 </html>

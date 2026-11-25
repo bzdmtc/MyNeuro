@@ -3,68 +3,150 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>小零 · AI 虚拟主播</title>
-  <link rel="stylesheet" href="/static/host.css?v=5">
+  <title>小零 · 你的情绪搭子</title>
+  <link rel="stylesheet" href="/static/host.css?v=14">
 </head>
 <body>
   <div class="app">
     <aside class="sidebar" id="sidebar">
       <div class="side-top">
-        <div class="brand"><span class="logo">零</span><b>小零</b><em>AI 虚拟主播</em></div>
-        <button id="newChat" class="new-chat">＋ 新对话</button>
+        <div class="brand">
+          <span class="logo">零</span>
+          <div class="brand-copy">
+            <b>小零</b>
+            <small>AI COMPANION</small>
+          </div>
+          <button id="sideClose" class="mobile-close" title="关闭菜单">×</button>
+        </div>
+        <button id="newChat" class="new-chat">
+          <span class="new-chat-icon">＋</span>
+          <span>新对话</span>
+          <kbd>N</kbd>
+        </button>
       </div>
-      <div class="side-label">最近对话</div>
+
+      <nav class="side-nav" aria-label="主要功能">
+        <button class="nav-item active" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5Z"/></svg>
+          <span>日常对话</span>
+          <i class="nav-active-dot"></i>
+        </button>
+        <button id="warSide" class="nav-item" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg>
+          <span>截图 / 视频分析</span>
+          <span class="nav-kbd">⌘ K</span>
+        </button>
+        <button id="coachNav" class="nav-item" type="button">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4M8 9h8M8 12h5"/></svg>
+          <span>实时截图</span>
+          <span class="nav-kbd">Ctrl Alt Q</span>
+        </button>
+      </nav>
+
+      <div class="side-label"><span>最近对话</span><span id="chatCount"></span></div>
       <div class="chat-list" id="chatList"></div>
+
       <div class="side-foot">
-        <button id="warSide" class="side-action">🖼 场景军师</button>
-        <div class="status-row" id="statusRow">
-          <span class="dot" data-k="asr" title="ASR"></span>
-          <span class="dot" data-k="emotion" title="情感"></span>
-          <span class="dot" data-k="tts" title="TTS"></span>
-          <span class="dot" data-k="web" title="Web"></span>
-          <span class="status-text" id="statusText">连接中…</span>
+        <div class="status-card" id="statusRow">
+          <div class="status-top">
+            <span class="status-pulse"></span>
+            <span>系统状态</span>
+            <span class="status-text" id="statusText">连接中…</span>
+          </div>
+          <div class="status-dots">
+            <span class="dot" data-k="asr" title="语音识别"></span>
+            <span class="dot" data-k="emotion" title="情绪识别"></span>
+            <span class="dot" data-k="tts" title="语音合成"></span>
+            <span class="dot" data-k="web" title="Web 服务"></span>
+          </div>
         </div>
-        <div class="account-row">
-          <a id="accountLink" class="side-link" href="/account">👤 <span id="userName">个人中心</span></a>
-          <button id="logoutBtn" class="side-link as-btn">退出</button>
-        </div>
+        <p class="side-caption">小零会记得你们聊过的内容，也会在桌面上陪着你。</p>
       </div>
     </aside>
 
     <main class="main">
       <header class="main-head">
-        <button id="sideToggle" class="icon-btn" title="侧边栏">☰</button>
+        <button id="sideToggle" class="icon-btn" title="打开菜单" aria-label="打开菜单">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
         <div class="head-title">
-          <b id="chatTitle">新对话</b>
-          <span id="headSub">DeepSeek · 语音 · 表情</span>
+          <span class="eyebrow">CONVERSATION</span>
+          <div class="head-title-row">
+            <b id="chatTitle">新对话</b>
+            <span class="head-sub" id="headSub">DeepSeek · 语音 · 表情</span>
+          </div>
         </div>
-        <div class="head-right">
-          <button id="coachBtn" class="badge coach-btn" title="实时字幕 / 建议">👁 教练</button>
-          <span class="badge" id="petBadge">桌宠离线</span>
+        <div class="head-actions">
+          <button id="coachBtn" class="head-tool" type="button" title="实时字幕与建议">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4M8 9h8M8 12h5"/></svg>
+            <span>实时教练</span>
+          </button>
+          <span class="badge pet-badge" id="petBadge"><span class="badge-dot"></span><span id="petBadgeText">桌宠离线</span></span>
+          <div class="user-menu">
+            <button id="userMenuBtn" class="user-trigger" type="button" aria-haspopup="true" aria-expanded="false">
+              <span class="user-avatar">零</span>
+              <span class="user-name" id="userName">个人中心</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="user-pop" id="userMenu" hidden>
+              <div class="user-pop-head">
+                <span class="user-avatar large">零</span>
+                <div><b id="userMenuName">已登录</b><small>小零 · 私人空间</small></div>
+              </div>
+              <a href="/account" class="user-pop-item">个人中心 <span>↗</span></a>
+              <a href="/admin" id="adminLink" class="user-pop-item hidden">用户管理 <span>↗</span></a>
+              <div class="user-pop-line"></div>
+              <button id="logoutBtn" class="user-pop-item danger">退出登录</button>
+            </div>
+          </div>
         </div>
       </header>
 
       <section class="thread" id="thread">
         <div class="welcome" id="welcome">
-          <div class="welcome-logo">零</div>
-          <h1>你好，我是小零</h1>
-          <p>可以陪你聊天、听你说话，也能看聊天截图帮你出主意。<br>回复会由桌面上的小零念出来。</p>
+          <div class="welcome-mark">零</div>
+          <p class="eyebrow">A QUIET PLACE TO THINK</p>
+          <h1>把难说的话，<br><em>先在这里说清楚。</em></h1>
+          <p class="welcome-sub">不用组织好语言。发一段文字、一张聊天截图，或者直接说话。<br>小零会先接住情绪，再陪你找到下一句。</p>
           <div class="suggests" id="suggests"></div>
+          <div class="hero-actions">
+            <button class="hero-card" type="button" onclick="window.ZLR && window.ZLR.openWar()">
+              <span class="hero-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-4.5-4.5L7 20"/></svg></span>
+              <span><b>分析一张截图</b><small>看聊天记录，给你三种回法</small></span>
+              <span class="hero-arrow">↗</span>
+            </button>
+            <button class="hero-card" type="button" onclick="document.getElementById('coachBtn').click()">
+              <span class="hero-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="13" rx="2.5"/><path d="M8 21h8M12 17v4M8 9h8M8 12h5"/></svg></span>
+              <span><b>实时看一眼</b><small>屏幕上的对话，随时接得住</small></span>
+              <span class="hero-arrow">↗</span>
+            </button>
+          </div>
         </div>
         <div class="msgs" id="msgs"></div>
       </section>
 
       <section class="composer">
-        <div class="composer-box" id="composerBox">
-          <button id="plusBtn" class="plus" title="上传">＋</button>
-          <textarea id="text" rows="1" placeholder="发消息给小零…" autocomplete="off"></textarea>
-          <button id="micBtn" class="mic" title="按住说话">🎙</button>
-          <button id="send" class="send" title="发送">发送</button>
+        <div class="composer-wrap">
+          <div class="composer-box" id="composerBox">
+            <button id="plusBtn" class="plus" title="添加图片、视频或音频" aria-label="添加附件">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <textarea id="text" rows="1" placeholder="和小零说点什么…" autocomplete="off"></textarea>
+            <div class="composer-actions">
+              <button id="micBtn" class="mic" title="按住说话" aria-label="按住说话">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>
+              </button>
+              <button id="send" class="send" title="发送">
+                <span>发送</span>
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 14-7-4.5 14-3-5.5L5 12Z"/><path d="m11.5 13.5 3-3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="composer-tip" id="hint">Enter 发送 · Shift + Enter 换行 · 按住麦克风说话</div>
         </div>
-        <div class="composer-tip" id="hint">Enter 发送 · Shift+Enter 换行 · 按住 🎙 说话</div>
         <div class="plus-menu" id="plusMenu" hidden>
-          <button id="menuWar">🖼 图片 / 视频分析</button>
-          <button id="menuAudio">🎧 上传音频</button>
+          <button id="menuWar" type="button"><span class="menu-ico">▧</span><span><b>图片 / 视频分析</b><small>聊天截图、录屏片段</small></span></button>
+          <button id="menuAudio" type="button"><span class="menu-ico">◉</span><span><b>上传音频</b><small>把一段话交给小零听</small></span></button>
         </div>
         <input id="file" type="file" accept="audio/*" hidden>
       </section>
@@ -74,39 +156,31 @@
   <div class="modal" id="warModal" hidden>
     <div class="modal-card">
       <header class="modal-head">
-        <b>场景分析 · 军师</b>
+        <div>
+          <p class="eyebrow">SCENE ANALYSIS</p>
+          <b>场景军师</b>
+        </div>
         <button id="warClose" class="icon" title="关闭">×</button>
       </header>
       <div class="modal-body">
         <label class="drop" id="drop">
           <input id="media" type="file" accept="image/*,video/*" hidden>
-          <span id="dropText">点击上传聊天截图 / 视频<br><i>图片或 15 秒内短视频均可</i></span>
+          <span id="dropText"><b>把聊天截图放在这里</b><br><i>点击选择图片，或 15 秒内的视频</i></span>
           <img id="thumb" alt="" hidden>
         </label>
         <div class="grid2">
           <label>时间<input id="ctxTime" type="text" placeholder="昨晚 22:30"></label>
-          <label>关系
-            <select id="ctxRelation"></select>
-          </label>
+          <label>关系<select id="ctxRelation"></select></label>
         </div>
-        <label>对话历史<textarea id="ctxHistory" rows="3" placeholder="粘贴最近几条对话，例如：&#10;她：你怎么又不回我消息？"></textarea></label>
-        <label>场景补充<textarea id="ctxNote" rows="2" placeholder="如：她刚下班，在咖啡店，今天被领导批评了"></textarea></label>
+        <label>对话上下文<textarea id="ctxHistory" rows="3" placeholder="可以粘贴最近几条对话…"></textarea></label>
+        <label>场景补充<textarea id="ctxNote" rows="2" placeholder="她刚下班、在咖啡店、今天被领导批评了…"></textarea></label>
         <button id="doAnalyze" class="primary wide">开始分析</button>
         <div class="result" id="result" hidden>
-          <div class="res-head">
-            <span class="chip" id="resEmo">-</span>
-            <span class="res-scene" id="resScene"></span>
-          </div>
+          <div class="res-head"><span class="chip" id="resEmo">-</span><span class="res-scene" id="resScene"></span></div>
           <div class="res-advice" id="resAdvice"></div>
-          <div class="res-reply">
-            <span id="resReply"></span>
-            <button id="copyReply" class="mini">复制</button>
-          </div>
+          <div class="res-reply"><span id="resReply"></span><button id="copyReply" class="mini">复制</button></div>
           <details class="res-ocr"><summary>识别到的文字</summary><pre id="resOcr"></pre></details>
-          <div class="res-actions">
-            <button id="replayAdvice" class="mini">▶ 让宠物再读一遍</button>
-            <span class="meta" id="resMs"></span>
-          </div>
+          <div class="res-actions"><button id="replayAdvice" class="mini">▶ 让桌宠再读一遍</button><span class="meta" id="resMs"></span></div>
         </div>
       </div>
     </div>
@@ -114,34 +188,82 @@
 
   <aside class="coach-panel" id="coachPanel" hidden>
     <header class="coach-head">
-      <b>实时字幕 · 建议</b>
+      <div><p class="eyebrow">LIVE COACH</p><b>实时字幕 · 建议</b></div>
       <span id="coachState">连接中…</span>
       <button id="coachClose" class="icon" title="关闭">×</button>
     </header>
     <div class="coach-body">
-      <div class="coach-hint" id="coachHint">按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd> 截当前窗口，或点下方按钮</div>
+      <div class="coach-capture" id="coachCapture" hidden>
+        <img id="coachPreview" alt="截图预览">
+        <div class="coach-capture-info">
+          <b id="coachPreviewTitle">桌面区域</b>
+          <span id="coachPreviewSize">0 × 0</span>
+        </div>
+        <div class="coach-capture-actions">
+          <button id="coachAnalyze" class="primary">开始分析</button>
+          <button id="coachReselect" class="mini">重新框选</button>
+          <button id="coachCancel" class="mini">取消</button>
+        </div>
+      </div>
+      <div class="coach-hint" id="coachHint">按 <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd> 框选聊天区域，确认后再点“开始分析”。</div>
+      <div class="coach-source-row">
+        <select id="coachSource" title="截图来源"><option value="region">框选区域</option></select>
+        <button id="coachRefreshSources" class="mini" type="button">刷新窗口</button>
+      </div>
+      <div class="coach-watch-row">
+        <select id="coachInterval" title="自动截图间隔">
+          <option value="3">每 3 秒</option>
+          <option value="5">每 5 秒</option>
+          <option value="8">每 8 秒</option>
+        </select>
+        <button id="coachWatchStart" class="mini" type="button">开始监视</button>
+        <button id="coachWatchStop" class="mini" type="button" hidden>停止</button>
+        <span id="coachWatchState" class="watch-state">未监视</span>
+      </div>
+      <div class="coach-progress" id="coachProgress" hidden>
+        <span class="progress-dot"></span>
+        <span id="coachProgressText">正在识别屏幕文字…</span>
+      </div>
       <div class="coach-transcript" id="coachTranscript"></div>
       <div class="coach-advice" id="coachAdvice" hidden>
-        <div class="coach-row">
-          <span class="chip" id="coachEmo">-</span>
-          <span class="coach-summary" id="coachSummary"></span>
-        </div>
+        <div class="coach-row"><span class="chip" id="coachEmo">-</span><span class="coach-summary" id="coachSummary"></span></div>
         <div class="coach-text" id="coachText"></div>
-        <div class="coach-reply">
-          <span id="coachReply"></span>
-          <button id="coachCopy" class="mini">复制</button>
-        </div>
+        <div class="coach-reply"><span id="coachReply"></span><button id="coachPlay" class="mini">▶ 语音</button><button id="coachCopy" class="mini">复制</button></div>
         <div class="meta" id="coachMeta"></div>
       </div>
     </div>
     <footer class="coach-foot">
-      <button id="coachShot" class="primary">立即截图</button>
+      <button id="coachShot" class="primary">框选截图</button>
       <button id="coachSpeak" class="mini">自动播报：开</button>
       <button id="coachClear" class="mini">清空</button>
     </footer>
   </aside>
 
-  <script src="/static/app-config.js?v=5"></script>
-  <script src="/static/host.js?v=5"></script>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/static/app-config.js?v=9"></script>
+  <script src="/static/host.js?v=13"></script>
+  <script>
+    (function () {
+      const btn = document.getElementById("userMenuBtn");
+      const menu = document.getElementById("userMenu");
+      const close = () => { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        menu.hidden = !menu.hidden;
+        btn.setAttribute("aria-expanded", String(!menu.hidden));
+      });
+      document.addEventListener("click", (e) => {
+        if (!menu.hidden && !menu.contains(e.target) && !btn.contains(e.target)) close();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") close();
+      });
+      const coachNav = document.getElementById("coachNav");
+      if (coachNav) coachNav.addEventListener("click", () => document.getElementById("coachBtn").click());
+      const sideClose = document.getElementById("sideClose");
+      if (sideClose) sideClose.addEventListener("click", () => document.getElementById("sidebar").classList.remove("open"));
+    })();
+  </script>
 </body>
 </html>

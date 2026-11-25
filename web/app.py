@@ -789,7 +789,7 @@ async def broadcast_coach(event: dict) -> None:
             COACH_CONNECTIONS.remove(ws)
 
 
-def coach_analyze_text(text: str) -> dict:
+def coach_analyze_text(text: str, progress=None) -> dict:
     """屏幕 OCR 文本 -> 情绪 + 建议 + 可直接回复的话 + TTS。"""
     if client is None:
         raise RuntimeError("DeepSeek key missing: .secrets/deepseek.key")
@@ -815,6 +815,8 @@ def coach_analyze_text(text: str) -> dict:
     action = data.get("action") if data.get("action") in ACTIONS else {
         "开心": "smile", "生气": "serious", "惊讶": "surprise", "难过": "sad", "平静": "nod",
     }[sent]
+    if say and progress:
+        progress("tts", "正在合成语音…")
     return {
         "sentiment": sent,
         "summary": (data.get("summary") or "").strip(),
@@ -842,8 +844,62 @@ class CoachSettings(BaseModel):
 
 @app.post("/api/coach/capture")
 async def coach_capture(user=Depends(require_perm("coach.use"))):
-    # [面试考点] OCR/截屏是同步阻塞调用，放进线程池，避免卡住 FastAPI 事件循环。
-    return await asyncio.to_thread(coach.capture_once, True)
+    # 打开框选层；真正的 OCR 在用户点击“开始分析”后才执行。
+    return await asyncio.to_thread(coach.start_selection, True)
+
+
+@app.get("/api/coach/sources")
+def coach_sources(user=Depends(require_perm("coach.use"))):
+    return {"windows": coach.list_sources()}
+
+
+@app.post("/api/coach/capture-window")
+async def coach_capture_window(body: dict, user=Depends(require_perm("coach.use"))):
+    try:
+        hwnd = int(body.get("hwnd") or 0)
+    except Exception:
+        raise HTTPException(status_code=400, detail="hwnd 无效")
+    if not hwnd:
+        raise HTTPException(status_code=400, detail="缺少窗口")
+    return await asyncio.to_thread(coach.capture_window_source, hwnd)
+
+
+@app.post("/api/coach/watch/start")
+def coach_watch_start(body: dict, user=Depends(require_perm("coach.use"))):
+    try:
+        hwnd = int(body.get("hwnd") or 0)
+        interval = int(body.get("interval") or 3)
+    except Exception:
+        raise HTTPException(status_code=400, detail="参数无效")
+    if not hwnd:
+        raise HTTPException(status_code=400, detail="缺少窗口")
+    return coach.start_watch(hwnd, interval)
+
+
+@app.post("/api/coach/watch/stop")
+def coach_watch_stop(user=Depends(require_perm("coach.use"))):
+    return coach.stop_watch()
+
+
+@app.post("/api/coach/analyze-pending")
+async def coach_analyze_pending(user=Depends(require_perm("coach.use"))):
+    return await asyncio.to_thread(coach.analyze_pending)
+
+
+@app.post("/api/coach/cancel-pending")
+def coach_cancel_pending(user=Depends(require_perm("coach.use"))):
+    return coach.cancel_pending()
+
+
+@app.get("/api/coach/preview")
+def coach_preview(user=Depends(require_perm("coach.use"))):
+    pending = coach.pending
+    if not pending or not pending.get("image"):
+        raise HTTPException(status_code=404, detail="没有待分析截图")
+    path = Path(pending["image"])
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="截图已失效")
+    return FileResponse(path, media_type="image/png", headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/coach/clear")

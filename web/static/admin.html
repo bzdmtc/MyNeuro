@@ -4,25 +4,36 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>用户管理 · 小零</title>
-  <link rel="stylesheet" href="/static/auth.css">
+  <link rel="stylesheet" href="/static/auth.css?v=2">
 </head>
 <body>
-  <div class="topbar">
+  <header class="topbar">
     <div class="row">
-      <a href="/">← 返回聊天</a>
+      <a href="/" class="brand-link"><span class="logo">零</span><b>小零</b></a>
+      <span class="plain-sep"></span>
+      <span class="page-kicker">项目管理</span>
+    </div>
+    <div class="row">
+      <a href="/">返回聊天</a>
       <a href="/account">个人中心</a>
       <span class="muted" id="who"></span>
+      <button class="ghost small" id="logoutBtn">退出登录</button>
     </div>
-    <button class="ghost small" id="logoutBtn">退出登录</button>
-  </div>
+  </header>
 
-  <div class="page">
-    <div class="panel">
-      <h2>创建用户</h2>
-      <p class="muted">注册关闭，只能由管理员开号；新用户首次登录必须改密。</p>
+  <main class="page">
+    <section class="page-intro">
+      <p class="eyebrow">ADMIN CONSOLE</p>
+      <h1>账号与权限。</h1>
+      <p>注册通道已关闭。在这里开号、调整角色，或重置密码。</p>
+    </section>
+
+    <section class="panel">
+      <h2>创建一个新账号</h2>
+      <p class="muted">新用户首次登录会被要求修改初始密码。</p>
       <div class="grid2">
         <div>
-          <label>用户名（3-32 位字母/数字/_.-）</label>
+          <label>用户名（3–32 位字母/数字/_.-）</label>
           <input id="newUsername" type="text">
           <label>初始密码（至少 8 位）</label>
           <input id="newPassword" type="password">
@@ -35,24 +46,26 @@
         </div>
       </div>
       <div class="error" id="createErr"></div>
-      <button class="full" id="createBtn">创建</button>
-    </div>
+      <button class="full" id="createBtn">创建账号</button>
+    </section>
 
-    <div class="panel">
+    <section class="panel">
       <div class="row between">
-        <h2>用户列表</h2>
+        <div><h2>用户列表</h2><p class="muted">按用户名或昵称搜索。</p></div>
         <div class="row">
-          <input id="search" type="text" placeholder="搜索用户名/昵称" style="width:220px">
+          <input id="search" type="text" placeholder="搜索用户名 / 昵称" style="width:220px">
           <button class="ghost small" id="searchBtn">搜索</button>
         </div>
       </div>
-      <table>
-        <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>状态</th><th>最近登录</th><th></th></tr></thead>
-        <tbody id="users"></tbody>
-      </table>
-      <div class="muted" id="pageInfo" style="margin-top:10px"></div>
-    </div>
-  </div>
-  <script src="/static/admin.js?v=1"></script>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>状态</th><th>最近登录</th><th></th></tr></thead>
+          <tbody id="users"></tbody>
+        </table>
+      </div>
+      <div class="muted" id="pageInfo" style="margin-top:12px"></div>
+    </section>
+  </main>
+  <script src="/static/admin.js?v=2"></script>
 </body>
 </html>

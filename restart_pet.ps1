@@ -6,4 +6,4 @@ $procs = Get-Process electron | Where-Object { $_.MainWindowTitle -like '*小零
 foreach ($p in $procs) { Stop-Process -Id $p.Id -Force }
 Start-Sleep -Seconds 2
 
-& (Join-Path $root 'start_pet.ps1')
+& (Join-Path $root 'start_pet.ps1') -SafeGpu

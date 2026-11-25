@@ -12,10 +12,10 @@ const EMO = {
 };
 const ACTION = {
   nod: ["TapBody", 0],
-  smile: ["Idle", 1],
+  smile: ["TapBody", 0],
   surprise: ["TapBody", 0],
-  serious: ["Idle", 6],
-  sad: ["Idle", 4],
+  serious: ["TapBody", 0],
+  sad: ["TapBody", 0],
 };
 
 let app = null, model = null, core = null;
@@ -26,6 +26,8 @@ let lastCommand = 0;
 let fitFn = null;
 let mouth = 0, speaking = false;
 let hitBox = null;
+let applyCount = 0;
+let alignState = "";
 let audioCtx = null, analyser = null, sourceNode = null, wave = null;
 
 function setParam(id, v) {
@@ -42,14 +44,6 @@ function playAction(name) {
 
 function tick() {
   if (!core) return;
-  for (const [k, v] of Object.entries(emotionTarget)) setParam(k, v);
-  // 眼球/头部跟随鼠标
-  setParam("ParamAngleX", gaze.x * 45);
-  setParam("ParamAngleY", -gaze.y * 30);
-  setParam("ParamBodyAngleX", gaze.x * 10);
-  setParam("ParamEyeBallX", gaze.x);
-  setParam("ParamEyeBallY", -gaze.y);
-
   let target = 0;
   if (speaking && analyser && wave) {
     analyser.getByteTimeDomainData(wave);
@@ -61,8 +55,76 @@ function tick() {
     target = Math.min(1, Math.sqrt(sum / wave.length) * 7.5);
   }
   mouth += (target - mouth) * (target > mouth ? .55 : .3);
+}
+
+// Run at beforeModelUpdate: after idle/motion/expression, before the cubism model
+// is committed. Applying gaze here keeps eye/head tracking from being overwritten
+// by the periodic idle motion.
+function applyParams() {
+  if (!core) return;
+  applyCount += 1;
+  window.__applyCount = applyCount;
+  for (const [k, v] of Object.entries(emotionTarget)) setParam(k, v);
+  const enabled = petCfg.eye_tracking !== false;
+  const sx = enabled ? (Number(petCfg.eye_sensitivity) || 1) : 0;
+  const gx = Math.max(-1, Math.min(1, gaze.x * sx));
+  const gy = Math.max(-1, Math.min(1, gaze.y * sx));
+  setParam("ParamAngleX", gx * 55);
+  setParam("ParamAngleY", -gy * 38);
+  setParam("ParamBodyAngleX", gx * 12);
+  setParam("ParamEyeBallX", gx * 1.15);
+  setParam("ParamEyeBallY", -gy * 1.15);
   setParam("ParamMouthOpenY", mouth);
   setParam("ParamMouthForm", (emotionTarget.ParamMouthForm || 0) * (1 - mouth * .35));
+}
+
+
+function desiredEdgeState(p) {
+  if (!p || !window.screen) return "center-center";
+  const s = window.screen;
+  const pad = 70;
+  const left = p.left - (s.availLeft || 0) <= pad;
+  const right = (s.availLeft || 0) + (s.availWidth || s.width) - (p.left + p.width) <= pad;
+  const top = p.top - (s.availTop || 0) <= pad;
+  const bottom = (s.availTop || 0) + (s.availHeight || s.height) - (p.top + p.height) <= pad;
+  return `${left ? "left" : right ? "right" : "center"}-${top ? "top" : bottom ? "bottom" : "center"}`;
+}
+
+// The window is deliberately larger than the visible character (transparent
+// margins). Align the character to the side of the window nearest the screen
+// edge, so it can visually reach all four edges instead of being trapped in
+// the central part of the screen.
+function alignModel() {
+  if (!model || !app) return;
+  const w = app.screen.width, h = app.screen.height;
+  const state = alignState || "center-center";
+  const [ax, ay] = state.split("-");
+
+  // The model's texture bounds are much larger than the visible character.
+  // Use fixed visual padding (measured from the rendered character) instead
+  // of texture bounds, so the character can really touch each screen edge.
+  const visual = {
+    left: w * 0.17,
+    right: w * 0.17,
+    top: h * 0.24,
+    bottom: h * 0.04,
+  };
+
+  model.x = w / 2;
+  model.y = h / 2 + h * 0.02;
+  if (ax === "left") model.x -= visual.left;
+  else if (ax === "right") model.x += visual.right;
+
+  if (ay === "top") model.y -= visual.top;
+  else if (ay === "bottom") model.y += visual.bottom;
+}
+
+function updateAlign(p) {
+  const next = desiredEdgeState(p);
+  if (next === alignState) return;
+  alignState = next;
+  alignModel();
+  computeHitBox();
 }
 
 async function initLive2D() {
@@ -78,22 +140,31 @@ async function initLive2D() {
     model = await PIXI.live2d.Live2DModel.from(MODEL_URL, { autoInteract: false });
     app.stage.addChild(model);
     core = model.internalModel.coreModel;
+    // 关闭模型自带的循环 Idle 动作，避免每隔几秒抬手打断视线追踪。
+    // 点击/事件仍可走 TapBody 等显式动作。
+    const mm = model.internalModel.motionManager;
+    if (mm) {
+      mm.definitions.Idle = [];
+      mm.motionGroups.Idle = [];
+      mm.stopAllMotions();
+    }
     const fit = () => {
       const w = app.screen.width, h = app.screen.height;
       model.anchor.set(0.5, 0.5);
       // model.width 会随 scale 变化，先换算回 1x 基准尺寸，避免重复 fit 时越缩越小/越放越大
       const baseW = model.width / Math.max(0.0001, model.scale.x);
       const baseH = model.height / Math.max(0.0001, model.scale.y);
-      const s = Math.min(w / baseW, h / baseH) * 1.02 * (petCfg.scale || 1);
+      const s = Math.min(w / baseW, h / baseH) * 0.97 * (petCfg.scale || 1);
       model.scale.set(s);
-      model.x = w / 2;
-      model.y = h / 2 + h * 0.03;
+      alignState = desiredEdgeState(window.__lastCursor || null);
+      alignModel();
     };
     fitFn = fit;
     fit();
     computeHitBox();
     window.addEventListener("resize", () => setTimeout(() => { fit(); computeHitBox(); }, 80));
     app.ticker.add(tick, null, -25);
+    model.internalModel.on("beforeModelUpdate", applyParams);
     setHint("");
   } catch (e) {
     console.error(e);
@@ -103,13 +174,13 @@ async function initLive2D() {
 
 function computeHitBox() {
   if (!model) return;
-  // 人物大致居中：用模型包围盒的中间 62% 宽 / 96% 高作为可拖动区域
+  // 命中盒按角色实际包围盒计算，不再用整个窗口中心的正方形。
   const b = model.getBounds();
   const W = app.screen.width, H = app.screen.height;
-  const w = Math.min(b.width * 0.40, W * 0.55);
-  const h = Math.min(b.height * 0.90, H * 0.95);
-  const x = Math.max(0, (W - w) / 2);
-  const y = Math.max(0, (H - h) / 2);
+  const w = Math.min(b.width * 0.55, W * 0.7);
+  const h = Math.min(b.height * 0.94, H * 0.94);
+  const x = Math.max(0, Math.min(W - w, b.x + (b.width - w) / 2));
+  const y = Math.max(0, Math.min(H - h, b.y + (b.height - h) / 2));
   hitBox = { x, y, w, h };
   window.__hitBox = hitBox;
   if (window.petHost && window.petHost.setHitBox) window.petHost.setHitBox(hitBox);
@@ -118,15 +189,12 @@ function computeHitBox() {
 
 function insideHitBox(x, y) {
   if (!hitBox) return true;
-  const pad = 6;
+  const pad = 4;
   return x >= hitBox.x - pad && x <= hitBox.x + hitBox.w + pad &&
          y >= hitBox.y - pad && y <= hitBox.y + hitBox.h + pad;
 }
 
-function setHint(t) {
-  const el = $("hint");
-  if (el) el.textContent = t || "右键收起 · 拖动移动";
-}
+function setHint() {}
 
 /* ---------------- 音频 / 口型 ---------------- */
 function initAudioGraph() {
@@ -231,10 +299,19 @@ async function pollPetConfig() {
 /* ---------------- 宿主消息 ---------------- */
 if (window.petHost) {
   window.petHost.onCursor((p) => {
+    window.__lastCursor = p;
+    if (petCfg.eye_tracking === false) {
+      gaze.x = 0;
+      gaze.y = 0;
+      return;
+    }
     const cx = p.left + p.width / 2;
     const cy = p.top + p.height / 2;
-    gaze.x = Math.max(-1, Math.min(1, (p.x - cx) / (p.width / 2)));
-    gaze.y = Math.max(-1, Math.min(1, (p.y - cy) / (p.height / 2)));
+    // 窗口只有 260x400，用更大的映射范围，鼠标在人物附近移动就能明显触发。
+    const range = 1.8 * (Number(petCfg.eye_sensitivity) || 1);
+    gaze.x = Math.max(-1, Math.min(1, ((p.x - cx) / (p.width / 2)) * range));
+    gaze.y = Math.max(-1, Math.min(1, ((p.y - cy) / (p.height / 2)) * range));
+    updateAlign(p);
   });
 }
 
@@ -278,4 +355,6 @@ window.__petState = () => ({
   mouth: core ? core.getParameterValueById("ParamMouthOpenY") : null,
   src: player.src,
   speaking,
+  applyCount,
+  lastCursor: window.__lastCursor || null,
 });

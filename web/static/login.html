@@ -4,30 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>登录 · 小零</title>
-  <link rel="stylesheet" href="/static/auth.css">
+  <link rel="stylesheet" href="/static/auth.css?v=2">
 </head>
-<body>
-  <div class="auth-wrap">
-    <div class="card">
-      <div class="brand">
-        <div class="logo">零</div>
-        <div>
-          <h1>小零</h1>
-          <div class="muted">AI 虚拟主播 · 登录</div>
-        </div>
+<body class="auth-body">
+  <div class="auth-shell">
+    <aside class="auth-aside">
+      <div class="auth-brand">
+        <span class="logo">零</span>
+        <div><b>小零</b><small>AI COMPANION</small></div>
       </div>
-      <p class="sub">注册已关闭，账号由管理员创建。</p>
+      <p class="eyebrow">A PRIVATE SPACE</p>
+      <h1>把每一次<br><em>难以开口，</em><br>变成一句能说的话。</h1>
+      <p class="auth-lead">小零会听你说话、看懂聊天截图，在你需要的时候，先接住情绪，再给你一个可以发送的下一句。</p>
+      <ul class="auth-features">
+        <li><span>01</span><div><b>先理解，再回应</b><small>情绪、意图、关系信号，一次看清</small></div></li>
+        <li><span>02</span><div><b>只做草稿，不替你发送</b><small>所有回法都可以先改再发</small></div></li>
+        <li><span>03</span><div><b>关掉页面，也还记得</b><small>对话与设置保存在你的账户里</small></div></li>
+      </ul>
+      <p class="auth-foot">Private beta · 仅限受邀用户</p>
+    </aside>
 
-      <form id="loginForm">
-        <label for="username">用户名</label>
-        <input id="username" type="text" autocomplete="username" required autofocus>
-        <label for="password">密码</label>
-        <input id="password" type="password" autocomplete="current-password" required>
-        <div class="error" id="err"></div>
-        <button class="full" id="submit" type="submit">登录</button>
-      </form>
-    </div>
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-mobile-brand">
+          <span class="logo">零</span>
+          <div><b>小零</b><small>AI COMPANION</small></div>
+        </div>
+        <p class="eyebrow">WELCOME BACK</p>
+        <h2>回到你的私人空间</h2>
+        <p class="auth-sub">登录后继续和桌面上的小零说话。</p>
+
+        <form id="loginForm">
+          <label for="username">用户名</label>
+          <input id="username" type="text" autocomplete="username" placeholder="输入用户名" required autofocus>
+          <label for="password">密码</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="输入密码" required>
+          <div class="error" id="err"></div>
+          <button class="full" id="submit" type="submit">登录 <span>→</span></button>
+        </form>
+
+        <div class="auth-note">注册已关闭，账号由管理员创建。<br>登录即表示你同意仅将小零用于私人沟通辅助。</div>
+      </div>
+    </main>
   </div>
-  <script src="/static/login.js?v=1"></script>
+  <script src="/static/login.js?v=2"></script>
 </body>
 </html>

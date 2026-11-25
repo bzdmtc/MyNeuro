@@ -46,13 +46,14 @@ if (-not $ok) {
     exit 1
 }
 
-Write-Host "[3/4] 启动桌宠…" -ForegroundColor Cyan
+Write-Host "[3/4] 启动桌宠（SafeGpu）…" -ForegroundColor Cyan
 if (-not $NoPet) {
-    if (Test-Path $electron) {
-        Start-Process -FilePath 'cmd.exe' -ArgumentList '/c', "`"$petLauncher`"" -WorkingDirectory $desktop -WindowStyle Hidden
-        Write-Host "桌宠已启动（拖动移动，右键收球）。" -ForegroundColor Green
+    $startPet = Join-Path $root 'start_pet.ps1'
+    if (Test-Path $startPet) {
+        Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$startPet`"", '-SafeGpu' -WindowStyle Hidden
+        Write-Host '桌宠已用 SafeGpu 模式启动（当前 N 卡兼容模式）。' -ForegroundColor Green
     } else {
-        Write-Host "未安装 Electron，跳过桌宠：cd desktop; npm install" -ForegroundColor Yellow
+        Write-Host '缺少 start_pet.ps1，跳过桌宠。' -ForegroundColor Yellow
     }
 }
 
