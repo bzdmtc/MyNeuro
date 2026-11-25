@@ -23,6 +23,7 @@ def main() -> int:
     ap.add_argument("--user", default=os.environ.get("ZLR_SMOKE_USER", "admin"))
     ap.add_argument("--password", default=os.environ.get("ZLR_SMOKE_PASSWORD", "admin123"))
     ap.add_argument("--no-chat", action="store_true", help="skip the paid LLM chat call")
+    ap.add_argument("--no-voice", action="store_true", help="skip ASR voice round-trip")
     args = ap.parse_args()
     b = args.base.rstrip("/")
     s = requests.Session()
@@ -62,8 +63,25 @@ def main() -> int:
         r = s.post(b + "/api/chat", json={"text": "全流程冒烟测试，请简短回复"}, headers=headers, timeout=120)
         data = r.json() if r.status_code == 200 else {}
         check("chat", r.status_code == 200, f"audio={bool(data.get('audio_url'))}")
+        if not args.no_voice and data.get("audio_url"):
+            audio = s.get(b + data["audio_url"], timeout=10)
+            if audio.status_code == 200:
+                r = s.post(
+                    b + "/api/voice_chat",
+                    files={"audio": ("smoke.wav", audio.content, "audio/wav")},
+                    data={"client_id": "smoke"},
+                    headers=headers,
+                    timeout=180,
+                )
+                vd = r.json() if r.status_code == 200 else {}
+                check("voice ASR→LLM→TTS", r.status_code == 200, f"reply={bool(vd.get('reply'))} audio={bool(vd.get('audio_url'))}")
+            else:
+                check("download chat audio", False, str(audio.status_code))
+        elif not args.no_voice:
+            check("voice ASR→LLM→TTS", False, "chat did not return audio")
     else:
         print("[SKIP] chat (--no-chat)")
+        print("[SKIP] voice (--no-chat)")
 
     r = s.get(b + "/api/coach/sources", timeout=10)
     windows = r.json().get("windows", []) if r.ok else []
