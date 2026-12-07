@@ -82,6 +82,7 @@ class WindowReplyApp:
         self.audio_url = ""
         self.say = ""
         self.sentiment = "平静"
+        self.latest_text = ""
         self.ui_queue: queue.Queue = queue.Queue()
         self.hotkey_listener = None
 
@@ -91,6 +92,9 @@ class WindowReplyApp:
         self.root.deiconify()
         self.root.lift()
         self._start_hotkeys()
+        for n in (1, 2, 3):
+            self.root.bind(f"<Control-Alt-Key-{n}>", lambda _e, idx=n - 1: self.copy_index(idx))
+        self.root.bind("<Control-Alt-space>", lambda _e: self.audio_url and self.play_audio(self.audio_url))
 
     # ---------- UI ----------
     def _build_ui(self) -> None:
@@ -138,11 +142,15 @@ class WindowReplyApp:
                            wraplength=540, font=("Microsoft YaHei", 11))
             txt.pack(fill="x", padx=12, pady=(0, 8))
             self.suggestion_widgets.append((card, head, txt))
+            for widget in (card, head, txt):
+                widget.bind("<Button-1>", lambda _e, idx=i: self.copy_index(idx))
 
         foot = tk.Frame(self.root, bg=BG)
         foot.pack(fill="x", padx=18, pady=(0, 14))
         tk.Label(foot, text="Ctrl+Alt+1/2/3 选择复制 · Ctrl+Alt+Space 重播 · Ctrl+Alt+S 发送（默认关）",
                  bg=BG, fg=MUTED, font=("Microsoft YaHei", 8)).pack(side="left")
+        tk.Button(foot, text="保存样本", command=self.save_sample, bg="#24252a", fg=MUTED,
+                  relief="flat", bd=0, padx=9, pady=5).pack(side="right", padx=6)
         self.send_btn = tk.Button(foot, text="发送当前（需显式开启）", command=self.send_current,
                                   bg="#24252a", fg=MUTED, relief="flat", bd=0, padx=10, pady=5, state="disabled")
         self.send_btn.pack(side="right")
@@ -252,6 +260,7 @@ class WindowReplyApp:
                 self.last_lines = lines[-120:]
                 if new_lines:
                     text = "\n".join(self.last_lines[-40:])
+                    self.latest_text = text
                     self.post(f"发现新文字：{' / '.join(new_lines[-3:])[:100]}", "muted")
                     self.analyze_async(text)
             except Exception as exc:  # noqa: BLE001
@@ -349,6 +358,26 @@ class WindowReplyApp:
             except Exception:
                 pass
         threading.Thread(target=worker, daemon=True).start()
+
+    def save_sample(self) -> None:
+        if not self.latest_text.strip():
+            self.post("还没有可保存的聊天文本", "error")
+            return
+        try:
+            import csv
+            import datetime
+            path = ROOT / "course" / "data" / "window_samples.csv"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            new = not path.exists()
+            with path.open("a", encoding="utf-8", newline="") as f:
+                w = csv.writer(f)
+                if new:
+                    w.writerow(["text", "label", "source", "created_at"])
+                w.writerow([self.latest_text, "", self.selected.get("title", "") if self.selected else "",
+                            datetime.datetime.now().isoformat(timespec="seconds")])
+            self.post(f"样本已保存：{path.name}（label 留空，稍后标注）", "ok")
+        except Exception as exc:  # noqa: BLE001
+            self.post(f"保存失败：{exc}", "error")
 
     def send_current(self) -> None:
         if not AUTO_SEND:

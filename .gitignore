@@ -62,3 +62,7 @@ botpy.log
 desktop/node_modules/
 desktop/dist/
 web/data/
+
+# local training artifacts
+course/train/out/
+

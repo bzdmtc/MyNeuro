@@ -51,6 +51,13 @@ D:\AI_Pri_Ass\.envs\zlr\python.exe D:\AI_Pri_Ass\desktop_app\window_assistant.py
 - `web/window_capture.py`：窗口枚举/兜底抓取；
 - `web/ocr_engine.py`：RapidOCR 共用引擎。
 
+## 数据闭环
+
+- HUD 的「保存样本」把当前聊天文本追加到 `course/data/window_samples.csv`（label 留空）；
+- 用 `scripts/label_emotion_gui.py` 标注 4 类情绪；
+- `course/train/train_textcnn.py` 是可跑通的训练 pipeline smoke（40 条 seed 不代表最终效果）；
+- 生产模型仍是 `roberta4_affect.onnx`（20k 银标训练），见 `docs/04_实验记录.md`。
+
 ## 必须掌握的基础
 
 - **WGC**：Windows Graphics Capture，按 HWND 抓窗口；被覆盖可抓，最小化不行。
