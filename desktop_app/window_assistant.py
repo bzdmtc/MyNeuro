@@ -79,6 +79,8 @@ class WindowReplyApp:
         self.capture_thread = None
         self.grabber = None
         self.use_wgc = False
+        self.roi = None
+        self.roi_path = ROOT / "desktop_app" / "roi.json"
         self.analysis_busy = False
         self.last_image = None
         self.last_lines: list[str] = []
@@ -120,8 +122,9 @@ class WindowReplyApp:
         self.source_box.bind("<<ComboboxSelected>>", self.on_source)
         tk.Button(src, text="刷新", command=self.load_sources, bg="#24252a", fg=TEXT,
                   relief="flat", bd=0, padx=9, pady=4).pack(side="left", padx=3)
-        tk.Button(src, text="开始跟随", command=self.toggle_follow, bg=ACCENT, fg="#fff",
-                  relief="flat", bd=0, padx=9, pady=4).pack(side="left", padx=(3, 10))
+        self.follow_btn = tk.Button(src, text="开始跟随", command=self.toggle_follow, bg=ACCENT, fg="#fff",
+                                    relief="flat", bd=0, padx=9, pady=4)
+        self.follow_btn.pack(side="left", padx=(3, 10))
         tk.Button(src, text="框选聊天区", command=self.pick_roi, bg="#24252a", fg=TEXT,
                   relief="flat", bd=0, padx=9, pady=4).pack(side="left", padx=(0, 10))
 
@@ -219,8 +222,6 @@ class WindowReplyApp:
                         self.roi = tuple(vals)
                 except Exception:
                     pass
-        if os.environ.get("ZLR_AUTO_START", "0") == "1" and self.selected:
-            self.root.after(1200, self.toggle_follow)
 
     def on_source(self, _event=None) -> None:
         idx = self.source_box.current()
@@ -317,6 +318,7 @@ class WindowReplyApp:
         if self.capture_thread and self.capture_thread.is_alive():
             self.stop_event.set()
             self.stop_grabber()
+            self.follow_btn.config(text="开始跟随", bg=ACCENT)
             self.status.config(text="已停止跟随", fg=MUTED)
             return
         if not self.selected:
@@ -333,6 +335,7 @@ class WindowReplyApp:
         self.stop_event.clear()
         self.capture_thread = threading.Thread(target=self.capture_loop, daemon=True, name="window-follow")
         self.capture_thread.start()
+        self.follow_btn.config(text="停止跟随", bg="#3a2b2b")
         self.status.config(text=f"跟随中：{self.selected['title']}（WGC/{'on' if self.use_wgc else 'fallback'}）", fg=GREEN)
 
     def capture_loop(self) -> None:
