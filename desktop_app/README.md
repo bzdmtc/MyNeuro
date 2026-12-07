@@ -28,7 +28,9 @@ powershell -ExecutionPolicy Bypass -File D:\AI_Pri_Ass\launch.ps1 -NoBrowser -No
 
 2. 打开一个聊天窗口（微信/QQ/测试窗口均可），**最大化但不要最小化**。
    - 本机微信路径：`D:\DailyUtils\Weixin\Weixin.exe`（4.2.0.53）；
-   - 微信主窗口里先进入目标单聊/群聊，并尽量保持不切换。
+   - 本机 QQNT 路径：`C:\Program Files\Tencent\QQNT\QQ.exe`；
+   - 两个应用共用同一套“窗口源 + ROI + OCR + 快捷键”逻辑，不需要为 QQ 单独写一套；
+   - 先进入目标单聊/群聊，并尽量保持不切换。
 3. 启动助手：
 
 ```powershell
