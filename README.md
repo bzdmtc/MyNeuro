@@ -38,7 +38,7 @@ powershell -ExecutionPolicy Bypass -File .\launch.ps1 -NoBrowser -NoPet
 .\启动窗口助手.bat
 ```
 
-选择窗口源 → 开始跟随。窗口被其他程序覆盖也可以捕获；有新文字才 OCR/调用 LLM；默认复制推荐回复并语音播报，`Ctrl+Alt+1/2/3` 选择，`Ctrl+Alt+S` 发送（默认关闭）。
+选择窗口源 → 开始跟随。窗口被其他程序覆盖也可以捕获；有新文字才 OCR/调用 LLM；默认复制推荐回复并语音播报，`Ctrl+Alt+Enter` 确认发送，`Ctrl+Alt+Space` 重播。
 
 详细说明：[desktop_app/README.md](desktop_app/README.md)
 

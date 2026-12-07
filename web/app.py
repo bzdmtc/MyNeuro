@@ -417,18 +417,19 @@ ACTIONS = ("nod", "smile", "surprise", "serious", "sad")
 
 class AssistantSuggestIn(BaseModel):
     text: str
+    incoming: str = ""
+    contact: str = "对方"
+    hotkey: str = "Ctrl+Alt+Enter"
     history: str = ""
     persona: str = ""
 
 
 ASSISTANT_PROMPT = (
-    "你是用户的聊天军师。根据下面的聊天内容，给出 3 条可以直接发送的回复草稿。"
+    "你是用户的聊天军师。根据下面的聊天内容，只给 1 条可以直接发送的回复草稿。"
     "只依据聊天内容，不编造事实；不要 PUA、操控、贬低，也不要自动发送。"
-    "三条建议分别偏真诚、轻松、推进，每条不超过 45 字。"
+    "回复要自然、简短，不超过 45 字，像用户本人在说话。"
     '只输出 JSON：{"sentiment":"开心|平静|生气|惊讶|难过",'
-    '"summary":"不超过50字","suggestions":['
-    '{"style":"真诚","text":"..."},{"style":"轻松","text":"..."},{"style":"推进","text":"..."}],'
-    '"say":"给用户听的一句摘要，不超过50字"}'
+    '"summary":"不超过50字","reply":"回复草稿"}'
 )
 
 
@@ -439,15 +440,17 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
         return JSONResponse({"error": "empty text"}, status_code=400)
     persona = (body.persona or "").strip()[:800]
     history = (body.history or "").strip()[-2500:]
+    contact = (body.contact or "对方").strip()[:40] or "对方"
+    hotkey = (body.hotkey or "Ctrl+Alt+Enter").strip()[:40] or "Ctrl+Alt+Enter"
+    incoming = (body.incoming or body.text or "").strip()[-500:]
     system = ASSISTANT_PROMPT + (f"\n用户人设：{persona}" if persona else "")
     content = text[-2500:]
     if history:
         content = f"最近对话：\n{history}\n\n最新消息：\n{content}"
     t0 = time.perf_counter()
-    suggestions = []
+    reply = ""
     sentiment = "平静"
     summary = ""
-    say = ""
     backend = "rules"
     if client is not None:
         try:
@@ -455,41 +458,30 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
                 model=MODEL,
                 messages=[{"role": "system", "content": system}, {"role": "user", "content": content}],
                 temperature=0.45,
-                max_tokens=520,
+                max_tokens=320,
                 timeout=45,
                 response_format={"type": "json_object"},
             )
             data = json.loads((resp.choices[0].message.content or "{}").strip())
             sentiment = data.get("sentiment") if data.get("sentiment") in SENTIMENTS else "平静"
             summary = (data.get("summary") or "").strip()
-            say = (data.get("say") or summary).strip()[:80]
-            raw = data.get("suggestions") or []
-            for item in raw[:3]:
-                if isinstance(item, dict):
-                    suggestions.append({
-                        "style": str(item.get("style") or "建议")[:8],
-                        "text": str(item.get("text") or "").strip()[:120],
-                    })
+            reply = (data.get("reply") or "").strip()[:120]
             backend = "deepseek"
         except Exception as exc:  # noqa: BLE001
             print(f"assistant suggest fallback: {str(exc)[:160]}", flush=True)
-    if len([x for x in suggestions if x["text"]]) < 3:
-        fallback = [
-            {"style": "真诚", "text": "我看到啦，先别急，我在听你说。"},
-            {"style": "轻松", "text": "收到，等我缓一下，马上认真回你。"},
-            {"style": "推进", "text": "想先听你说说，现在最在意的是哪一点？"},
-        ]
-        suggestions = [x for x in suggestions if x["text"]] + fallback
-        suggestions = suggestions[:3]
+    if not reply:
+        reply = "我看到啦，先别急，我在听你说。"
         summary = summary or "先接住情绪，再问清楚对方最在意什么。"
-        say = say or summary
-    audio = None
+    say = (f"{contact}说：{incoming.strip().rstrip('。.!！?？')}，"
+           f"建议回复：{reply.strip().rstrip('。.!！?？')}，"
+           f"确认回复按下快捷键：{hotkey}。")
     return {
         "sentiment": sentiment,
         "summary": summary,
-        "suggestions": suggestions[:3],
+        "reply": reply,
+        "suggestions": [{"style": "建议", "text": reply}],
         "say": say,
-        "audio_url": audio,
+        "audio_url": None,
         "backend": backend,
         "latency_ms": round((time.perf_counter() - t0) * 1000),
     }

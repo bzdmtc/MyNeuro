@@ -5,9 +5,17 @@
 ```text
 选择窗口源 → WGC 跟随捕获（被覆盖可以，最小化不行）
 → 帧差异 + OCR → 只处理新文字
-→ POST /api/assistant/suggest → 3 条回复
-→ 默认复制第 1 条 + 语音播报
-→ Ctrl+Alt+1/2/3 选择复制；Ctrl+Alt+Space 重播；Ctrl+Alt+S 发送（默认关）
+→ POST /api/assistant/suggest → 1 条回复
+→ 默认复制 + 语音播报（对方说… / 建议回复… / 按快捷键确认）
+→ Ctrl+Alt+Enter 确认发送；Ctrl+Alt+Space 重播
+```
+
+## 语音播报格式
+
+```text
+（对方称呼）说：（识别到的新消息）。
+建议回复：（AI 生成的一条回复）。
+确认回复，按下 Ctrl+Alt+Enter。
 ```
 
 ## 启动前提
@@ -19,6 +27,8 @@ powershell -ExecutionPolicy Bypass -File D:\AI_Pri_Ass\launch.ps1 -NoBrowser -No
 ```
 
 2. 打开一个聊天窗口（微信/QQ/测试窗口均可），**最大化但不要最小化**。
+   - 本机微信路径：`D:\DailyUtils\Weixin\Weixin.exe`（4.2.0.53）；
+   - 微信主窗口里先进入目标单聊/群聊，并尽量保持不切换。
 3. 启动助手：
 
 ```powershell
@@ -38,10 +48,13 @@ D:\AI_Pri_Ass\.envs\zlr\python.exe D:\AI_Pri_Ass\desktop_app\window_assistant.py
 | `ZLR_USER` / `ZLR_PASSWORD` | `admin` / `admin123` | 登录 |
 | `ZLR_SOURCE_TITLE` | 空 | 自动匹配窗口标题，便于测试 |
 | `ZLR_AUTO_START` | `0` | 登录后自动开始跟随 |
-| `ZLR_AUTO_COPY` | `1` | 生成后自动复制第 1 条 |
-| `ZLR_AUTO_SEND` | `0` | 允许 `Ctrl+Alt+S` 粘贴+发送 |
+| `ZLR_AUTO_COPY` | `1` | 生成后自动复制回复 |
+| `ZLR_CONFIRM_SEND` | `1` | 允许 `Ctrl+Alt+Enter` 确认发送 |
+| `ZLR_CONFIRM_HOTKEY` | `Ctrl+Alt+Enter` | 语音提示里的确认键 |
+| `ZLR_CONTACT_NAME` | `对方` | 语音里的对方称呼，可在 HUD 修改 |
 | `ZLR_CAPTURE_INTERVAL` | `2.0` | 捕获周期（秒） |
 | `ZLR_DIFF_THRESHOLD` | `2.0` | 帧差异阈值 |
+| `ZLR_ROI` | 空 | 测试用，格式 `x1,y1,x2,y2`（0–1） |
 
 ## 文件
 

@@ -3,12 +3,11 @@
 流程：
     选择窗口源 → 每隔 2s 捕获（窗口可被其他程序覆盖，但不能最小化）
     → 帧差异/OCR 变化 → 只处理新文字
-    → POST /api/assistant/suggest → 三条建议
-    → 默认复制第 1 条 + 播放语音 + HUD 显示
-    → Ctrl+Alt+1/2/3 选择复制；Ctrl+Alt+Space 重播；Ctrl+Alt+Enter 发送（默认关）
+    → POST /api/assistant/suggest → 1 条回复
+    → 默认复制 + 播放语音 + HUD 显示
+    → Ctrl+Alt+Enter 确认发送；Ctrl+Alt+Space 重播
 
-这是桌面 HUD，不是 OBS 插件；捕获使用现成的 PrintWindow/窗口客户区实现，
-后续可替换为 Windows Graphics Capture。
+这是桌面 HUD，不是 OBS 插件；捕获使用 WGC，后续可切换窗口源。
 """
 from __future__ import annotations
 
@@ -19,6 +18,7 @@ import tempfile
 import threading
 import time
 import tkinter as tk
+import json
 from pathlib import Path
 from tkinter import ttk
 
@@ -30,6 +30,7 @@ from PIL import Image, ImageChops, ImageStat
 from pynput import keyboard
 
 from wgc_capture import WindowGrabber
+from roi_picker import RoiPicker
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB_DIR = ROOT / "web"
@@ -44,13 +45,17 @@ WEB = os.environ.get("ZLR_WEB", "http://127.0.0.1:11040")
 USER = os.environ.get("ZLR_USER", "admin")
 PASSWORD = os.environ.get("ZLR_PASSWORD", "admin123")
 AUTO_COPY = os.environ.get("ZLR_AUTO_COPY", "1") == "1"
-AUTO_SEND = os.environ.get("ZLR_AUTO_SEND", "0") == "1"
+CONFIRM_SEND = os.environ.get("ZLR_CONFIRM_SEND", "1") == "1"
+CONFIRM_HOTKEY = os.environ.get("ZLR_CONFIRM_HOTKEY", "Ctrl+Alt+Enter")
+CONTACT = os.environ.get("ZLR_CONTACT_NAME", "对方")
+ROI_ENV = os.environ.get("ZLR_ROI", "").strip()
 CAPTURE_INTERVAL = float(os.environ.get("ZLR_CAPTURE_INTERVAL", "2.0"))
 DIFF_THRESHOLD = float(os.environ.get("ZLR_DIFF_THRESHOLD", "2.0"))
 BG = "#0b0c0e"
 PANEL = "#17181c"
 TEXT = "#f3f0e9"
 MUTED = "#96938c"
+DIM = "#6d6b67"
 ACCENT = "#ff5a4d"
 GOLD = "#ffb07c"
 GREEN = "#71d9a1"
@@ -83,6 +88,8 @@ class WindowReplyApp:
         self.say = ""
         self.sentiment = "平静"
         self.latest_text = ""
+        self.latest_incoming = ""
+        self.contact_var = tk.StringVar(value=CONTACT)
         self.ui_queue: queue.Queue = queue.Queue()
         self.hotkey_listener = None
 
@@ -92,8 +99,7 @@ class WindowReplyApp:
         self.root.deiconify()
         self.root.lift()
         self._start_hotkeys()
-        for n in (1, 2, 3):
-            self.root.bind(f"<Control-Alt-Key-{n}>", lambda _e, idx=n - 1: self.copy_index(idx))
+        self.root.bind("<Control-Alt-Return>", lambda _e: self.send_current())
         self.root.bind("<Control-Alt-space>", lambda _e: self.audio_url and self.play_audio(self.audio_url))
 
     # ---------- UI ----------
@@ -116,6 +122,8 @@ class WindowReplyApp:
                   relief="flat", bd=0, padx=9, pady=4).pack(side="left", padx=3)
         tk.Button(src, text="开始跟随", command=self.toggle_follow, bg=ACCENT, fg="#fff",
                   relief="flat", bd=0, padx=9, pady=4).pack(side="left", padx=(3, 10))
+        tk.Button(src, text="框选聊天区", command=self.pick_roi, bg="#24252a", fg=TEXT,
+                  relief="flat", bd=0, padx=9, pady=4).pack(side="left", padx=(0, 10))
 
         status = tk.Frame(self.root, bg=BG)
         status.pack(fill="x", padx=18)
@@ -126,33 +134,43 @@ class WindowReplyApp:
                                wraplength=570, font=("Microsoft YaHei", 11))
         self.latest.pack(fill="x", pady=(4, 0))
 
+        contact_row = tk.Frame(self.root, bg=BG)
+        contact_row.pack(fill="x", padx=18, pady=(2, 0))
+        tk.Label(contact_row, text="对方称呼", bg=BG, fg=MUTED,
+                 font=("Microsoft YaHei", 9)).pack(side="left")
+        tk.Entry(contact_row, textvariable=self.contact_var, bg=PANEL, fg=TEXT,
+                 insertbackground=TEXT, relief="flat", bd=0, width=18).pack(side="left", padx=8)
+        tk.Label(contact_row, text="（用于语音播报，可改成微信备注名）", bg=BG, fg=DIM,
+                 font=("Microsoft YaHei", 8)).pack(side="left")
+
         self.cards = tk.Frame(self.root, bg=BG)
         self.cards.pack(fill="both", expand=True, padx=18, pady=10)
         self.suggestion_widgets = []
-        for i in range(3):
-            card = tk.Frame(self.cards, bg=PANEL, highlightthickness=1, highlightbackground="#2d2e35")
-            card.pack(fill="x", pady=4)
-            head = tk.Frame(card, bg=PANEL)
-            head.pack(fill="x", padx=12, pady=(8, 2))
-            tk.Label(head, text=f"Ctrl+Alt+{i+1}", bg=PANEL, fg=GOLD,
-                     font=("Consolas", 9)).pack(side="left")
-            tk.Label(head, text="", bg=PANEL, fg=MUTED, font=("Microsoft YaHei", 8),
-                     name=f"style{i}").pack(side="right")
-            txt = tk.Label(card, text="等待新消息…", bg=PANEL, fg=TEXT, anchor="w", justify="left",
-                           wraplength=540, font=("Microsoft YaHei", 11))
-            txt.pack(fill="x", padx=12, pady=(0, 8))
-            self.suggestion_widgets.append((card, head, txt))
-            for widget in (card, head, txt):
-                widget.bind("<Button-1>", lambda _e, idx=i: self.copy_index(idx))
+        card = tk.Frame(self.cards, bg=PANEL, highlightthickness=1, highlightbackground="#2d2e35")
+        card.pack(fill="x", pady=4)
+        head = tk.Frame(card, bg=PANEL)
+        head.pack(fill="x", padx=12, pady=(9, 2))
+        tk.Label(head, text=f"{CONFIRM_HOTKEY} 确认发送", bg=PANEL, fg=GOLD,
+                 font=("Microsoft YaHei", 9, "bold")).pack(side="left")
+        self.style_label = tk.Label(head, text="", bg=PANEL, fg=MUTED, font=("Microsoft YaHei", 8))
+        self.style_label.pack(side="right")
+        self.reply_label = tk.Label(card, text="等待新消息…", bg=PANEL, fg=TEXT, anchor="w", justify="left",
+                                    wraplength=540, font=("Microsoft YaHei", 13))
+        self.reply_label.pack(fill="x", padx=12, pady=(0, 12))
+        self.suggestion_widgets.append((card, head, self.reply_label))
+        for widget in (card, head, self.reply_label):
+            widget.bind("<Button-1>", lambda _e: self.copy_index(0))
 
         foot = tk.Frame(self.root, bg=BG)
         foot.pack(fill="x", padx=18, pady=(0, 14))
-        tk.Label(foot, text="Ctrl+Alt+1/2/3 选择复制 · Ctrl+Alt+Space 重播 · Ctrl+Alt+S 发送（默认关）",
+        tk.Label(foot, text=f"{CONFIRM_HOTKEY} 确认发送 · Ctrl+Alt+Space 重播",
                  bg=BG, fg=MUTED, font=("Microsoft YaHei", 8)).pack(side="left")
         tk.Button(foot, text="保存样本", command=self.save_sample, bg="#24252a", fg=MUTED,
                   relief="flat", bd=0, padx=9, pady=5).pack(side="right", padx=6)
-        self.send_btn = tk.Button(foot, text="发送当前（需显式开启）", command=self.send_current,
-                                  bg="#24252a", fg=MUTED, relief="flat", bd=0, padx=10, pady=5, state="disabled")
+        self.send_btn = tk.Button(foot, text=f"发送（{CONFIRM_HOTKEY}）", command=self.send_current,
+                                  bg="#24252a", fg=TEXT if CONFIRM_SEND else MUTED,
+                                  relief="flat", bd=0, padx=10, pady=5,
+                                  state="normal" if CONFIRM_SEND else "disabled")
         self.send_btn.pack(side="right")
 
     # ---------- API ----------
@@ -192,6 +210,15 @@ class WindowReplyApp:
         if self.sources and not self.selected and not self.source_var.get():
             self.source_box.current(0)
             self.selected = self.sources[0]
+        if self.selected:
+            self.roi = self.load_roi()
+            if ROI_ENV:
+                try:
+                    vals = [float(x) for x in ROI_ENV.split(",")]
+                    if len(vals) == 4:
+                        self.roi = tuple(vals)
+                except Exception:
+                    pass
         if os.environ.get("ZLR_AUTO_START", "0") == "1" and self.selected:
             self.root.after(1200, self.toggle_follow)
 
@@ -200,10 +227,84 @@ class WindowReplyApp:
         if 0 <= idx < len(self.sources):
             self.stop_grabber()
             self.selected = self.sources[idx]
+            self.roi = self.load_roi()
+            if ROI_ENV:
+                try:
+                    vals = [float(x) for x in ROI_ENV.split(",")]
+                    if len(vals) == 4:
+                        self.roi = tuple(vals)
+                except Exception:
+                    pass
             self.baseline_done = False
             self.last_image = None
             self.last_lines = []
             self.status.config(text=f"已选择：{self.selected['title']}；点「开始跟随」", fg=MUTED)
+
+    def _roi_key(self) -> str:
+        if not self.selected:
+            return ""
+        return str(self.selected.get("process") or self.selected.get("title") or "")
+
+    def load_roi(self):
+        key = self._roi_key()
+        if not key or not self.roi_path.is_file():
+            return None
+        try:
+            data = json.loads(self.roi_path.read_text(encoding="utf-8"))
+            r = data.get(key)
+            if r and len(r) == 4:
+                return tuple(float(x) for x in r)
+        except Exception:
+            pass
+        return None
+
+    def save_roi(self, roi) -> None:
+        key = self._roi_key()
+        if not key:
+            return
+        data = {}
+        if self.roi_path.is_file():
+            try:
+                data = json.loads(self.roi_path.read_text(encoding="utf-8"))
+            except Exception:
+                data = {}
+        data[key] = list(roi)
+        self.roi_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    def apply_roi(self, img):
+        if not self.roi:
+            return img
+        w, h = img.size
+        x1, y1, x2, y2 = self.roi
+        box = (max(0, int(w * x1)), max(0, int(h * y1)),
+               min(w, int(w * x2)), min(h, int(h * y2)))
+        if box[2] - box[0] < 10 or box[3] - box[1] < 10:
+            return img
+        return img.crop(box)
+
+    def pick_roi(self) -> None:
+        if not self.selected:
+            self.status.config(text="先选窗口源", fg=ACCENT)
+            return
+        img = self.grabber.grab() if self.grabber else None
+        if img is None and self.last_image is not None:
+            img = self.last_image
+        if img is None:
+            got = window_capture.capture_window(int(self.selected["id"]))
+            img = got[0] if got else None
+        if img is None:
+            self.status.config(text="无法读取窗口画面，先开始跟随", fg=ACCENT)
+            return
+        def done(roi):
+            if roi:
+                self.roi = roi
+                self.save_roi(roi)
+                self.baseline_done = False
+                self.last_image = None
+                self.status.config(text=f"聊天区已框选：{int((roi[2]-roi[0])*100)}% × {int((roi[3]-roi[1])*100)}%", fg=GREEN)
+            else:
+                self.status.config(text="已取消框选", fg=MUTED)
+        RoiPicker(self.root, img, done)
 
     def stop_grabber(self) -> None:
         if self.grabber:
@@ -244,6 +345,7 @@ class WindowReplyApp:
                     if not got:
                         raise RuntimeError("窗口不可读（最小化/已关闭）")
                     img, _info = got
+                img = self.apply_roi(img)
                 if self.last_image is not None and not self.image_changed(self.last_image, img):
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue
@@ -261,6 +363,7 @@ class WindowReplyApp:
                 if new_lines:
                     text = "\n".join(self.last_lines[-40:])
                     self.latest_text = text
+                    self.latest_incoming = " ".join(new_lines[-2:])[:300]
                     self.post(f"发现新文字：{' / '.join(new_lines[-3:])[:100]}", "muted")
                     self.analyze_async(text)
             except Exception as exc:  # noqa: BLE001
@@ -289,7 +392,13 @@ class WindowReplyApp:
         try:
             r = self.session.post(
                 WEB + "/api/assistant/suggest",
-                json={"text": text, "persona": os.environ.get("ZLR_PERSONA", "")},
+                json={
+                    "text": text,
+                    "incoming": self.latest_incoming,
+                    "contact": self.contact_var.get().strip() or "对方",
+                    "hotkey": CONFIRM_HOTKEY,
+                    "persona": os.environ.get("ZLR_PERSONA", ""),
+                },
                 headers={"X-CSRF-Token": self.csrf},
                 timeout=90,
             )
@@ -297,11 +406,13 @@ class WindowReplyApp:
                 self.post(f"建议生成失败：{r.status_code}", "error")
                 return
             data = r.json()
-            self.suggestions = data.get("suggestions", [])[:3]
-            self.say = data.get("say") or data.get("summary") or ""
+            self.suggestions = data.get("suggestions", [])[:1]
+            if not self.suggestions and data.get("reply"):
+                self.suggestions = [{"style": "建议", "text": data["reply"]}]
+            self.say = data.get("say") or ""
             self.sentiment = data.get("sentiment") or "平静"
             self.audio_url = data.get("audio_url") or ""
-            self.post(f"{self.sentiment} · {data.get('summary','')}", "ok")
+            self.post(f"{self.sentiment} · 建议已复制，按 {CONFIRM_HOTKEY} 确认发送", "ok")
             self.ui_queue.put(("suggestions", self.suggestions))
             if AUTO_COPY and self.suggestions:
                 self.copy_index(0, speak=False)
@@ -380,8 +491,8 @@ class WindowReplyApp:
             self.post(f"保存失败：{exc}", "error")
 
     def send_current(self) -> None:
-        if not AUTO_SEND:
-            self.post("自动发送未开启（设置 ZLR_AUTO_SEND=1 才可发送）", "error")
+        if not CONFIRM_SEND:
+            self.post("确认发送已关闭（设置 ZLR_CONFIRM_SEND=1 开启）", "error")
             return
         if not self.suggestions:
             return
@@ -415,11 +526,8 @@ class WindowReplyApp:
         user32 = ctypes.windll.user32
         mods = 0x0002 | 0x0001 | 0x4000  # MOD_CONTROL | MOD_ALT | MOD_NOREPEAT
         bindings = {
-            0x5101: (0x31, ("copy", 0)),
-            0x5102: (0x32, ("copy", 1)),
-            0x5103: (0x33, ("copy", 2)),
             0x5104: (0x20, ("replay", 0)),
-            0x5105: (0x53, ("send", 0)),
+            0x5105: (0x0D, ("send", 0)),
         }
         thread_id = wt.DWORD()
 
@@ -455,15 +563,12 @@ class WindowReplyApp:
                 if kind == "status":
                     self.status.config(text=item[1], fg={"error": ACCENT, "ok": "#71d9a1", "muted": MUTED}.get(item[2], MUTED))
                 elif kind == "suggestions":
-                    for i, (card, head, label) in enumerate(self.suggestion_widgets):
-                        if i < len(self.suggestions):
-                            label.config(text=self.suggestions[i].get("text", "（空）"))
-                            style = head.children.get(f"style{i}")
-                            if style:
-                                style.config(text=self.suggestions[i].get("style", ""))
-                        else:
-                            label.config(text="—")
-                    self.send_btn.config(state="normal" if AUTO_SEND else "disabled")
+                    if self.suggestions:
+                        self.reply_label.config(text=self.suggestions[0].get("text", "（空）"))
+                        self.style_label.config(text=self.suggestions[0].get("style", "建议"))
+                    else:
+                        self.reply_label.config(text="—")
+                    self.send_btn.config(state="normal" if CONFIRM_SEND else "disabled")
                 elif kind == "copy":
                     self.copy_index(item[1], speak=True)
                 elif kind == "replay":
