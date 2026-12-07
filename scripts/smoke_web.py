@@ -39,8 +39,16 @@ def main() -> int:
         r = s.get(b + "/api/status", timeout=10)
         st = r.json() if r.ok else {}
         check("API /api/status", r.status_code == 200)
-        for key in ("asr", "tts", "emotion", "web", "pet"):
+        r = s.get(b + "/health", timeout=10)
+        health = r.json() if r.ok else {}
+        check("health", r.status_code == 200 and health.get("status") == "ok",
+              f"db={health.get('db')} cache={health.get('cache')}")
+        for key in ("asr", "tts", "emotion", "web"):
             check(f"service {key}", bool(st.get(key, {}).get("status") == "ok"))
+        if st.get("pet", {}).get("status") == "ok":
+            check("service pet", True)
+        else:
+            print("[WARN] service pet — 可选虚拟人未启动（不影响窗口助手）")
         coach = st.get("coach", {})
         check("coach hotkey", bool(coach.get("hotkey_ok")), str(coach.get("hotkey", "")))
     except Exception as exc:

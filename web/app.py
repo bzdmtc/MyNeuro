@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import asyncio
+import hashlib
 import os
 import shutil
 import subprocess
@@ -24,10 +25,11 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from openai import OpenAI
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 
 from api_config import load_api_config, mask_key, save_api_config
 from auth import get_current_user, optional_user, require_perm
+from cache import CACHE
 from coach import coach
 from db import AuthSession, Conversation, Message, PetSetting, SessionLocal, get_db, init_db, utcnow
 from routes_admin import router as admin_router
@@ -449,6 +451,13 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
     contact = (body.contact or "对方").strip()[:40] or "对方"
     hotkey = (body.hotkey or "Ctrl+Alt+Enter").strip()[:40] or "Ctrl+Alt+Enter"
     incoming = (body.incoming or body.text or "").strip()[-500:]
+    cache_key = "suggest:" + hashlib.sha1(
+        f"{text}|{incoming}|{contact}|{body.persona}".encode("utf-8")
+    ).hexdigest()
+    cached = CACHE.get_json(cache_key)
+    if cached:
+        cached["cached"] = True
+        return cached
     system = ASSISTANT_PROMPT + (f"\n用户人设：{persona}" if persona else "")
     content = text[-2500:]
     if history:
@@ -481,7 +490,7 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
     say = (f"{contact}说：{incoming.strip().rstrip('。.!！?？')}，"
            f"建议回复：{reply.strip().rstrip('。.!！?？')}，"
            f"确认回复按下快捷键：{hotkey}。")
-    return {
+    result = {
         "sentiment": sentiment,
         "summary": summary,
         "reply": reply,
@@ -490,7 +499,10 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
         "audio_url": None,
         "backend": backend,
         "latency_ms": round((time.perf_counter() - t0) * 1000),
+        "cached": False,
     }
+    CACHE.set_json(cache_key, result, 120)
+    return result
 
 
 class AssistantSpeakIn(BaseModel):
@@ -1061,14 +1073,24 @@ def status():
             out[name] = {"status": "down", "error": str(exc)[:80]}
     out["web"] = {"status": "ok"}
     out["pet"] = {"status": "ok" if time.time() - PET_LAST < 12 else "down"}
+    out["cache"] = {"backend": CACHE.__class__.__name__, "status": "ok"}
     out["coach"] = {"enabled": coach.enabled, "hotkey": coach.hotkey, "hotkey_ok": coach.hotkey_ok}
     return out
 
 
 @app.get("/health")
 def health():
+    db_ok = False
+    try:
+        with SessionLocal() as db:
+            db.execute(text("SELECT 1"))
+            db_ok = True
+    except Exception:
+        db_ok = False
     return {
         "status": "ok",
+        "db": "ok" if db_ok else "down",
+        "cache": CACHE.__class__.__name__,
         "llm": bool(client),
         "llm_fallback": {"ollama": OLLAMA_URL, "local": LOCAL_LLM_URL, "model": OLLAMA_MODEL, "force": LLM_FORCE_OLLAMA},
         "asr": ASR_URL,

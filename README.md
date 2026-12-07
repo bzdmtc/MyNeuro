@@ -28,19 +28,29 @@ powershell -ExecutionPolicy Bypass -File .\stop.ps1
 
 ## 窗口回复助手（新主链路）
 
+首次启动会显示登录页：`admin / admin123`（首次登录后请修改）。
+
 ```powershell
 # 1. 启动服务（不启桌宠）
 powershell -ExecutionPolicy Bypass -File .\launch.ps1 -NoBrowser -NoPet
 
 # 2. 打开一个聊天窗口，最大化但不要最小化
 
-# 3. 启动桌面 HUD
+# 3. 启动桌面 HUD（登录后选择窗口源）
 .\启动窗口助手.bat
 ```
 
 选择窗口源 → 开始跟随。窗口被其他程序覆盖也可以捕获；有新文字才 OCR/调用 LLM；默认复制推荐回复并语音播报，`Ctrl+Alt+Enter` 确认发送，`Ctrl+Alt+Space` 重播。
 
 详细说明：[desktop_app/README.md](desktop_app/README.md)
+
+## 上线/缓存/数据库
+
+- 登录、RBAC、CSRF、审计：`web/auth.py`、`web/routes_auth.py`；
+- SQLite 开发 / PostgreSQL 生产：`ZLR_DB_URL`；
+- Redis 可选，故障自动回退内存：`web/cache.py`、`REDIS_URL`；
+- 部署依赖：`deploy/docker-compose.yml`；
+- 完整手册：[上线架构与运行手册](docs/上线架构与运行手册.md)。
 
 ## 目录
 

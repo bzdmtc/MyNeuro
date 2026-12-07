@@ -18,7 +18,18 @@
 确认回复，按下 Ctrl+Alt+Enter。
 ```
 
-## 启动前提
+## 登录
+
+默认启动会显示登录页：
+
+```text
+服务地址：http://127.0.0.1:11040
+账号：admin
+密码：admin123
+```
+
+首次登录后请在 Web `/account` 修改密码。  
+开发自动化测试可临时设置 `ZLR_AUTO_LOGIN=1`（不要把密码写进代码/仓库）。
 
 1. 先启动 Web/模型服务：
 
@@ -49,10 +60,11 @@ D:\AI_Pri_Ass\.envs\zlr\python.exe D:\AI_Pri_Ass\desktop_app\window_assistant.py
 | `ZLR_WEB` | `http://127.0.0.1:11040` | Web 服务 |
 | `ZLR_USER` / `ZLR_PASSWORD` | `admin` / `admin123` | 登录 |
 | `ZLR_SOURCE_TITLE` | 空 | 自动匹配窗口标题，便于测试 |
-| `ZLR_AUTO_START` | `0` | 登录后自动开始跟随 |
+| `ZLR_AUTO_START` | `0` | 预留；当前默认仍由用户点“开始跟随” |
 | `ZLR_AUTO_COPY` | `1` | 生成后自动复制回复 |
 | `ZLR_CONFIRM_SEND` | `1` | 允许 `Ctrl+Alt+Enter` 确认发送 |
 | `ZLR_CONFIRM_HOTKEY` | `Ctrl+Alt+Enter` | 语音提示里的确认键 |
+| `ZLR_AUTO_LOGIN` | `0` | 开发时自动登录（生产不要开） |
 | `ZLR_CONTACT_NAME` | `对方` | 语音里的对方称呼，可在 HUD 修改 |
 | `ZLR_TTS_VOICE` | `zh-CN-YunxiNeural` | edge-tts 音色，如 `zh-CN-YunyangNeural` |
 | `ZLR_CAPTURE_INTERVAL` | `2.0` | 捕获周期（秒） |
