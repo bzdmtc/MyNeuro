@@ -1,0 +1,6 @@
+windows-capture>=1.4
+pynput>=1.7
+pyperclip>=1.8
+Pillow>=10
+numpy>=1.24
+requests>=2.31

@@ -187,20 +187,23 @@ def llm(history: list[dict], text: str, system: str = SYSTEM) -> tuple[str, str]
     return "我这会儿有点卡，稍后再和我说一次吧。", "none"
 
 
-def tts(text: str, sentiment: str) -> str | None:
+def tts(text: str, sentiment: str, backend: str | None = None) -> str | None:
     tag = sentiment if sentiment in ("开心", "平静", "生气", "惊讶", "难过") else "平静"
     ref = PROMPTS / f"[zh][{tag}]测试参考音频.wav"
     try:
+        payload = {
+            "text": text,
+            "text_language": "zh",
+            "refer_wav_path": str(ref),
+            "prompt_text": "测试参考音频",
+            "prompt_language": "zh",
+            "audio_type": "wav",
+        }
+        if backend:
+            payload["backend"] = backend
         r = requests.post(
             TTS_URL,
-            json={
-                "text": text,
-                "text_language": "zh",
-                "refer_wav_path": str(ref),
-                "prompt_text": "测试参考音频",
-                "prompt_language": "zh",
-                "audio_type": "wav",
-            },
+            json=payload,
             timeout=90,
         )
         if not r.ok or len(r.content) < 1000:
@@ -410,6 +413,103 @@ MEDIA_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".mp4", ".mov", 
 VIDEO_EXTS = {".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v"}
 SENTIMENTS = ("开心", "平静", "生气", "惊讶", "难过")
 ACTIONS = ("nod", "smile", "surprise", "serious", "sad")
+
+
+class AssistantSuggestIn(BaseModel):
+    text: str
+    history: str = ""
+    persona: str = ""
+
+
+ASSISTANT_PROMPT = (
+    "你是用户的聊天军师。根据下面的聊天内容，给出 3 条可以直接发送的回复草稿。"
+    "只依据聊天内容，不编造事实；不要 PUA、操控、贬低，也不要自动发送。"
+    "三条建议分别偏真诚、轻松、推进，每条不超过 45 字。"
+    '只输出 JSON：{"sentiment":"开心|平静|生气|惊讶|难过",'
+    '"summary":"不超过50字","suggestions":['
+    '{"style":"真诚","text":"..."},{"style":"轻松","text":"..."},{"style":"推进","text":"..."}],'
+    '"say":"给用户听的一句摘要，不超过50字"}'
+)
+
+
+@app.post("/api/assistant/suggest")
+def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.use"))):
+    text = body.text.strip()
+    if not text:
+        return JSONResponse({"error": "empty text"}, status_code=400)
+    persona = (body.persona or "").strip()[:800]
+    history = (body.history or "").strip()[-2500:]
+    system = ASSISTANT_PROMPT + (f"\n用户人设：{persona}" if persona else "")
+    content = text[-2500:]
+    if history:
+        content = f"最近对话：\n{history}\n\n最新消息：\n{content}"
+    t0 = time.perf_counter()
+    suggestions = []
+    sentiment = "平静"
+    summary = ""
+    say = ""
+    backend = "rules"
+    if client is not None:
+        try:
+            resp = client.chat.completions.create(
+                model=MODEL,
+                messages=[{"role": "system", "content": system}, {"role": "user", "content": content}],
+                temperature=0.45,
+                max_tokens=520,
+                timeout=45,
+                response_format={"type": "json_object"},
+            )
+            data = json.loads((resp.choices[0].message.content or "{}").strip())
+            sentiment = data.get("sentiment") if data.get("sentiment") in SENTIMENTS else "平静"
+            summary = (data.get("summary") or "").strip()
+            say = (data.get("say") or summary).strip()[:80]
+            raw = data.get("suggestions") or []
+            for item in raw[:3]:
+                if isinstance(item, dict):
+                    suggestions.append({
+                        "style": str(item.get("style") or "建议")[:8],
+                        "text": str(item.get("text") or "").strip()[:120],
+                    })
+            backend = "deepseek"
+        except Exception as exc:  # noqa: BLE001
+            print(f"assistant suggest fallback: {str(exc)[:160]}", flush=True)
+    if len([x for x in suggestions if x["text"]]) < 3:
+        fallback = [
+            {"style": "真诚", "text": "我看到啦，先别急，我在听你说。"},
+            {"style": "轻松", "text": "收到，等我缓一下，马上认真回你。"},
+            {"style": "推进", "text": "想先听你说说，现在最在意的是哪一点？"},
+        ]
+        suggestions = [x for x in suggestions if x["text"]] + fallback
+        suggestions = suggestions[:3]
+        summary = summary or "先接住情绪，再问清楚对方最在意什么。"
+        say = say or summary
+    audio = None
+    return {
+        "sentiment": sentiment,
+        "summary": summary,
+        "suggestions": suggestions[:3],
+        "say": say,
+        "audio_url": audio,
+        "backend": backend,
+        "latency_ms": round((time.perf_counter() - t0) * 1000),
+    }
+
+
+class AssistantSpeakIn(BaseModel):
+    text: str
+    sentiment: str = "平静"
+
+
+@app.post("/api/assistant/speak")
+def assistant_speak(body: AssistantSpeakIn, user=Depends(require_perm("chat.use"))):
+    text = (body.text or "").strip()[:160]
+    if not text:
+        return {"audio_url": None, "backend": "none"}
+    t0 = time.perf_counter()
+    url = tts(text, body.sentiment, "edge")
+    return {"audio_url": url, "backend": "edge" if url else "none",
+            "latency_ms": round((time.perf_counter() - t0) * 1000)}
+
 
 ANALYST_SYSTEM = (
     "你是“小零”，用户身边的社交/恋爱军师。用户会给你聊天截图或视频中识别出的文字，"

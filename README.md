@@ -1,4 +1,4 @@
-﻿# 会“读空气”的 AI 虚拟主播（期末大作业）
+# 会“读空气”的 AI 虚拟主播（期末大作业）
 
 基于 [ZerolanLiveRobot](https://github.com/AkagawaTsurunaki/ZerolanLiveRobot) v2.3.0 的改造：
 **SenseVoice ASR + DeepSeek + CosyVoice2 TTS + 自训练 DanmakuAffect（RoBERTa 多任务）+ Web Live2D 对话页**。
@@ -26,13 +26,30 @@ powershell -ExecutionPolicy Bypass -File .\start.ps1
 powershell -ExecutionPolicy Bypass -File .\stop.ps1
 ```
 
+## 窗口回复助手（新主链路）
+
+```powershell
+# 1. 启动服务（不启桌宠）
+powershell -ExecutionPolicy Bypass -File .\launch.ps1 -NoBrowser -NoPet
+
+# 2. 打开一个聊天窗口，最大化但不要最小化
+
+# 3. 启动桌面 HUD
+.\启动窗口助手.bat
+```
+
+选择窗口源 → 开始跟随。窗口被其他程序覆盖也可以捕获；有新文字才 OCR/调用 LLM；默认复制推荐回复并语音播报，`Ctrl+Alt+1/2/3` 选择，`Ctrl+Alt+S` 发送（默认关闭）。
+
+详细说明：[desktop_app/README.md](desktop_app/README.md)
+
 ## 目录
 
 ```
+desktop_app/         # 窗口源回复助手（WGC + HUD + 热键）
 assistant/           # 可移植：悬浮球 + Live2D + 文字/语音（独立复用）
 web/                 # 宿主页 + API（11040）
 course/services/     # ASR / TTS / Cosy / emotion / dashboard
-course/eval/         # CER、延迟、端到端
+course/eval/         # 情感标注/评测、ASR、延迟
 data/asr_clips/      # ASR 回归音频
 docs/                # 状态、排障、接口、历史实验
 scripts/             # 环境依赖清单

@@ -97,7 +97,8 @@ async def tts_predict(request: Request):
 
     sentiment = _sentiment_from_path(query.get("refer_wav_path", ""))
     t0 = time.perf_counter()
-    if COSY_URL:
+    force_edge = str(query.get("backend") or "").lower() in ("edge", "fast")
+    if COSY_URL and not force_edge:
         try:
             r = requests.post(COSY_URL, json=query, timeout=90)
             if r.ok and len(r.content) > 1000:
