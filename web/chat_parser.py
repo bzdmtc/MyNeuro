@@ -59,16 +59,44 @@ def parse_chat(image: Any) -> dict:
     if not current:
         current = [it for it in cleaned if not _is_date(it["text"])]
 
-    other, self_lines, unknown = [], [], []
+    other, self_lines, unknown, ordered = [], [], [], []
     for it in sorted(current, key=lambda x: (x["y1"], x["x1"])):
         cx = (it["x1"] + it["x2"]) / 2 / max(1, w)
         text = it["text"].strip()
-        if cx <= 0.46:
-            other.append(text)
+        # WeChat 4.x: own bubbles are green, the other side's bubbles are not.
+        # Sample a small area around the OCR box; fall back to x geometry.
+        pad = 6
+        x1 = max(0, int(it["x1"]) - pad)
+        x2 = min(w, int(it["x2"]) + pad)
+        y1 = max(0, int(it["y1"]) - pad)
+        y2 = min(h, int(it["y2"]) + pad)
+        patch = arr[y1:y2, x1:x2]
+        green = 0
+        if patch.size:
+            pr, pg, pb = patch[:, :, 0].astype(int), patch[:, :, 1].astype(int), patch[:, :, 2].astype(int)
+            green = int(((pg > pr + 18) & (pg > pb + 18) & (pg > 45)).sum())
+        if green >= 15:
+            side = "self"
+        elif cx <= 0.46:
+            side = "other"
         elif cx >= 0.58:
+            side = "self"
+        else:
+            side = "unknown"
+        if side == "other":
+            other.append(text)
+        elif side == "self":
             self_lines.append(text)
         else:
             unknown.append(text)
+        ordered.append({"text": text, "side": side, "y": it["y1"]})
+
+    # Only messages after the last self bubble are pending replies. This avoids
+    # replying to a whole old conversation just because it is visible.
+    last_self_y = max((m["y"] for m in ordered if m["side"] == "self"), default=-1.0)
+    pending = [m["text"] for m in ordered if m["side"] == "other" and m["y"] > last_self_y]
+    if not pending:
+        pending = [m["text"] for m in ordered if m["side"] == "other"]
 
     def dedupe(xs):
         out = []
@@ -80,6 +108,7 @@ def parse_chat(image: Any) -> dict:
     return {
         "other_lines": dedupe(other),
         "self_lines": dedupe(self_lines),
+        "pending_lines": dedupe(pending),
         "unknown_lines": dedupe(unknown),
         "latest_date": dates[-1]["text"] if dates else "",
         "last_date_y": last_date_y,

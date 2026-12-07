@@ -354,7 +354,7 @@ class WindowReplyApp:
                     continue
                 self.last_image = img
                 parsed = parse_chat(img)
-                lines = parsed["other_lines"]
+                lines = parsed["pending_lines"] or parsed["other_lines"]
                 if not self.baseline_done:
                     self.last_lines = lines
                     self.baseline_done = True
