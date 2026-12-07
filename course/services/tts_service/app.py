@@ -62,15 +62,16 @@ def _cache_path(key: str) -> Path:
     return CACHE / f"{key}.wav"
 
 
-async def _edge_to_wav(text: str, sentiment: str) -> bytes:
+async def _edge_to_wav(text: str, sentiment: str, voice: str | None = None) -> bytes:
     rate, pitch, volume = STYLE.get(sentiment, STYLE["平静"])
-    key = hashlib.sha1(f"{VOICE}|{rate}|{pitch}|{volume}|{text}".encode("utf-8")).hexdigest()
+    voice = voice or VOICE
+    key = hashlib.sha1(f"{voice}|{rate}|{pitch}|{volume}|{text}".encode("utf-8")).hexdigest()
     wav_path = _cache_path(key)
     if wav_path.is_file() and wav_path.stat().st_size > 1000:
         return wav_path.read_bytes()
 
     mp3_path = CACHE / f"{key}.mp3"
-    communicate = edge_tts.Communicate(text, VOICE, rate=rate, pitch=pitch, volume=volume)
+    communicate = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, volume=volume)
     await communicate.save(str(mp3_path))
     if not FFMPEG.is_file():
         raise RuntimeError(f"ffmpeg not found: {FFMPEG}")
@@ -108,7 +109,7 @@ async def tts_predict(request: Request):
         except Exception as exc:  # noqa: BLE001
             log.warning("cosy unavailable, falling back to edge: %s", exc)
     try:
-        wav = await _edge_to_wav(text, sentiment)
+        wav = await _edge_to_wav(text, sentiment, query.get("voice"))
     except Exception as exc:  # noqa: BLE001
         log.exception("tts failed")
         return JSONResponse({"error": {"code": "TTS_FAILED", "message": str(exc)}}, status_code=500)

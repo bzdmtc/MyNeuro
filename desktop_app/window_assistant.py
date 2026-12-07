@@ -22,7 +22,6 @@ import json
 from pathlib import Path
 from tkinter import ttk
 
-import numpy as np
 import pyperclip
 import requests
 import winsound
@@ -37,7 +36,7 @@ WEB_DIR = ROOT / "web"
 sys.path.insert(0, str(WEB_DIR))
 try:
     import window_capture
-    from ocr_engine import ocr_lines
+    from chat_parser import parse_chat
 except Exception as exc:  # noqa: BLE001
     raise SystemExit(f"无法加载 web 模块：{exc}")
 
@@ -48,6 +47,7 @@ AUTO_COPY = os.environ.get("ZLR_AUTO_COPY", "1") == "1"
 CONFIRM_SEND = os.environ.get("ZLR_CONFIRM_SEND", "1") == "1"
 CONFIRM_HOTKEY = os.environ.get("ZLR_CONFIRM_HOTKEY", "Ctrl+Alt+Enter")
 CONTACT = os.environ.get("ZLR_CONTACT_NAME", "对方")
+VOICE = os.environ.get("ZLR_TTS_VOICE", "zh-CN-YunxiNeural")
 ROI_ENV = os.environ.get("ZLR_ROI", "").strip()
 CAPTURE_INTERVAL = float(os.environ.get("ZLR_CAPTURE_INTERVAL", "2.0"))
 DIFF_THRESHOLD = float(os.environ.get("ZLR_DIFF_THRESHOLD", "2.0"))
@@ -353,12 +353,12 @@ class WindowReplyApp:
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue
                 self.last_image = img
-                bgr = np.array(img)[:, :, ::-1]
-                lines = ocr_lines(bgr, limit=80)
+                parsed = parse_chat(img)
+                lines = parsed["other_lines"]
                 if not self.baseline_done:
                     self.last_lines = lines
                     self.baseline_done = True
-                    self.post("已建立基线，等待新消息…", "muted")
+                    self.post(f"已建立基线（对方 {len(lines)} 条；自己的消息已忽略）", "muted")
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue
                 new_lines = [ln for ln in lines if ln not in self.last_lines]
@@ -367,7 +367,7 @@ class WindowReplyApp:
                     text = "\n".join(self.last_lines[-40:])
                     self.latest_text = text
                     self.latest_incoming = " ".join(new_lines[-2:])[:300]
-                    self.post(f"发现新文字：{' / '.join(new_lines[-3:])[:100]}", "muted")
+                    self.post(f"新增对方消息：{' / '.join(new_lines[-3:])[:100]}", "muted")
                     self.analyze_async(text)
             except Exception as exc:  # noqa: BLE001
                 self.post(f"捕获失败：{exc}", "error")
@@ -449,7 +449,7 @@ class WindowReplyApp:
         try:
             r = self.session.post(
                 WEB + "/api/assistant/speak",
-                json={"text": self.say, "sentiment": self.sentiment},
+                json={"text": self.say, "sentiment": self.sentiment, "voice": VOICE},
                 headers={"X-CSRF-Token": self.csrf},
                 timeout=45,
             )
@@ -507,7 +507,14 @@ class WindowReplyApp:
             pyperclip.copy(value)
             hwnd = int(self.selected["id"])
             u = __import__("ctypes").windll.user32
-            u.ShowWindow(hwnd, 9)
+            prev = u.GetForegroundWindow()
+            zoomed = bool(u.IsZoomed(hwnd))
+            iconic = bool(u.IsIconic(hwnd))
+            # Do not use SW_RESTORE on a maximized window: it un-maximizes it.
+            if iconic:
+                u.ShowWindow(hwnd, 9)       # SW_RESTORE only when minimized
+            if zoomed:
+                u.ShowWindow(hwnd, 3)       # SW_MAXIMIZE: keep the user's state
             u.SetForegroundWindow(hwnd)
             time.sleep(0.25)
             kb = keyboard.Controller()
@@ -515,7 +522,16 @@ class WindowReplyApp:
                 kb.press("v"); kb.release("v")
             time.sleep(0.15)
             kb.press(keyboard.Key.enter); kb.release(keyboard.Key.enter)
-            self.post("已尝试粘贴并发送（请确认窗口/输入框）", "ok")
+            time.sleep(0.25)
+            # Give the user's game/window focus back after the send. The brief
+            # foreground switch is unavoidable for keyboard paste; restoring is
+            # our choice, not a Windows bug.
+            if prev:
+                try:
+                    u.SetForegroundWindow(prev)
+                except Exception:
+                    pass
+            self.post("已发送；已尝试恢复原窗口（如未恢复请 Alt+Tab）", "ok")
         except Exception as exc:  # noqa: BLE001
             self.post(f"发送失败：{exc}", "error")
 

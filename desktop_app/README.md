@@ -54,6 +54,7 @@ D:\AI_Pri_Ass\.envs\zlr\python.exe D:\AI_Pri_Ass\desktop_app\window_assistant.py
 | `ZLR_CONFIRM_SEND` | `1` | 允许 `Ctrl+Alt+Enter` 确认发送 |
 | `ZLR_CONFIRM_HOTKEY` | `Ctrl+Alt+Enter` | 语音提示里的确认键 |
 | `ZLR_CONTACT_NAME` | `对方` | 语音里的对方称呼，可在 HUD 修改 |
+| `ZLR_TTS_VOICE` | `zh-CN-YunxiNeural` | edge-tts 音色，如 `zh-CN-YunyangNeural` |
 | `ZLR_CAPTURE_INTERVAL` | `2.0` | 捕获周期（秒） |
 | `ZLR_DIFF_THRESHOLD` | `2.0` | 帧差异阈值 |
 | `ZLR_ROI` | 空 | 测试用，格式 `x1,y1,x2,y2`（0–1） |
@@ -64,7 +65,8 @@ D:\AI_Pri_Ass\.envs\zlr\python.exe D:\AI_Pri_Ass\desktop_app\window_assistant.py
 - `wgc_capture.py`：Windows Graphics Capture 包装；
 - `web/app.py`：`/api/assistant/suggest`、`/api/assistant/speak`；
 - `web/window_capture.py`：窗口枚举/兜底抓取；
-- `web/ocr_engine.py`：RapidOCR 共用引擎。
+- `web/ocr_engine.py`：RapidOCR 共用引擎；
+- `web/chat_parser.py`：按 OCR 框左右分栏，只把左侧（对方）当新消息；右侧（自己）忽略；日期分隔线以上不参与当前消息。
 
 ## 数据闭环
 

@@ -187,7 +187,7 @@ def llm(history: list[dict], text: str, system: str = SYSTEM) -> tuple[str, str]
     return "我这会儿有点卡，稍后再和我说一次吧。", "none"
 
 
-def tts(text: str, sentiment: str, backend: str | None = None) -> str | None:
+def tts(text: str, sentiment: str, backend: str | None = None, voice: str | None = None) -> str | None:
     tag = sentiment if sentiment in ("开心", "平静", "生气", "惊讶", "难过") else "平静"
     ref = PROMPTS / f"[zh][{tag}]测试参考音频.wav"
     try:
@@ -201,6 +201,8 @@ def tts(text: str, sentiment: str, backend: str | None = None) -> str | None:
         }
         if backend:
             payload["backend"] = backend
+        if voice:
+            payload["voice"] = voice
         r = requests.post(
             TTS_URL,
             json=payload,
@@ -425,9 +427,13 @@ class AssistantSuggestIn(BaseModel):
 
 
 ASSISTANT_PROMPT = (
-    "你是用户的聊天军师。根据下面的聊天内容，只给 1 条可以直接发送的回复草稿。"
-    "只依据聊天内容，不编造事实；不要 PUA、操控、贬低，也不要自动发送。"
-    "回复要自然、简短，不超过 45 字，像用户本人在说话。"
+    "你是用户本人，不是客服、心理医生或聊天助手。根据对方刚发来的消息，"
+    "写一条用户会亲手发出去的微信回复。"
+    "要求：短、口语、自然，1–2 句，不超过 45 字；先回应对方这句话的情感/关系，"
+    "不要写分析、总结、说教，不要每次都追问，不要重复对方刚说过的不开心。"
+    "只依据聊天内容，不编造事实；不要 PUA、操控、贬低。"
+    "示例：对方说“我喜欢你” → “怎么突然这么说，我有点没反应过来。”"
+    "示例：对方说“今天好累” → “那先别硬撑，想说什么我听着。”"
     '只输出 JSON：{"sentiment":"开心|平静|生气|惊讶|难过",'
     '"summary":"不超过50字","reply":"回复草稿"}'
 )
@@ -490,6 +496,7 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
 class AssistantSpeakIn(BaseModel):
     text: str
     sentiment: str = "平静"
+    voice: str = ""
 
 
 @app.post("/api/assistant/speak")
@@ -498,8 +505,9 @@ def assistant_speak(body: AssistantSpeakIn, user=Depends(require_perm("chat.use"
     if not text:
         return {"audio_url": None, "backend": "none"}
     t0 = time.perf_counter()
-    url = tts(text, body.sentiment, "edge")
-    return {"audio_url": url, "backend": "edge" if url else "none",
+    voice = (body.voice or os.environ.get("ASSISTANT_TTS_VOICE", "zh-CN-YunxiNeural")).strip()
+    url = tts(text, body.sentiment, "edge", voice)
+    return {"audio_url": url, "backend": "edge" if url else "none", "voice": voice,
             "latency_ms": round((time.perf_counter() - t0) * 1000)}
 
 
