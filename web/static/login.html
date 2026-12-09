@@ -4,10 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>登录 · 小零</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("zlr-theme")||"light";}catch(e){}</script>
   <link rel="stylesheet" href="/static/auth.css?v=2">
-  <link rel="stylesheet" href="/static/login.css?v=2">
+  <link rel="stylesheet" href="/static/login.css?v=3">
 </head>
 <body class="auth-body">
+  <button class="auth-theme" id="themeToggle" type="button">夜间模式</button>
   <div class="auth-shell">
     <aside class="auth-aside">
       <div class="auth-brand">
@@ -48,6 +50,6 @@
       </div>
     </main>
   </div>
-  <script src="/static/login.js?v=2"></script>
+  <script src="/static/login.js?v=3"></script>
 </body>
 </html>

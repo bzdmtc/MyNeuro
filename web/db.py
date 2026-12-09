@@ -160,6 +160,21 @@ class AuditLog(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class Feedback(Base):
+    __tablename__ = "feedback"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    username: Mapped[str] = mapped_column(String(32), default="")
+    category: Mapped[str] = mapped_column(String(24), default="体验建议")
+    content: Mapped[str] = mapped_column(Text)
+    page: Mapped[str] = mapped_column(String(64), default="")
+    status: Mapped[str] = mapped_column(String(16), default="open")  # open / resolved
+    admin_reply: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+
 DEFAULT_PERMISSIONS = {
     "chat.use": "使用聊天",
     "coach.use": "使用实时教练",
@@ -169,6 +184,7 @@ DEFAULT_PERMISSIONS = {
     "admin.sessions": "会话管理",
     "admin.audit": "审计日志",
     "admin.settings": "系统设置",
+    "admin.feedback": "反馈管理",
 }
 
 ROLE_PERMISSIONS = {

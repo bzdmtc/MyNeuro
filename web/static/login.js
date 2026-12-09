@@ -2,6 +2,16 @@
   const form = document.getElementById("loginForm");
   const err = document.getElementById("err");
   const btn = document.getElementById("submit");
+  const themeBtn = document.getElementById("themeToggle");
+  const applyTheme = (theme) => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("zlr-theme", theme);
+    if (themeBtn) themeBtn.textContent = theme === "dark" ? "日间模式" : "夜间模式";
+  };
+  applyTheme(document.documentElement.dataset.theme || "light");
+  themeBtn?.addEventListener("click", () => {
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  });
 
   // 已登录直接回首页
   fetch("/api/auth/me", { cache: "no-store" }).then((r) => {

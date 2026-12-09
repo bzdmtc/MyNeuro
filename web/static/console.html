@@ -1,11 +1,12 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d100e">
+  <meta name="theme-color" content="#f4f4f1">
   <title>小零 · 回复台</title>
-  <link rel="stylesheet" href="/static/console.css?v=6">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("zlr-theme")||"light";}catch(e){}</script>
+  <link rel="stylesheet" href="/static/console.css?v=8">
 </head>
 <body>
   <a class="skip-link" href="#pageTitle">跳到主要内容</a>
@@ -29,15 +30,23 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-4 3-6 7-6s6.3 2 7 6"/></svg>
           <span>语气与人设</span>
         </button>
+        <button class="nav-item" data-view="feedback">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 9h8M8 12h5"/></svg>
+          <span>反馈</span>
+        </button>
         <button class="nav-item" data-view="settings">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.4 2.5 2.8.5 1.8-2.3 1.7 1.7-2.3 1.8.5 2.8L20 11.4v1.2l-2.5 1.4-.5 2.8 2.3 1.8-1.7 1.7-1.8-2.3-2.8.5L12 21l-1.4-2.5-2.8-.5-1.8 2.3-1.7-1.7 2.3-1.8-.5-2.8L4 12.6v-1.2l2.5-1.4.5-2.8-2.3-1.8 1.7-1.7 1.8 2.3 2.8-.5L12 3Z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span>连接与声音</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/><circle cx="12" cy="12" r="4"/></svg>
+          <span>桌面连接</span>
         </button>
       </nav>
 
       <div class="rail-note">
         <span class="rail-note-dot"></span>
         <p>网页是控制台。<br>捕获与发送在桌面端完成。</p>
+        <div class="rail-links">
+          <a href="/account">账号与安全</a>
+          <a href="/admin" id="adminNav">管理后台</a>
+        </div>
       </div>
 
       <div class="rail-user">
@@ -53,9 +62,12 @@
       <header class="topbar">
         <div class="topbar-title">
           <span class="topbar-kicker" id="kicker">OVERVIEW</span>
-          <h1 id="pageTitle">把下一句话，先准备好</h1>
+          <h1 id="pageTitle">回复台</h1>
         </div>
         <div class="topbar-actions">
+          <button class="icon-button theme-toggle" id="themeToggle" aria-label="切换夜间模式" title="切换夜间模式">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg>
+          </button>
           <span class="live-pill" id="livePill"><i></i><span>检查桌面端</span></span>
           <button class="quiet-button" id="refresh">刷新</button>
         </div>
@@ -64,10 +76,7 @@
       <section class="view is-visible" data-panel="overview">
         <section class="workbench" aria-live="polite">
           <div class="workbench-head">
-            <div>
-              <span class="panel-kicker">CURRENT REPLY</span>
-              <h2>现在这条回复</h2>
-            </div>
+            <span class="panel-kicker">CURRENT REPLY</span>
             <span class="state-chip" id="currentPill">等待桌面端</span>
           </div>
           <div class="workbench-grid">
@@ -143,38 +152,85 @@
       <section class="view" data-panel="persona">
         <div class="page-intro">
           <span class="panel-kicker">VOICE & PERSONA</span>
-          <h2>让回复像你，而不是像客服</h2>
           <p>短句、口语、先回应对方，再给一条可修改的回复。人设越具体，模型越不像模板。</p>
         </div>
         <div class="persona-grid">
-          <article class="panel persona-card">
-            <span class="panel-kicker">CURRENT</span>
-            <h3 id="personaName">默认人格</h3>
-            <p id="personaPrompt">温柔、直接、不说教。先回应对方这句话，不急着给建议。</p>
-            <a class="primary-action inline" href="/pet-settings">编辑桌宠人格</a>
-          </article>
+          <form class="panel persona-card" id="personaForm">
+            <span class="panel-kicker">PERSONA</span>
+            <label for="personaNameInput">称呼</label>
+            <input id="personaNameInput" maxlength="32" placeholder="例如：小零">
+            <label for="personaPromptInput">说话风格</label>
+            <textarea id="personaPromptInput" maxlength="800" placeholder="例如：短句、口语、先回应情绪；不要每次都追问。"></textarea>
+            <div class="form-foot">
+              <span id="personaMessage"></span>
+              <button class="primary-action" type="submit">保存人格</button>
+            </div>
+          </form>
           <article class="panel manifest-card">
-            <span class="panel-kicker">RULES</span>
-            <h3>我们希望你听到的</h3>
-            <ul class="manifest">
-              <li>先接住情绪，再问问题。</li>
-              <li>不要每次都用“辛苦啦”开头。</li>
-              <li>一条就够，不写小作文。</li>
-              <li>不确定的事，不编。</li>
-            </ul>
+            <span class="panel-kicker">PREVIEW</span>
+            <h3>试一句</h3>
+            <p class="preview-note">用当前人格生成一条回复，不会发送。</p>
+            <textarea id="personaPreviewInput" placeholder="对方：今天好累">对方：今天好累</textarea>
+            <button class="small-action" id="personaPreviewBtn" type="button">试生成</button>
+            <p class="persona-preview" id="personaPreview">还没有生成结果。</p>
           </article>
+        </div>
+      </section>
+
+      <section class="view" data-panel="feedback">
+        <div class="page-intro">
+          <span class="panel-kicker">FEEDBACK</span>
+          <p>遇到问题、想要的功能、觉得哪里不像人话，都可以直接写在这里。管理员会在后台看到。</p>
+        </div>
+        <div class="feedback-grid">
+          <form class="panel feedback-form" id="feedbackForm">
+            <label for="feedbackCategory">类型</label>
+            <select id="feedbackCategory">
+              <option>体验建议</option>
+              <option>功能问题</option>
+              <option>识别错误</option>
+              <option>其他</option>
+            </select>
+            <label for="feedbackContent">具体描述</label>
+            <textarea id="feedbackContent" maxlength="2000" placeholder="例如：建议回复太像客服，或者某个按钮点不动……" required></textarea>
+            <div class="form-foot">
+              <span id="feedbackCount">0 / 2000</span>
+              <button class="primary-action" type="submit">提交反馈</button>
+            </div>
+            <p class="form-message" id="feedbackMessage" role="status"></p>
+          </form>
+          <div class="panel feedback-list-panel">
+            <div class="panel-head">
+              <div><span class="panel-kicker">RECENT</span><h3 id="feedbackTitle">我的反馈</h3></div>
+              <span class="state-chip" id="feedbackBadge">—</span>
+            </div>
+            <div id="feedbackList" class="feedback-list"><div class="empty-row">还没有反馈。</div></div>
+          </div>
         </div>
       </section>
 
       <section class="view" data-panel="settings">
         <div class="page-intro">
-          <span class="panel-kicker">CONNECTION</span>
-          <p>把账号、声音和桌面端的连接放进同一个地方。网页不直接抓窗口。</p>
+          <span class="panel-kicker">DESKTOP</span>
+          <p>这里只负责桌面助手：窗口、热键和声音。账号与安全在左下角单独进入。</p>
         </div>
-        <div class="settings-grid">
-          <a class="setting-card" href="/account"><span>账号与会话</span><b>修改密码 / 查看登录设备</b><i>↗</i></a>
-          <a class="setting-card" href="/pet-settings"><span>桌宠与语音</span><b>人格、音色、表情</b><i>↗</i></a>
-          <a class="setting-card" href="/admin" id="adminCard"><span>系统管理</span><b>用户、审计、API</b><i>↗</i></a>
+        <div class="connection-card panel">
+          <div class="connection-head">
+            <div><span class="panel-kicker">LINK</span><h3>桌面连接</h3></div>
+            <button class="quiet-button" id="settingsRefresh" type="button">刷新状态</button>
+          </div>
+          <div class="connection-grid">
+            <div><span>状态</span><b id="settingDesktop">—</b></div>
+            <div><span>窗口源</span><b id="settingSource">—</b></div>
+            <div><span>确认热键</span><b id="settingHotkey">—</b></div>
+            <div><span>语音</span><b id="settingVoice">—</b></div>
+          </div>
+          <div class="connection-actions">
+            <a class="primary-action" href="/pet-settings">编辑桌面助手设置</a>
+            <button class="quiet-button" id="settingsCopyLaunch" type="button">复制启动命令</button>
+            <a class="quiet-link" href="/account">账号与安全 <span>↗</span></a>
+            <a class="quiet-link" href="/admin" id="adminCard">系统管理 <span>↗</span></a>
+          </div>
         </div>
         <div class="settings-note">
           <span class="panel-kicker">SERVICE HEALTH</span>
@@ -189,6 +245,6 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/static/console.js?v=6"></script>
+  <script src="/static/console.js?v=8"></script>
 </body>
 </html>

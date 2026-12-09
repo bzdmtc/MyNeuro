@@ -31,7 +31,7 @@ from api_config import load_api_config, mask_key, save_api_config
 from auth import get_current_user, optional_user, require_perm
 from cache import CACHE
 from coach import coach
-from db import AuthSession, Conversation, Message, PetSetting, SessionLocal, get_db, init_db, utcnow
+from db import AuthSession, Conversation, Feedback, Message, PetSetting, SessionLocal, get_db, init_db, utcnow
 from routes_admin import router as admin_router
 from security import SESSION_COOKIE, token_hash
 from routes_auth import router as auth_router
@@ -568,6 +568,81 @@ def assistant_status(user=Depends(require_perm("chat.use"))):
         "last_seen": round(last, 3),
         "info": info,
     }
+
+
+class FeedbackIn(BaseModel):
+    category: str = "体验建议"
+    content: str
+    page: str = ""
+
+
+class FeedbackPatch(BaseModel):
+    status: str | None = None
+    admin_reply: str | None = None
+
+
+def _feedback_row(row: Feedback) -> dict:
+    return {
+        "id": row.id, "username": row.username, "category": row.category,
+        "content": row.content, "page": row.page, "status": row.status,
+        "admin_reply": row.admin_reply,
+        "created_at": row.created_at.isoformat(timespec="seconds") if row.created_at else "",
+    }
+
+
+@app.post("/api/feedback")
+def feedback_create(body: FeedbackIn, user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    content = body.content.strip()
+    if len(content) < 4:
+        raise HTTPException(status_code=400, detail="反馈太短")
+    if len(content) > 2000:
+        raise HTTPException(status_code=400, detail="反馈太长")
+    try:
+        if int(CACHE.get(f"rl:feedback:{user.id}", 0) or 0) >= 5:
+            raise HTTPException(status_code=429, detail="反馈太频繁，请稍后再试")
+    except HTTPException:
+        raise
+    except Exception:
+        pass
+    row = Feedback(
+        user_id=user.id, username=user.username,
+        category=(body.category or "体验建议")[:24], content=content,
+        page=(body.page or "")[:64],
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    try:
+        CACHE.incr(f"rl:feedback:{user.id}", 60)
+    except Exception:
+        pass
+    return {"ok": True, "feedback": _feedback_row(row)}
+
+
+@app.get("/api/feedback")
+def feedback_list(user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    from sqlalchemy import select as _select
+    q = _select(Feedback).order_by(Feedback.created_at.desc())
+    if user.role.code != "admin":
+        q = q.where(Feedback.user_id == user.id)
+    rows = db.scalars(q.limit(200)).all()
+    return {"feedback": [_feedback_row(r) for r in rows], "is_admin": user.role.code == "admin"}
+
+
+@app.patch("/api/feedback/{fid}")
+def feedback_patch(fid: int, body: FeedbackPatch, user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    if user.role.code != "admin":
+        raise HTTPException(status_code=403, detail="admin only")
+    row = db.get(Feedback, fid)
+    if not row:
+        raise HTTPException(status_code=404, detail="feedback not found")
+    if body.status in ("open", "resolved"):
+        row.status = body.status
+    if body.admin_reply is not None:
+        row.admin_reply = body.admin_reply.strip()[:1000]
+    row.updated_at = utcnow()
+    db.commit()
+    return {"ok": True, "feedback": _feedback_row(row)}
 
 
 ANALYST_SYSTEM = (

@@ -1,14 +1,14 @@
-:root {
-  --ink: #0d100e;
-  --ink-2: #121613;
-  --panel: #171b17;
-  --paper: #eef1e7;
-  --muted: #969d91;
-  --muted-2: #626b60;
-  --signal: #d7ff68;
-  --line: rgba(233,240,226,.10);
-  --font: "Bahnschrift", "Microsoft YaHei", "PingFang SC", sans-serif;
-  --display: "Georgia", "Songti SC", serif;
+﻿:root {
+  --ink: #f4f4f1;
+  --ink-2: #ffffff;
+  --panel: #ffffff;
+  --paper: #1c1c1a;
+  --muted: #62625e;
+  --muted-2: #85857f;
+  --signal: #2563eb;
+  --line: rgba(20,20,18,.10);
+  --font: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   --mono: "Cascadia Mono", "Consolas", monospace;
 }
 body.auth-body {
@@ -19,14 +19,14 @@ body.auth-body {
 .auth-aside {
   position: relative; padding: 48px clamp(30px, 7vw, 92px); display: flex; flex-direction: column;
   background:
-    radial-gradient(700px 500px at 20% 0%, rgba(215,255,104,.09), transparent 65%),
+    radial-gradient(700px 500px at 20% 0%, rgba(37,99,235,.06), transparent 65%),
     var(--ink-2);
   border-right: 1px solid var(--line);
 }
 .auth-brand { display: flex; align-items: center; gap: 12px; }
 .auth-brand .logo {
   width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%;
-  background: var(--signal); color: #11150f; font-family: var(--display); font-size: 24px; font-weight: 700;
+  background: var(--signal); color: #ffffff; font-family: var(--display); font-size: 24px; font-weight: 700;
 }
 .auth-brand b { display: block; font-size: 14px; }
 .auth-brand small { display: block; color: var(--muted-2); font-family: var(--mono); font-size: 8px; letter-spacing: .14em; margin-top: 4px; }
@@ -57,7 +57,7 @@ body.auth-body {
 #loginForm input:focus { border-color: rgba(215,255,104,.45); box-shadow: 0 0 0 3px rgba(215,255,104,.06); }
 #loginForm .error { min-height: 18px; color: #f07a6b; font-size: 10px; margin-top: 7px; }
 #loginForm .full {
-  width: 100%; border: 0; border-radius: 6px; background: var(--signal); color: #11150f;
+  width: 100%; border: 0; border-radius: 6px; background: var(--signal); color: #ffffff;
   padding: 12px; font-weight: 700; font-size: 11px; cursor: pointer; margin-top: 6px;
 }
 #loginForm .full:disabled { opacity: .5; cursor: wait; }
@@ -67,7 +67,15 @@ body.auth-body {
   .auth-aside { display: none; }
   .auth-main { min-height: 100vh; padding: 22px; }
   .auth-mobile-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
-  .auth-mobile-brand .logo { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--signal); color: #11150f; }
+  .auth-mobile-brand .logo { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--signal); color: #ffffff; }
   .auth-mobile-brand b { display: block; font-size: 13px; }
   .auth-mobile-brand small { display: block; color: var(--muted-2); font-family: var(--mono); font-size: 8px; letter-spacing: .12em; }
 }
+
+html[data-theme="dark"] {
+  --ink: #0f1110; --ink-2: #151816; --panel: #1a1d1b;
+  --paper: #eef1e7; --muted: #a2aaa0; --muted-2: #858e82;
+  --signal: #a8d96b; --line: rgba(238,241,231,.10);
+}
+.auth-theme { position: fixed; right: 18px; top: 16px; z-index: 3; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted); padding: 7px 10px; font-size: 10px; cursor: pointer; }
+.auth-theme:hover { color: var(--paper); }

@@ -1,7 +1,14 @@
 (() => {
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => [...document.querySelectorAll(sel)];
-  const state = { me: null, status: null, coach: null, sources: [], conversations: [], pet: null, assistant: null, ledger: [], ledgerKey: "" };
+  const applyTheme = (theme) => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("zlr-theme", theme);
+    const button = $("#themeToggle");
+    if (button) button.setAttribute("aria-label", theme === "dark" ? "切换日间模式" : "切换夜间模式");
+  };
+  applyTheme(document.documentElement.dataset.theme || "light");
+  const state = { me: null, status: null, coach: null, sources: [], conversations: [], pet: null, assistant: null, ledger: [], ledgerKey: "", feedback: [], isAdmin: false };
   const launch = "D:\\AI_Pri_Ass\\启动窗口助手.bat";
 
   const csrf = () => {
@@ -162,8 +169,10 @@
 
   const renderPersona = () => {
     const p = state.pet || {};
-    $("#personaName").textContent = p.persona_name || "默认人格";
-    $("#personaPrompt").textContent = p.persona_prompt || "温柔、直接、不说教。先回应对方这句话，不急着给建议。";
+    const name = $("#personaNameInput");
+    const prompt = $("#personaPromptInput");
+    if (document.activeElement !== name) name.value = p.persona_name || "小零";
+    if (document.activeElement !== prompt) prompt.value = p.persona_prompt || "";
   };
 
   const renderHealth = () => {
@@ -208,12 +217,78 @@
       : "等待捕获";
   };
 
+  const renderFeedback = () => {
+    const list = $("#feedbackList");
+    list.replaceChildren();
+    const rows = state.feedback || [];
+    $("#feedbackBadge").textContent = `${rows.filter((f) => f.status === "open").length} 条待处理`;
+    $("#feedbackTitle").textContent = state.isAdmin ? "全部反馈" : "我的反馈";
+    if (!rows.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-row";
+      empty.textContent = state.isAdmin ? "暂无用户反馈。" : "还没有反馈，遇到问题可以直接写。";
+      list.append(empty);
+      return;
+    }
+    rows.forEach((f) => {
+      const item = document.createElement("article");
+      item.className = "feedback-item";
+      const head = document.createElement("div");
+      head.className = "feedback-item-head";
+      const meta = document.createElement("span");
+      meta.textContent = `${f.category} · ${f.username || ""} · ${fmt(f.created_at)}`;
+      const badge = document.createElement("b");
+      badge.textContent = f.status === "resolved" ? "已处理" : "待处理";
+      badge.className = f.status === "resolved" ? "is-resolved" : "";
+      head.append(meta, badge);
+      const body = document.createElement("p");
+      body.textContent = f.content;
+      item.append(head, body);
+      if (f.admin_reply) {
+        const answer = document.createElement("small");
+        answer.textContent = `管理员：${f.admin_reply}`;
+        item.append(answer);
+      }
+      if (state.isAdmin && f.status !== "resolved") {
+        const action = document.createElement("button");
+        action.type = "button";
+        action.className = "small-action";
+        action.textContent = "标记已处理";
+        action.addEventListener("click", async () => {
+          try {
+            await api(`/api/feedback/${f.id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
+              body: JSON.stringify({ status: "resolved" }),
+            });
+            toast("已标记为已处理");
+            load();
+          } catch (_) { toast("操作失败"); }
+        });
+        item.append(action);
+      }
+      list.append(item);
+    });
+  };
+
+  const renderSettings = () => {
+    const a = state.assistant || {};
+    const info = a.info || {};
+    $("#settingDesktop").textContent = a.online ? "已连接" : "未启动";
+    $("#settingSource").textContent = info.source || "未选择";
+    $("#settingHotkey").textContent = info.hotkey || "Ctrl+Alt+Enter";
+    $("#settingVoice").textContent = voiceName(info.voice);
+  };
+
   const render = () => {
     if (state.me) {
       $("#who").textContent = state.me.display_name || state.me.username;
       $("#role").textContent = state.me.role === "admin" ? "ADMIN" : "PRIVATE BETA";
       $("#avatar").textContent = (state.me.display_name || state.me.username || "零").slice(0, 1);
-      if (state.me.role !== "admin") $("#adminCard").hidden = true;
+      if (state.me.role !== "admin") {
+        $("#adminCard").hidden = true;
+        $("#adminNav").hidden = true;
+      }
     }
     renderCurrent();
     setLive();
@@ -221,6 +296,8 @@
     renderHistory();
     renderPersona();
     renderHealth();
+    renderFeedback();
+    renderSettings();
   };
 
   let loading = false;
@@ -235,8 +312,9 @@
       api("/api/conversations"),
       api("/api/pet/config"),
       api("/api/assistant/status"),
+      api("/api/feedback"),
     ]);
-    const [me, status, coach, sources, conversations, pet, assistant] = results;
+    const [me, status, coach, sources, conversations, pet, assistant, feedback] = results;
     if (me.status === "fulfilled") state.me = me.value.user;
     if (status.status === "fulfilled") state.status = status.value;
     if (coach.status === "fulfilled") state.coach = coach.value;
@@ -244,6 +322,10 @@
     if (conversations.status === "fulfilled") state.conversations = conversations.value.conversations || [];
     if (pet.status === "fulfilled") state.pet = pet.value;
     if (assistant.status === "fulfilled") state.assistant = assistant.value;
+    if (feedback.status === "fulfilled") {
+      state.feedback = feedback.value.feedback || [];
+      state.isAdmin = Boolean(feedback.value.is_admin);
+    }
     render();
     const key = (state.conversations || []).map((c) => `${c.id}:${c.updated_at}`).join("|");
     if (key !== state.ledgerKey) {
@@ -262,10 +344,11 @@
     });
     $$(".view").forEach((p) => p.classList.toggle("is-visible", p.dataset.panel === name));
     const meta = {
-      overview: ["OVERVIEW", "把下一句话，先准备好"],
+      overview: ["OVERVIEW", "回复台"],
       history: ["HISTORY", "回复记录"],
       persona: ["VOICE & PERSONA", "语气与人设"],
-      settings: ["CONNECTION", "连接与声音"],
+      feedback: ["FEEDBACK", "反馈"],
+      settings: ["DESKTOP", "桌面连接"],
     }[name] || ["OVERVIEW", "回复台"];
     $("#kicker").textContent = meta[0];
     $("#pageTitle").textContent = meta[1];
@@ -282,7 +365,12 @@
   };
 
   $$(".nav-item").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+  $("#themeToggle").addEventListener("click", () => {
+    applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+  });
   $("#refresh").addEventListener("click", () => { load().then(() => toast("已刷新")); });
+  $("#settingsRefresh").addEventListener("click", () => { load().then(() => toast("状态已刷新")); });
+  $("#settingsCopyLaunch").addEventListener("click", copyLaunch);
   $("#copyInline").addEventListener("click", copyLaunch);
   $("#copyReply").addEventListener("click", async () => {
     const text = ((state.assistant && state.assistant.info && state.assistant.info.reply) || "").trim();
@@ -302,8 +390,77 @@
     }
   });
 
+  $("#personaForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = $("#personaMessage");
+    message.textContent = "保存中…";
+    try {
+      const data = await api("/api/pet/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
+        body: JSON.stringify({
+          persona_name: $("#personaNameInput").value.trim() || "小零",
+          persona_prompt: $("#personaPromptInput").value.trim(),
+        }),
+      });
+      state.pet = data.settings || data;
+      message.textContent = "已保存，下一条建议会使用新人格。";
+      toast("人格已保存");
+    } catch (_) {
+      message.textContent = "保存失败，请检查权限或稍后重试。";
+    }
+  });
+
+  $("#personaPreviewBtn").addEventListener("click", async () => {
+    const text = $("#personaPreviewInput").value.trim() || "对方：今天好累";
+    const out = $("#personaPreview");
+    out.textContent = "生成中…";
+    try {
+      const data = await api("/api/assistant/suggest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
+        body: JSON.stringify({
+          text,
+          incoming: text,
+          contact: $("#personaNameInput").value.trim() || "对方",
+          hotkey: "Ctrl+Alt+Enter",
+          persona: $("#personaPromptInput").value.trim(),
+        }),
+      });
+      out.textContent = data.reply || "没有生成结果。";
+    } catch (_) {
+      out.textContent = "生成失败：检查 API Key 或网络。";
+    }
+  });
+
+  const feedbackInput = $("#feedbackContent");
+  feedbackInput.addEventListener("input", () => {
+    $("#feedbackCount").textContent = `${feedbackInput.value.length} / 2000`;
+  });
+  $("#feedbackForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const content = feedbackInput.value.trim();
+    const message = $("#feedbackMessage");
+    if (content.length < 4) { message.textContent = "至少写 4 个字，方便我们理解问题。"; return; }
+    message.textContent = "提交中…";
+    try {
+      await api("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
+        body: JSON.stringify({ category: $("#feedbackCategory").value, content, page: "console" }),
+      });
+      feedbackInput.value = "";
+      $("#feedbackCount").textContent = "0 / 2000";
+      message.textContent = "已提交，管理员会看到这条反馈。";
+      await load();
+      toast("反馈已提交");
+    } catch (_) {
+      message.textContent = "提交失败，请稍后再试。";
+    }
+  });
+
   const hash = location.hash.replace("#", "");
-  if (["history", "persona", "settings"].includes(hash)) switchView(hash);
+  if (["history", "persona", "feedback", "settings"].includes(hash)) switchView(hash);
   load();
   setInterval(() => load(), 8000);
 })();
