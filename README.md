@@ -20,7 +20,7 @@
 powershell -ExecutionPolicy Bypass -File .\start.ps1
 
 # 浏览器打开
-# http://127.0.0.1:11040
+# http://127.0.0.1:11040/console（回复台，旧聊天页在 /chat）
 
 # 停止
 powershell -ExecutionPolicy Bypass -File .\stop.ps1

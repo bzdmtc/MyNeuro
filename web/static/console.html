@@ -1,0 +1,194 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d100e">
+  <title>小零 · 回复台</title>
+  <link rel="stylesheet" href="/static/console.css?v=6">
+</head>
+<body>
+  <a class="skip-link" href="#pageTitle">跳到主要内容</a>
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="/console" aria-label="小零回复台">
+        <span class="brand-mark">零</span>
+        <span class="brand-name">回复台<small>REPLY DESK</small></span>
+      </a>
+
+      <nav class="nav" aria-label="工作台导航">
+        <button class="nav-item is-active" data-view="overview">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm10 7h6v-9h-6v9ZM4 20h6v-3H4v3Zm10-13h6V4h-6v3Z"/></svg>
+          <span>总览</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="18" cy="19" r="2"/></svg>
+          <span>回复记录</span>
+        </button>
+        <button class="nav-item" data-view="persona">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-4 3-6 7-6s6.3 2 7 6"/></svg>
+          <span>语气与人设</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 1.4 2.5 2.8.5 1.8-2.3 1.7 1.7-2.3 1.8.5 2.8L20 11.4v1.2l-2.5 1.4-.5 2.8 2.3 1.8-1.7 1.7-1.8-2.3-2.8.5L12 21l-1.4-2.5-2.8-.5-1.8 2.3-1.7-1.7 2.3-1.8-.5-2.8L4 12.6v-1.2l2.5-1.4.5-2.8-2.3-1.8 1.7-1.7 1.8 2.3 2.8-.5L12 3Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>连接与声音</span>
+        </button>
+      </nav>
+
+      <div class="rail-note">
+        <span class="rail-note-dot"></span>
+        <p>网页是控制台。<br>捕获与发送在桌面端完成。</p>
+      </div>
+
+      <div class="rail-user">
+        <div class="avatar" id="avatar">零</div>
+        <div class="rail-user-copy"><b id="who">未登录</b><span id="role">—</span></div>
+        <button class="icon-button" id="logout" title="退出登录" aria-label="退出登录">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4M8 12h10"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="topbar-kicker" id="kicker">OVERVIEW</span>
+          <h1 id="pageTitle">把下一句话，先准备好</h1>
+        </div>
+        <div class="topbar-actions">
+          <span class="live-pill" id="livePill"><i></i><span>检查桌面端</span></span>
+          <button class="quiet-button" id="refresh">刷新</button>
+        </div>
+      </header>
+
+      <section class="view is-visible" data-panel="overview">
+        <section class="workbench" aria-live="polite">
+          <div class="workbench-head">
+            <div>
+              <span class="panel-kicker">CURRENT REPLY</span>
+              <h2>现在这条回复</h2>
+            </div>
+            <span class="state-chip" id="currentPill">等待桌面端</span>
+          </div>
+          <div class="workbench-grid">
+            <div class="quote-block">
+              <span class="block-label">对方说</span>
+              <blockquote id="currentIncoming">还没有新的对方消息。</blockquote>
+              <small id="currentSource">桌面助手未连接</small>
+            </div>
+            <div class="suggestion-block">
+              <span class="block-label">建议回复</span>
+              <p id="currentReply">启动桌面助手后，这里会出现一条可以直接发送的回复。</p>
+              <div class="reply-tools">
+                <button class="small-action" id="copyReply">复制建议</button>
+                <span id="currentAction">等待捕获</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="overview-grid">
+          <article class="panel desk-panel">
+            <div class="panel-head">
+              <div><span class="panel-kicker">DESKTOP</span><h3>桌面端状态</h3></div>
+              <span class="state-chip" id="desktopState">检查中</span>
+            </div>
+            <div class="desk-line">
+              <div class="desk-icon">◈</div>
+              <div><b id="desktopName">窗口回复助手</b><span id="desktopHint">等待连接本机 Web 服务</span></div>
+            </div>
+            <div class="metric-row">
+              <div><span>可跟随窗口</span><b id="sourceCount">—</b></div>
+              <div><span>全局热键</span><b id="hotkeyState">—</b></div>
+              <div><span>语音</span><b id="voiceState">—</b></div>
+            </div>
+            <div class="command">
+              <span class="command-dot"></span>
+              <code id="launchCommand">D:\AI_Pri_Ass\启动窗口助手.bat</code>
+              <button class="copy-icon" id="copyInline" aria-label="复制命令">复制</button>
+            </div>
+          </article>
+
+          <aside class="panel steps-panel">
+            <span class="panel-kicker">FIRST RUN</span>
+            <h3>三步开始</h3>
+            <ol class="steps">
+              <li><span>01</span><div><b>启动桌面助手</b><small>先启动 Web / 模型服务，再打开窗口助手。</small></div></li>
+              <li><span>02</span><div><b>选一个聊天窗口</b><small>进入单聊或群聊，最大化但不要最小化。</small></div></li>
+              <li><span>03</span><div><b>只听，不催你发</b><small>建议会先复制并播报，确认键才会发送。</small></div></li>
+            </ol>
+            <a class="quiet-link" href="/pet-settings">调整桌宠与语音 <span>↗</span></a>
+          </aside>
+        </div>
+
+        <section class="recent-section">
+          <div class="section-head">
+            <div><span class="panel-kicker">RECENT</span><h3>最近的对话</h3></div>
+            <a class="quiet-link" href="/chat">查看全部 <span>↗</span></a>
+          </div>
+          <div class="recent-list" id="recentList">
+            <div class="empty-row">正在读取对话记录…</div>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" data-panel="history">
+        <div class="page-intro">
+          <span class="panel-kicker">HISTORY</span>
+          <p>每一次对话都有迹可循。这里回看你和小零聊过什么，再决定要不要继续。</p>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+
+      <section class="view" data-panel="persona">
+        <div class="page-intro">
+          <span class="panel-kicker">VOICE & PERSONA</span>
+          <h2>让回复像你，而不是像客服</h2>
+          <p>短句、口语、先回应对方，再给一条可修改的回复。人设越具体，模型越不像模板。</p>
+        </div>
+        <div class="persona-grid">
+          <article class="panel persona-card">
+            <span class="panel-kicker">CURRENT</span>
+            <h3 id="personaName">默认人格</h3>
+            <p id="personaPrompt">温柔、直接、不说教。先回应对方这句话，不急着给建议。</p>
+            <a class="primary-action inline" href="/pet-settings">编辑桌宠人格</a>
+          </article>
+          <article class="panel manifest-card">
+            <span class="panel-kicker">RULES</span>
+            <h3>我们希望你听到的</h3>
+            <ul class="manifest">
+              <li>先接住情绪，再问问题。</li>
+              <li>不要每次都用“辛苦啦”开头。</li>
+              <li>一条就够，不写小作文。</li>
+              <li>不确定的事，不编。</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" data-panel="settings">
+        <div class="page-intro">
+          <span class="panel-kicker">CONNECTION</span>
+          <p>把账号、声音和桌面端的连接放进同一个地方。网页不直接抓窗口。</p>
+        </div>
+        <div class="settings-grid">
+          <a class="setting-card" href="/account"><span>账号与会话</span><b>修改密码 / 查看登录设备</b><i>↗</i></a>
+          <a class="setting-card" href="/pet-settings"><span>桌宠与语音</span><b>人格、音色、表情</b><i>↗</i></a>
+          <a class="setting-card" href="/admin" id="adminCard"><span>系统管理</span><b>用户、审计、API</b><i>↗</i></a>
+        </div>
+        <div class="settings-note">
+          <span class="panel-kicker">SERVICE HEALTH</span>
+          <div class="health-row" id="healthRow">正在读取 /api/status…</div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>小零 · 回复台</span>
+        <span>静默捕获 · 一条建议 · 你决定发送</span>
+      </footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/console.js?v=6"></script>
+</body>
+</html>

@@ -511,6 +511,22 @@ class AssistantSpeakIn(BaseModel):
     voice: str = ""
 
 
+class AssistantHeartbeatIn(BaseModel):
+    source: str = ""
+    state: str = "idle"
+    version: str = ""
+    voice: str = ""
+    hotkey: str = ""
+    incoming: str = ""
+    reply: str = ""
+    action: str = ""
+
+
+ASSISTANT_LOCK = threading.Lock()
+ASSISTANT_LAST = 0.0
+ASSISTANT_INFO: dict = {}
+
+
 @app.post("/api/assistant/speak")
 def assistant_speak(body: AssistantSpeakIn, user=Depends(require_perm("chat.use"))):
     text = (body.text or "").strip()[:160]
@@ -521,6 +537,37 @@ def assistant_speak(body: AssistantSpeakIn, user=Depends(require_perm("chat.use"
     url = tts(text, body.sentiment, "edge", voice)
     return {"audio_url": url, "backend": "edge" if url else "none", "voice": voice,
             "latency_ms": round((time.perf_counter() - t0) * 1000)}
+
+
+@app.post("/api/assistant/heartbeat")
+def assistant_heartbeat(body: AssistantHeartbeatIn, user=Depends(require_perm("chat.use"))):
+    global ASSISTANT_LAST, ASSISTANT_INFO
+    with ASSISTANT_LOCK:
+        ASSISTANT_LAST = time.time()
+        ASSISTANT_INFO = {
+            "source": (body.source or "")[:120],
+            "state": (body.state or "idle")[:24],
+            "version": (body.version or "")[:32],
+            "voice": (body.voice or "")[:40],
+            "hotkey": (body.hotkey or "")[:40],
+            "incoming": (body.incoming or "")[:500],
+            "reply": (body.reply or "")[:500],
+            "action": (body.action or "")[:24],
+            "user": user.username,
+        }
+    return {"ok": True}
+
+
+@app.get("/api/assistant/status")
+def assistant_status(user=Depends(require_perm("chat.use"))):
+    with ASSISTANT_LOCK:
+        last = ASSISTANT_LAST
+        info = dict(ASSISTANT_INFO)
+    return {
+        "online": bool(last and time.time() - last < 12),
+        "last_seen": round(last, 3),
+        "info": info,
+    }
 
 
 ANALYST_SYSTEM = (
@@ -1105,6 +1152,26 @@ def login_page():
 
 @app.get("/")
 def index(request: Request, db=Depends(get_db)):
+    user = optional_user(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=302)
+    if user.must_change_password:
+        return RedirectResponse("/account?change=1", status_code=302)
+    return FileResponse(WEB / "static" / "console.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/console")
+def console_page(request: Request, db=Depends(get_db)):
+    user = optional_user(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=302)
+    if user.must_change_password:
+        return RedirectResponse("/account?change=1", status_code=302)
+    return FileResponse(WEB / "static" / "console.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/chat")
+def legacy_chat_page(request: Request, db=Depends(get_db)):
     user = optional_user(request, db)
     if not user:
         return RedirectResponse("/login", status_code=302)

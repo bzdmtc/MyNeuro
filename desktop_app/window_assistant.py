@@ -93,10 +93,13 @@ class WindowReplyApp:
         self.sentiment = "平静"
         self.latest_text = ""
         self.latest_incoming = ""
+        self.last_action = ""
         self.contact_var = tk.StringVar(value=CONTACT)
         self.voice_var = tk.BooleanVar(value=True)
         self.user_name = ""
         self.login_frame = None
+        self.heartbeat_stop = threading.Event()
+        self.heartbeat_thread = None
         self.ui_queue: queue.Queue = queue.Queue()
         self.hotkey_listener = None
 
@@ -273,14 +276,46 @@ class WindowReplyApp:
             self.root.lift()
             self.status.config(text="登录成功，正在读取窗口…", fg=GREEN)
             self.load_sources()
+            self.start_heartbeat()
         except Exception as exc:  # noqa: BLE001
             self.login_error.config(text=f"连接失败：{exc}")
+
+    def start_heartbeat(self) -> None:
+        self.stop_heartbeat()
+        self.heartbeat_stop.clear()
+        self.heartbeat_thread = threading.Thread(target=self.heartbeat_loop, daemon=True, name="window-heartbeat")
+        self.heartbeat_thread.start()
+
+    def stop_heartbeat(self) -> None:
+        self.heartbeat_stop.set()
+        self.heartbeat_thread = None
+
+    def heartbeat_loop(self) -> None:
+        while not self.heartbeat_stop.is_set():
+            if self.logged_in:
+                try:
+                    state = "following" if self.capture_thread and self.capture_thread.is_alive() else "idle"
+                    source = (self.selected or {}).get("title", "")
+                    reply = (self.suggestions[0].get("text", "") if self.suggestions else "")
+                    self.session.post(
+                        WEB + "/api/assistant/heartbeat",
+                        json={"source": source, "state": state, "version": "desktop-1",
+                              "voice": VOICE, "hotkey": CONFIRM_HOTKEY,
+                              "incoming": self.latest_incoming, "reply": reply,
+                              "action": self.last_action},
+                        headers={"X-CSRF-Token": self.csrf},
+                        timeout=4,
+                    )
+                except Exception:
+                    pass
+            self.heartbeat_stop.wait(5)
 
     def logout(self) -> None:
         try:
             self.session.post(WEB + "/api/auth/logout", headers={"X-CSRF-Token": self.csrf}, timeout=5)
         except Exception:
             pass
+        self.stop_heartbeat()
         self.logged_in = False
         self.stop_event.set()
         self.stop_grabber()
@@ -512,6 +547,7 @@ class WindowReplyApp:
             self.suggestions = data.get("suggestions", [])[:1]
             if not self.suggestions and data.get("reply"):
                 self.suggestions = [{"style": "建议", "text": data["reply"]}]
+            self.last_action = "已生成"
             self.say = data.get("say") or ""
             self.sentiment = data.get("sentiment") or "平静"
             self.audio_url = data.get("audio_url") or ""
@@ -533,6 +569,7 @@ class WindowReplyApp:
         if not value:
             return
         pyperclip.copy(value)
+        self.last_action = "已复制"
         self.post(f"已复制第 {i+1} 条：{value[:60]}", "ok")
         if speak:
             if self.audio_url:
@@ -632,6 +669,7 @@ class WindowReplyApp:
                 except Exception:
                     pass
             self.post("已发送；已尝试恢复原窗口（如未恢复请 Alt+Tab）", "ok")
+            self.last_action = "已发送"
         except Exception as exc:  # noqa: BLE001
             self.post(f"发送失败：{exc}", "error")
 
@@ -705,6 +743,7 @@ class WindowReplyApp:
 
     def close(self) -> None:
         self.stop_event.set()
+        self.stop_heartbeat()
         self.stop_grabber()
         try:
             if self.hotkey_listener:
