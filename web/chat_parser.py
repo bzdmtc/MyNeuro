@@ -51,7 +51,11 @@ def parse_chat(image: Any) -> dict:
         if float(it.get("score") or 0) < 0.28:
             continue
         cy = (it["y1"] + it["y2"]) / 2
-        if cy < h * 0.045 or cy > h * 0.96:
+        if cy < h * 0.05 or cy > h * 0.92:
+            continue
+        # QQ's bottom toolbar produces things like "□~" / "Q"; do not feed
+        # those glyphs into the conversation.
+        if len(t) <= 1 and not re.search(r"[\u4e00-\u9fff]", t):
             continue
         cleaned.append(it)
 

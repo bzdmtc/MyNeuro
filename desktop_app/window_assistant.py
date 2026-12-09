@@ -559,19 +559,24 @@ class WindowReplyApp:
                     continue
                 self.last_image = img
                 parsed = parse_chat(img)
-                lines = parsed["pending_lines"] or parsed["other_lines"]
+                # pending_lines is already cut at the last self bubble. Do not
+                # fall back to all other lines, or old messages return forever.
+                lines = parsed["pending_lines"]
                 if not self.baseline_done:
-                    self.last_lines = lines
                     self.baseline_done = True
-                    self.post(f"已建立基线（对方 {len(lines)} 条；自己的消息已忽略）", "muted")
-                    self.stop_event.wait(CAPTURE_INTERVAL)
-                    continue
+                    self.last_lines = []
+                    if not lines:
+                        self.post("已建立基线（暂未发现对方的新消息；自己的消息已忽略）", "muted")
+                        self.stop_event.wait(CAPTURE_INTERVAL)
+                        continue
+                    self.post(f"发现当前待回复的对方消息 {len(lines)} 条，开始合成回复", "muted")
                 new_lines = [ln for ln in lines if ln not in self.last_lines]
                 self.last_lines = lines[-120:]
                 if new_lines:
-                    text = "\n".join(self.last_lines[-40:])
+                    text = "\n".join(lines[-40:])
                     self.latest_text = text
-                    self.latest_incoming = " ".join(new_lines[-2:])[:300]
+                    self.latest_incoming = " ".join(lines[-3:])[:300]
+                    self.debug_ocr(parsed, new_lines)
                     self.ui_queue.put(("latest", self.latest_incoming))
                     self.post(f"新增对方消息：{' / '.join(new_lines[-3:])[:100]}", "muted")
                     self.analyze_async(text)
@@ -579,6 +584,25 @@ class WindowReplyApp:
                 self.post(f"捕获失败：{exc}", "error")
                 self.stop_event.wait(2)
             time.sleep(max(0.1, CAPTURE_INTERVAL - (time.time() - started)))
+
+    def debug_ocr(self, parsed: dict, new_lines: list[str]) -> None:
+        """Keep a local trace so OCR/UI bleed can be diagnosed without guessing."""
+        try:
+            path = ROOT / "course" / "logs" / "desktop-ocr.log"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            row = {
+                "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                "source": (self.selected or {}).get("title", ""),
+                "other": parsed.get("other_lines", [])[-8:],
+                "self": parsed.get("self_lines", [])[-8:],
+                "pending": parsed.get("pending_lines", [])[-8:],
+                "unknown": parsed.get("unknown_lines", [])[-8:],
+                "new": new_lines[-8:],
+            }
+            with path.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        except Exception:
+            pass
 
     @staticmethod
     def image_changed(a: Image.Image, b: Image.Image) -> bool:
