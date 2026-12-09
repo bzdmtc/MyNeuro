@@ -4,11 +4,42 @@
 
 ```text
 选择窗口源 → WGC 跟随捕获（被覆盖可以，最小化不行）
-→ 帧差异 + OCR → 只处理新文字
-→ POST /api/assistant/suggest → 1 条回复
+→ 帧差异 + OCR → 左右气泡分栏（只把对方一侧当上下文）
+→ 日常 chat：POST /api/assistant/suggest → 1 条回复
 → 默认复制 + 语音播报（对方说… / 建议回复… / 按快捷键确认）
 → Ctrl+Alt+Enter 确认发送；Ctrl+Alt+Space 重播
 ```
+
+## 两条流程
+
+日常对话：
+
+```text
+chat → 生成 1 条短回复 → 复制 → 语音 → 用户确认发送
+```
+
+需要用户决定 / 特殊事件（如“明天出来吃饭吗”“我生病了”“帮我转两百”）：
+
+```text
+decision / special → 不生成、不复制、不自动发送
+→ HUD 显示提示 + 语音播报
+→ 用户自己处理
+```
+
+规则兜底在 `web/event_detector.py`；LLM 返回 `mode=chat|decision|special`，冲突时安全规则优先。
+
+## 左右气泡识别
+
+`web/chat_parser.py` 会综合：
+
+- OCR 框横坐标；
+- 自己气泡的绿色 / 浅蓝色背景；
+- 最近一条自己的消息作为截断点；
+- 只把最后一条自己消息之后的**对方消息**作为 pending；
+- 低置信度 OCR 丢弃；
+- 自己的消息不进入 LLM 上下文。
+
+这不是 100%：换肤、群聊、引用消息、图片消息仍可能误判，需要样本和更强 OCR。
 
 ## 语音播报格式
 
@@ -17,6 +48,14 @@
 建议回复：（AI 生成的一条回复）。
 确认回复，按下 Ctrl+Alt+Enter。
 ```
+
+decision/special 时会改成：
+
+```text
+（对方称呼）说：（识别到的消息）。
+这件事需要你自己决定，我先不替你回复。
+```
+
 
 ## 登录
 
@@ -70,6 +109,7 @@ D:\AI_Pri_Ass\.envs\zlr\python.exe D:\AI_Pri_Ass\desktop_app\window_assistant.py
 | `ZLR_CAPTURE_INTERVAL` | `2.0` | 捕获周期（秒） |
 | `ZLR_DIFF_THRESHOLD` | `2.0` | 帧差异阈值 |
 | `ZLR_ROI` | 空 | 测试用，格式 `x1,y1,x2,y2`（0–1） |
+| `ZLR_OCR_ENGINE` | `rapid` | `rapid` 或 `paddle`（需安装 paddleocr/paddlepaddle） |
 
 ## 文件
 
@@ -98,8 +138,9 @@ D:\AI_Pri_Ass\.envs\zlr\python.exe D:\AI_Pri_Ass\desktop_app\window_assistant.py
 
 ## 已知限制
 
-- 还没有做聊天 ROI 自动裁剪，当前 OCR 整个窗口；
-- 还没有做“对方/自己”气泡方向识别，可能把自己发的话也算新文字；
+- 还没有做聊天 ROI 自动裁剪，当前 OCR 整个窗口；建议手动“框选聊天区”；
+- 左右气泡识别已做，但换肤/群聊/引用消息/图片消息仍可能误判；
 - 微信若只有一个主窗口，必须保证不切换会话；
 - 游戏独占全屏可能看不到 HUD，建议无边框窗口化；
-- 发送要求输入框有焦点，默认只复制。
+- 发送要求输入框有焦点，默认只复制；
+- 默认 OCR 是 RapidOCR；可在安装 PaddleOCR 后设置 `ZLR_OCR_ENGINE=paddle` 使用更强的中文识别，但包体和显存占用更大。

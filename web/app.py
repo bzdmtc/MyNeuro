@@ -34,6 +34,7 @@ from coach import coach
 from monitor import snapshot as monitor_snapshot
 from stack_manager import get_job as get_stack_job, start_stack
 from desktop_launcher import start_desktop
+from event_detector import decision_prompt, rule_mode
 from db import AuthSession, Conversation, Feedback, Message, PetSetting, ReplyEvent, SessionLocal, User, get_db, init_db, utcnow
 from routes_admin import router as admin_router
 from security import SESSION_COOKIE, token_hash
@@ -432,15 +433,19 @@ class AssistantSuggestIn(BaseModel):
 
 
 ASSISTANT_PROMPT = (
-    "你是用户本人，不是客服、心理医生或聊天助手。根据对方刚发来的消息，"
-    "写一条用户会亲手发出去的微信回复。"
-    "要求：短、口语、自然，1–2 句，不超过 45 字；先回应对方这句话的情感/关系，"
-    "不要写分析、总结、说教，不要每次都追问，不要重复对方刚说过的不开心。"
-    "只依据聊天内容，不编造事实；不要 PUA、操控、贬低。"
-    "示例：对方说“我喜欢你” → “怎么突然这么说，我有点没反应过来。”"
-    "示例：对方说“今天好累” → “那先别硬撑，想说什么我听着。”"
-    '只输出 JSON：{"sentiment":"开心|平静|生气|惊讶|难过",'
-    '"summary":"不超过50字","reply":"回复草稿"}'
+    "你是用户本人，不是客服、心理医生或聊天助手。先判断对方这条消息属于哪种流程，再决定是否写回复。\n"
+    "流程：\n"
+    "1) chat：日常闲聊、情绪表达、普通问题。写一条用户会亲手发出去的微信回复，"
+    "短、口语、自然，1–2 句，不超过 45 字；先回应对方这句话的情感/关系，不写分析、总结、说教，"
+    "不要每次都追问，不编造事实。\n"
+    "2) decision：对方在邀请、约时间地点、让用户做选择、需要用户本人答应/拒绝/承诺。"
+    "绝对不要替用户答应，reply 必须为空，只给 prompt（提醒用户确认时间/地点/自己的安排）和 say。\n"
+    "3) special：疾病、丧事、冲突、借钱、转账、紧急、敏感事件。不要自动生成回复，reply 必须为空，"
+    "只给 prompt 和 say，提醒用户自己处理。\n"
+    "只依据聊天内容，不编造事实；不要 PUA、操控、贬低。\n"
+    "只输出 JSON：{\"mode\":\"chat|decision|special\",\"sentiment\":\"开心|平静|生气|惊讶|难过\","
+    "\"summary\":\"不超过50字\",\"reply\":\"只有 chat 才填写\",\"prompt\":\"decision/special 时给用户看的一句话\","
+    "\"say\":\"给用户听的提示，可选\"}"
 )
 
 
@@ -459,45 +464,77 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
     ).hexdigest()
     cached = CACHE.get_json(cache_key)
     if cached:
+        cached["mode"] = cached.get("mode", "chat")
+        cached["requires_user"] = bool(cached.get("requires_user", False))
         cached["cached"] = True
         return cached
     system = ASSISTANT_PROMPT + (f"\n用户人设：{persona}" if persona else "")
     content = text[-2500:]
     if history:
-        content = f"最近对话：\n{history}\n\n最新消息：\n{content}"
+        content = f"最近对话（只有对方说的话，不含用户自己的回复）：\n{history}\n\n最新消息：\n{content}"
     t0 = time.perf_counter()
     reply = ""
     sentiment = "平静"
     summary = ""
+    prompt = ""
+    mode = rule_mode(incoming)
     backend = "rules"
     if client is not None:
         try:
             resp = client.chat.completions.create(
                 model=MODEL,
                 messages=[{"role": "system", "content": system}, {"role": "user", "content": content}],
-                temperature=0.45,
-                max_tokens=320,
+                temperature=0.35,
+                max_tokens=360,
                 timeout=45,
                 response_format={"type": "json_object"},
             )
             data = json.loads((resp.choices[0].message.content or "{}").strip())
+            llm_mode = data.get("mode")
+            if llm_mode in ("chat", "decision", "special"):
+                mode = llm_mode
+            # The safety rule wins for clear invitations/sensitive events.
+            rule = rule_mode(incoming)
+            if rule == "special":
+                mode = "special"
+            elif rule == "decision" and mode == "chat":
+                mode = "decision"
             sentiment = data.get("sentiment") if data.get("sentiment") in SENTIMENTS else "平静"
             summary = (data.get("summary") or "").strip()
+            prompt = (data.get("prompt") or "").strip()[:220]
             reply = (data.get("reply") or "").strip()[:120]
             backend = "deepseek"
         except Exception as exc:  # noqa: BLE001
             print(f"assistant suggest fallback: {str(exc)[:160]}", flush=True)
-    if not reply:
+    if mode == "chat" and not reply:
         reply = "我看到啦，先别急，我在听你说。"
         summary = summary or "先接住情绪，再问清楚对方最在意什么。"
-    say = (f"{contact}说：{incoming.strip().rstrip('。.!！?？')}，"
-           f"建议回复：{reply.strip().rstrip('。.!！?？')}，"
-           f"确认回复按下快捷键：{hotkey}。")
+    if mode == "decision":
+        reply = ""
+        summary = summary or "对方需要你本人做决定，不能替你答应。"
+        prompt = prompt or decision_prompt(incoming, contact)
+    elif mode == "special":
+        reply = ""
+        summary = summary or "特殊/敏感消息，建议用户自己处理。"
+        prompt = prompt or "这条消息比较特殊，先别自动回复；确认对方的状态和你的边界，再自己说。"
+    if mode == "chat":
+        say = (f"{contact}说：{incoming.strip().rstrip('。.!！?？')}，"
+               f"建议回复：{reply.strip().rstrip('。.!！?？')}，"
+               f"确认回复按下快捷键：{hotkey}。")
+    elif mode == "decision":
+        say = (f"{contact}说：{incoming.strip().rstrip('。.!！?？')}，"
+               f"这件事需要你自己决定，我先不替你回复。")
+    else:
+        say = (f"{contact}说：{incoming.strip().rstrip('。.!！?？')}，"
+               f"这条消息比较特殊，我不自动回复，请你自己处理。")
     result = {
+        "mode": mode,
+        "requires_user": mode != "chat",
         "sentiment": sentiment,
         "summary": summary,
+        "prompt": prompt,
         "reply": reply,
-        "suggestions": [{"style": "建议", "text": reply}],
+        "suggestions": [{"style": "建议", "text": reply}] if reply else [],
         "say": say,
         "audio_url": None,
         "backend": backend,
@@ -523,6 +560,8 @@ class AssistantHeartbeatIn(BaseModel):
     incoming: str = ""
     reply: str = ""
     action: str = ""
+    mode: str = "chat"
+    prompt: str = ""
 
 
 ASSISTANT_LOCK = threading.Lock()
@@ -560,6 +599,8 @@ def assistant_heartbeat(body: AssistantHeartbeatIn, user=Depends(require_perm("c
             "incoming": incoming,
             "reply": reply,
             "action": action,
+            "mode": (body.mode or "chat")[:16],
+            "prompt": (body.prompt or "")[:500],
             "user": user.username,
         }
     if incoming and reply:

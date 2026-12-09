@@ -221,11 +221,16 @@
     const incoming = (info.incoming || "").trim();
     const reply = (info.reply || "").trim();
     const action = (info.action || "").trim();
+    const mode = (info.mode || "chat").trim();
     const pill = $("#currentPill");
     if (!online) {
       pill.textContent = "桌面端未启动";
       pill.classList.remove("is-live");
       $("#currentSource").textContent = "启动桌面助手后，这里会显示捕获窗口";
+    } else if (mode === "decision" || mode === "special") {
+      pill.textContent = mode === "decision" ? "需要你决定" : "特殊消息";
+      pill.classList.add("is-live");
+      $("#currentSource").textContent = info.source ? `来源 · ${info.source}` : "来源 · 当前窗口";
     } else if (reply) {
       pill.textContent = action === "已发送" ? "已发送" : action === "已复制" ? "已复制 · 待确认" : "已生成 · 待确认";
       pill.classList.add("is-live");
@@ -236,10 +241,15 @@
       $("#currentSource").textContent = info.source ? `来源 · ${info.source}` : "已连接桌面助手";
     }
     $("#currentIncoming").textContent = incoming || "还没有新的对方消息。";
-    $("#currentReply").textContent = reply || "启动桌面助手后，这里会出现一条可以直接发送的回复。";
-    $("#currentAction").textContent = reply
-      ? (action ? `${action} · 按 ${info.hotkey || "Ctrl+Alt+Enter"} 发送` : `建议已就绪 · 按 ${info.hotkey || "Ctrl+Alt+Enter"} 发送`)
-      : "等待捕获";
+    if (mode === "decision" || mode === "special") {
+      $("#currentReply").textContent = info.prompt || "这条消息需要你自己处理。";
+      $("#currentAction").textContent = "未生成自动回复 · 去桌面窗口自己处理";
+    } else {
+      $("#currentReply").textContent = reply || "启动桌面助手后，这里会出现一条可以直接发送的回复。";
+      $("#currentAction").textContent = reply
+        ? (action ? `${action} · 按 ${info.hotkey || "Ctrl+Alt+Enter"} 发送` : `建议已就绪 · 按 ${info.hotkey || "Ctrl+Alt+Enter"} 发送`)
+        : "等待捕获";
+    }
   };
 
   const renderFeedback = () => {

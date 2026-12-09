@@ -47,6 +47,9 @@ def parse_chat(image: Any) -> dict:
             continue
         if t.startswith("搜索"):
             continue
+        # Low-confidence OCR is a common source of hallucinated context.
+        if float(it.get("score") or 0) < 0.28:
+            continue
         cy = (it["y1"] + it["y2"]) / 2
         if cy < h * 0.045 or cy > h * 0.96:
             continue
@@ -72,14 +75,17 @@ def parse_chat(image: Any) -> dict:
         y2 = min(h, int(it["y2"]) + pad)
         patch = arr[y1:y2, x1:x2]
         green = 0
+        blue = 0
         if patch.size:
             pr, pg, pb = patch[:, :, 0].astype(int), patch[:, :, 1].astype(int), patch[:, :, 2].astype(int)
             green = int(((pg > pr + 18) & (pg > pb + 18) & (pg > 45)).sum())
-        if green >= 15:
+            # QQ/WeChat skins sometimes use a light blue own-bubble instead of green.
+            blue = int(((pb > pr + 20) & (pb > pg + 6) & (pb > 65)).sum())
+        if (green >= 15 or blue >= 28) and cx >= 0.42:
             side = "self"
-        elif cx <= 0.46:
+        elif cx <= 0.44:
             side = "other"
-        elif cx >= 0.58:
+        elif cx >= 0.56:
             side = "self"
         else:
             side = "unknown"
@@ -94,8 +100,9 @@ def parse_chat(image: Any) -> dict:
     # Only messages after the last self bubble are pending replies. This avoids
     # replying to a whole old conversation just because it is visible.
     last_self_y = max((m["y"] for m in ordered if m["side"] == "self"), default=-1.0)
-    pending = [m["text"] for m in ordered if m["side"] == "other" and m["y"] > last_self_y]
-    if not pending:
+    if last_self_y >= 0:
+        pending = [m["text"] for m in ordered if m["side"] == "other" and m["y"] > last_self_y]
+    else:
         pending = [m["text"] for m in ordered if m["side"] == "other"]
 
     def dedupe(xs):
@@ -112,5 +119,9 @@ def parse_chat(image: Any) -> dict:
         "unknown_lines": dedupe(unknown),
         "latest_date": dates[-1]["text"] if dates else "",
         "last_date_y": last_date_y,
+        "last_self_y": last_self_y,
+        "self_count": len(self_lines),
+        "other_count": len(other),
+        "unknown_count": len(unknown),
         "image_size": (w, h),
     }

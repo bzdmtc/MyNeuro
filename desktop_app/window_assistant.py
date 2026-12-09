@@ -93,6 +93,8 @@ class WindowReplyApp:
         self.sentiment = "平静"
         self.latest_text = ""
         self.latest_incoming = ""
+        self.mode = "chat"
+        self.prompt = ""
         self.last_action = ""
         self.contact_var = tk.StringVar(value=CONTACT)
         self.voice_var = tk.BooleanVar(value=True)
@@ -170,8 +172,9 @@ class WindowReplyApp:
         card.pack(fill="both", expand=True, padx=24, pady=(2, 12))
         head = tk.Frame(card, bg=PANEL)
         head.pack(fill="x", padx=14, pady=(12, 4))
-        tk.Label(head, text="建议回复", bg=PANEL, fg=TEXT,
-                 font=("Microsoft YaHei", 10, "bold")).pack(side="left")
+        self.reply_title = tk.Label(head, text="建议回复", bg=PANEL, fg=TEXT,
+                                    font=("Microsoft YaHei", 10, "bold"))
+        self.reply_title.pack(side="left")
         tk.Label(head, text=f"{CONFIRM_HOTKEY} 发送", bg="#2b2020", fg=GOLD,
                  font=("Consolas", 9)).pack(side="right")
         self.style_label = tk.Label(head, text="", bg=PANEL, fg=MUTED, font=("Microsoft YaHei", 8))
@@ -302,7 +305,8 @@ class WindowReplyApp:
                         json={"source": source, "state": state, "version": "desktop-1",
                               "voice": VOICE, "hotkey": CONFIRM_HOTKEY,
                               "incoming": self.latest_incoming, "reply": reply,
-                              "action": self.last_action},
+                              "action": self.last_action, "mode": self.mode,
+                              "prompt": self.prompt},
                         headers={"X-CSRF-Token": self.csrf},
                         timeout=4,
                     )
@@ -323,6 +327,8 @@ class WindowReplyApp:
         self.source_var.set("")
         self.selected = None
         self.suggestions = []
+        self.mode = "chat"
+        self.prompt = ""
         self.reply_label.config(text="等待新消息…")
         self.login_label.config(text="未登录", fg=MUTED)
         self.show_login()
@@ -544,13 +550,26 @@ class WindowReplyApp:
                 self.post(f"建议生成失败：{r.status_code}", "error")
                 return
             data = r.json()
-            self.suggestions = data.get("suggestions", [])[:1]
-            if not self.suggestions and data.get("reply"):
-                self.suggestions = [{"style": "建议", "text": data["reply"]}]
-            self.last_action = "已生成"
+            self.mode = data.get("mode", "chat")
             self.say = data.get("say") or ""
             self.sentiment = data.get("sentiment") or "平静"
             self.audio_url = data.get("audio_url") or ""
+            if self.mode in ("decision", "special"):
+                # Do not generate or copy a reply here. The user has to decide
+                # or handle this message themselves; we only speak a prompt.
+                self.suggestions = []
+                self.prompt = data.get("prompt") or "这条消息需要你自己处理。"
+                self.last_action = "needs_user"
+                self.ui_queue.put(("prompt", (self.prompt, self.mode)))
+                self.post("需要你决定：已暂停自动建议，听语音提示", "ok")
+                if self.say:
+                    self.speak_async()
+                return
+            self.prompt = ""
+            self.last_action = "已生成"
+            self.suggestions = data.get("suggestions", [])[:1]
+            if not self.suggestions and data.get("reply"):
+                self.suggestions = [{"style": "建议", "text": data["reply"]}]
             self.post(f"{self.sentiment} · 建议已复制，按 {CONFIRM_HOTKEY} 确认发送", "ok")
             self.ui_queue.put(("suggestions", self.suggestions))
             if AUTO_COPY and self.suggestions:
@@ -633,6 +652,9 @@ class WindowReplyApp:
     def send_current(self) -> None:
         if not CONFIRM_SEND:
             self.post("确认发送已关闭（设置 ZLR_CONFIRM_SEND=1 开启）", "error")
+            return
+        if self.mode != "chat":
+            self.post("这条消息需要你自己决定，已暂停自动发送", "error")
             return
         if not self.suggestions:
             return
@@ -721,12 +743,19 @@ class WindowReplyApp:
                     self.status.config(text=item[1], fg={"error": ACCENT, "ok": "#71d9a1", "muted": MUTED}.get(item[2], MUTED))
                 elif kind == "latest":
                     self.latest.config(text=item[1] or "等待识别到新的对方消息…")
+                elif kind == "prompt":
+                    prompt, mode = item[1]
+                    self.reply_title.config(text="需要你决定" if mode == "decision" else "特殊消息")
+                    self.reply_label.config(text=prompt, fg=GOLD)
+                    self.style_label.config(text="不自动回复")
+                    self.send_btn.config(state="disabled")
                 elif kind == "suggestions":
+                    self.reply_title.config(text="建议回复")
                     if self.suggestions:
-                        self.reply_label.config(text=self.suggestions[0].get("text", "（空）"))
+                        self.reply_label.config(text=self.suggestions[0].get("text", "（空）"), fg=TEXT)
                         self.style_label.config(text=self.suggestions[0].get("style", "建议"))
                     else:
-                        self.reply_label.config(text="—")
+                        self.reply_label.config(text="—", fg=TEXT)
                     self.send_btn.config(state="normal" if CONFIRM_SEND else "disabled")
                 elif kind == "copy":
                     self.copy_index(item[1], speak=True)
