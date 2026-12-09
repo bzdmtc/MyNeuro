@@ -8,7 +8,7 @@
     if (button) button.setAttribute("aria-label", theme === "dark" ? "切换日间模式" : "切换夜间模式");
   };
   applyTheme(document.documentElement.dataset.theme || "light");
-  const state = { me: null, status: null, coach: null, sources: [], conversations: [], pet: null, assistant: null, healthServices: [], ledger: [], ledgerKey: "", feedback: [], isAdmin: false };
+  const state = { me: null, status: null, coach: null, sources: [], conversations: [], pet: null, assistant: null, healthServices: [], replyEvents: [], ledger: [], ledgerKey: "", feedback: [], isAdmin: false };
   const launch = "D:\\AI_Pri_Ass\\启动窗口助手.bat";
 
   const csrf = () => {
@@ -125,7 +125,7 @@
         reply.textContent = item.reply;
         const meta = document.createElement("div");
         meta.className = "ledger-meta";
-        meta.textContent = `${fmt(item.time)} · ${item.title || "对话"} · 已生成`;
+        meta.textContent = `${fmt(item.time)} · ${item.title || "桌面窗口"} · ${item.actionLabel || "已生成"}`;
         row.append(quote, reply, meta);
         el.append(row);
       });
@@ -153,6 +153,17 @@
   };
 
   const loadLedger = async () => {
+    if ((state.replyEvents || []).length) {
+      state.ledger = state.replyEvents.map((e) => ({
+        incoming: e.incoming,
+        reply: e.reply,
+        time: e.created_at,
+        title: e.source || "桌面窗口",
+        actionLabel: ({ generated: "已生成", copied: "已复制", confirmed: "已确认", sent: "已发送", ignored: "已忽略" })[e.action] || "已生成",
+      }));
+      renderHistory();
+      return;
+    }
     const rows = (state.conversations || []).slice(0, 12);
     const items = [];
     for (const c of rows) {
@@ -325,8 +336,9 @@
       api("/api/assistant/status"),
       api("/api/feedback"),
       api("/api/health/services"),
+      api("/api/reply-events"),
     ]);
-    const [me, status, coach, sources, conversations, pet, assistant, feedback, healthServices] = results;
+    const [me, status, coach, sources, conversations, pet, assistant, feedback, healthServices, replyEvents] = results;
     if (me.status === "fulfilled") state.me = me.value.user;
     if (status.status === "fulfilled") state.status = status.value;
     if (coach.status === "fulfilled") state.coach = coach.value;
@@ -339,8 +351,10 @@
       state.isAdmin = Boolean(feedback.value.is_admin);
     }
     if (healthServices.status === "fulfilled") state.healthServices = healthServices.value.services || [];
+    if (replyEvents.status === "fulfilled") state.replyEvents = replyEvents.value.events || [];
     render();
-    const key = (state.conversations || []).map((c) => `${c.id}:${c.updated_at}`).join("|");
+    const key = (state.conversations || []).map((c) => `${c.id}:${c.updated_at}`).join("|")
+      + "|" + (state.replyEvents || []).map((e) => `${e.id}:${e.action}`).join("|");
     if (key !== state.ledgerKey) {
       state.ledgerKey = key;
       loadLedger();

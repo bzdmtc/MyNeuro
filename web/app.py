@@ -33,7 +33,7 @@ from cache import CACHE
 from coach import coach
 from monitor import snapshot as monitor_snapshot
 from stack_manager import get_job as get_stack_job, start_stack
-from db import AuthSession, Conversation, Feedback, Message, PetSetting, SessionLocal, User, get_db, init_db, utcnow
+from db import AuthSession, Conversation, Feedback, Message, PetSetting, ReplyEvent, SessionLocal, User, get_db, init_db, utcnow
 from routes_admin import router as admin_router
 from security import SESSION_COOKIE, token_hash
 from routes_auth import router as auth_router
@@ -544,20 +544,59 @@ def assistant_speak(body: AssistantSpeakIn, user=Depends(require_perm("chat.use"
 @app.post("/api/assistant/heartbeat")
 def assistant_heartbeat(body: AssistantHeartbeatIn, user=Depends(require_perm("chat.use"))):
     global ASSISTANT_LAST, ASSISTANT_INFO
+    source = (body.source or "")[:120]
+    incoming = (body.incoming or "")[:500]
+    reply = (body.reply or "")[:500]
+    action = (body.action or "generated")[:24]
     with ASSISTANT_LOCK:
         ASSISTANT_LAST = time.time()
         ASSISTANT_INFO = {
-            "source": (body.source or "")[:120],
+            "source": source,
             "state": (body.state or "idle")[:24],
             "version": (body.version or "")[:32],
             "voice": (body.voice or "")[:40],
             "hotkey": (body.hotkey or "")[:40],
-            "incoming": (body.incoming or "")[:500],
-            "reply": (body.reply or "")[:500],
-            "action": (body.action or "")[:24],
+            "incoming": incoming,
+            "reply": reply,
+            "action": action,
             "user": user.username,
         }
+    if incoming and reply:
+        db = SessionLocal()
+        try:
+            latest = db.scalar(
+                select(ReplyEvent).where(ReplyEvent.user_id == user.id).order_by(ReplyEvent.id.desc()).limit(1)
+            )
+            if latest and latest.incoming == incoming and latest.reply == reply:
+                if latest.action != action or latest.source != source:
+                    latest.action = action
+                    latest.source = source
+                    db.commit()
+            else:
+                db.add(ReplyEvent(user_id=user.id, source=source, incoming=incoming, reply=reply, action=action))
+                db.commit()
+        except Exception:
+            db.rollback()
+        finally:
+            db.close()
     return {"ok": True}
+
+
+@app.get("/api/reply-events")
+def reply_events(user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    rows = db.scalars(
+        select(ReplyEvent).where(ReplyEvent.user_id == user.id).order_by(ReplyEvent.id.desc()).limit(80)
+    ).all()
+    return {
+        "events": [
+            {
+                "id": r.id, "source": r.source, "incoming": r.incoming,
+                "reply": r.reply, "action": r.action,
+                "created_at": r.created_at.isoformat(timespec="seconds") if r.created_at else "",
+            }
+            for r in rows
+        ]
+    }
 
 
 @app.get("/api/health/services")

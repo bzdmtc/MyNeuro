@@ -175,6 +175,18 @@ class Feedback(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
 
 
+class ReplyEvent(Base):
+    __tablename__ = "reply_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    source: Mapped[str] = mapped_column(String(120), default="")
+    incoming: Mapped[str] = mapped_column(Text, default="")
+    reply: Mapped[str] = mapped_column(Text, default="")
+    action: Mapped[str] = mapped_column(String(24), default="generated")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
 DEFAULT_PERMISSIONS = {
     "chat.use": "使用聊天",
     "coach.use": "使用实时教练",
