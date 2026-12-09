@@ -32,6 +32,7 @@ from auth import get_current_user, optional_user, require_perm
 from cache import CACHE
 from coach import coach
 from monitor import snapshot as monitor_snapshot
+from stack_manager import get_job as get_stack_job, start_stack
 from db import AuthSession, Conversation, Feedback, Message, PetSetting, SessionLocal, User, get_db, init_db, utcnow
 from routes_admin import router as admin_router
 from security import SESSION_COOKIE, token_hash
@@ -629,23 +630,29 @@ def admin_monitor(user=Depends(require_perm("admin.settings")), db=Depends(get_d
 @app.post("/api/stack/start")
 def stack_start(request: Request, user=Depends(require_perm("chat.use"))):
     local_only(request)
-    snap = monitor_snapshot()
-    if all(x["ok"] for x in snap["services"]):
-        return {"ok": True, "already_running": True, "message": "全部模型服务已在运行"}
-    script = ROOT / "launch.ps1"
-    if not script.is_file():
-        raise HTTPException(status_code=500, detail="launch.ps1 not found")
-    subprocess.Popen(
-        ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), "-NoBrowser", "-NoPet"],
-        cwd=str(ROOT),
-        creationflags=0x08000000,
-    )
-    return {"ok": True, "already_running": False, "message": "启动任务已提交，通常需要 30–90 秒"}
+    return start_stack()
+
+
+@app.get("/api/stack/jobs/{job_id}")
+def stack_job(job_id: str, user=Depends(require_perm("chat.use"))):
+    job = get_stack_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="job not found")
+    return job
 
 
 @app.post("/api/admin/stack/start")
 def admin_stack_start(request: Request, user=Depends(require_perm("admin.settings"))):
-    return stack_start(request, user)
+    local_only(request)
+    return start_stack()
+
+
+@app.get("/api/admin/stack/jobs/{job_id}")
+def admin_stack_job(job_id: str, user=Depends(require_perm("admin.settings"))):
+    job = get_stack_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="job not found")
+    return job
 
 
 

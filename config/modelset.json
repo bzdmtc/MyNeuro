@@ -1,0 +1,46 @@
+{
+  "version": "2026.12.1",
+  "note": "发布构建时填入真实的 archive/size/sha256/urls；不要把模型提交进 Git。",
+  "items": [
+    {
+      "id": "sensevoice",
+      "name": "SenseVoice ASR",
+      "required": true,
+      "target": "course/models/sensevoice",
+      "archive": "sensevoice-small-int8.zip",
+      "size": 0,
+      "sha256": "",
+      "urls": ["https://modelscope.cn/models/REPLACE_ME"]
+    },
+    {
+      "id": "roberta4",
+      "name": "RoBERTa4 情绪",
+      "required": true,
+      "target": "course/models/roberta4_affect.onnx",
+      "archive": "roberta4-affect.zip",
+      "size": 0,
+      "sha256": "",
+      "urls": ["https://modelscope.cn/models/REPLACE_ME"]
+    },
+    {
+      "id": "cosyvoice2",
+      "name": "CosyVoice2 音色",
+      "required": false,
+      "target": "course/third_party/CosyVoice/pretrained_models/CosyVoice2-0.5B",
+      "archive": "CosyVoice2-0.5B.zip",
+      "size": 0,
+      "sha256": "",
+      "urls": ["https://modelscope.cn/models/REPLACE_ME"]
+    },
+    {
+      "id": "qwen3b",
+      "name": "Qwen2.5-3B-Instruct",
+      "required": false,
+      "target": "course/models/Qwen2.5-3B-Instruct",
+      "archive": "Qwen2.5-3B-Instruct-GGUF-Q4.zip",
+      "size": 0,
+      "sha256": "",
+      "urls": ["https://modelscope.cn/models/REPLACE_ME"]
+    }
+  ]
+}

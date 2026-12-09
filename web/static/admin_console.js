@@ -223,15 +223,51 @@
     catch (_) { toast("剪贴板不可用"); }
   };
 
+  const renderStackJob = (job) => {
+    $("#stackMessage").textContent = job.message || "";
+    const wrap = $("#stackSteps");
+    wrap.replaceChildren();
+    (job.steps || []).forEach((step) => {
+      const row = document.createElement("div");
+      row.className = `stack-step ${step.status}`;
+      const dot = document.createElement("i");
+      const label = document.createElement("span");
+      label.textContent = step.label;
+      row.append(dot, label);
+      wrap.append(row);
+    });
+  };
+
+  const pollAdminJob = async (jobId, attempt = 0) => {
+    if (attempt > 60) {
+      $("#stackMessage").textContent = "启动超时，请查看 course/logs/stack-start.log";
+      return;
+    }
+    try {
+      const job = await api(`/api/admin/stack/jobs/${jobId}`);
+      renderStackJob(job);
+      if (job.status === "ready") {
+        toast("全部服务已就绪");
+        await loadMonitor();
+        return;
+      }
+      if (job.status === "failed") {
+        toast("启动失败，请查看日志");
+        return;
+      }
+    } catch (_) { /* retry */ }
+    setTimeout(() => pollAdminJob(jobId, attempt + 1), 2000);
+  };
+
   $("#startStack").addEventListener("click", async () => {
     $("#stackMessage").textContent = "正在提交启动任务…";
+    $("#stackSteps").replaceChildren();
     try {
-      const d = await api("/api/admin/stack/start", { method: "POST", headers: { "X-CSRF-Token": csrf() } });
-      $("#stackMessage").textContent = d.message || "已提交";
-      toast(d.message || "已提交");
-      setTimeout(loadMonitor, 4000);
-      const timer = setInterval(loadMonitor, 5000);
-      setTimeout(() => clearInterval(timer), 120000);
+      const job = await api("/api/admin/stack/start", { method: "POST", headers: { "X-CSRF-Token": csrf() } });
+      renderStackJob(job);
+      toast(job.message || "已提交");
+      if (job.id) pollAdminJob(job.id);
+      setTimeout(loadMonitor, 2000);
     } catch (_) {
       $("#stackMessage").textContent = "启动失败：请检查本机权限或手动运行 launch.ps1。";
     }

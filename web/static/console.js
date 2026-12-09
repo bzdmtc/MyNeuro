@@ -389,9 +389,36 @@
     button.disabled = true;
     button.textContent = "启动中…";
     try {
-      const d = await api("/api/stack/start", { method: "POST", headers: { "X-CSRF-Token": csrf() } });
-      toast(d.message || "启动任务已提交");
-      setTimeout(() => { load(); button.textContent = "启动服务"; button.disabled = false; }, 5000);
+      const job = await api("/api/stack/start", { method: "POST", headers: { "X-CSRF-Token": csrf() } });
+      toast(job.message || "启动任务已提交");
+      const poll = async (attempt = 0) => {
+        if (attempt > 60) {
+          button.textContent = "启动服务";
+          button.disabled = false;
+          toast("启动超时，请查看本机日志");
+          return;
+        }
+        const d = await api(`/api/stack/jobs/${job.id}`).catch(() => null);
+        if (!d) {
+          setTimeout(() => poll(attempt + 1), 2000);
+          return;
+        }
+        button.textContent = d.status === "starting" ? "启动中…" : d.status === "ready" ? "服务已运行" : "启动失败";
+        if (d.status === "ready") {
+          toast("全部服务已就绪");
+          await load();
+          button.disabled = true;
+          return;
+        }
+        if (d.status === "failed") {
+          toast(d.message || "启动失败，请查看日志");
+          button.textContent = "启动服务";
+          button.disabled = false;
+          return;
+        }
+        setTimeout(() => poll(attempt + 1), 2000);
+      };
+      poll();
     } catch (_) {
       toast("启动失败，请查看本机日志或使用启动脚本");
       button.textContent = "启动服务";
