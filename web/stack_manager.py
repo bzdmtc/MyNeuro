@@ -58,7 +58,7 @@ def active_job() -> dict | None:
     return None
 
 
-def start_stack() -> dict:
+def start_stack(handoff_token: str = "", web: str = "http://127.0.0.1:11040") -> dict:
     snap = snapshot()
     if all(x["ok"] for x in snap["services"]):
         jid = uuid.uuid4().hex[:12]
@@ -69,7 +69,7 @@ def start_stack() -> dict:
         }
         for idx in (0, 1, 2):
             job["steps"][idx]["status"] = "done"
-        desktop = start_desktop()
+        desktop = start_desktop(handoff_token, web)
         job["steps"][3]["status"] = "done" if desktop.get("ok") else "failed"
         job["steps"][4]["status"] = "done"
         job["message"] = desktop.get("message") or "服务已就绪"
@@ -89,11 +89,11 @@ def start_stack() -> dict:
     }
     with LOCK:
         JOBS[jid] = job
-    threading.Thread(target=_run, args=(jid,), name="stack-start", daemon=True).start()
+    threading.Thread(target=_run, args=(jid, handoff_token, web), name="stack-start", daemon=True).start()
     return dict(job)
 
 
-def _run(jid: str) -> None:
+def _run(jid: str, handoff_token: str = "", web: str = "http://127.0.0.1:11040") -> None:
     with LOCK:
         job = JOBS.get(jid)
     if not job:
@@ -123,7 +123,7 @@ def _run(jid: str) -> None:
             if len(done_services) == len(services):
                 job["steps"][1]["status"] = "done"
                 job["steps"][2]["status"] = "done"
-                desktop = start_desktop()
+                desktop = start_desktop(handoff_token, web)
                 job["steps"][3]["status"] = "done" if desktop.get("ok") else "failed"
                 job["steps"][4]["status"] = "done"
                 job["status"] = "ready"

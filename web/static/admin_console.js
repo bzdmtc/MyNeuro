@@ -310,6 +310,20 @@
     } catch (e) { toast("创建失败：用户名重复或格式不合法"); }
   });
 
+  const maybeStartDesktop = async () => {
+    const requested = new URLSearchParams(location.search).get("desktop") === "1"
+      || sessionStorage.getItem("zlr-start-desktop") === "1";
+    if (!requested) return;
+    sessionStorage.removeItem("zlr-start-desktop");
+    const url = new URL(location.href);
+    url.searchParams.delete("desktop");
+    history.replaceState(null, "", url.pathname + (url.hash || ""));
+    try {
+      const d = await api("/api/admin/desktop/start", { method: "POST", headers: { "X-CSRF-Token": csrf() } });
+      toast(d.message || "已打开桌面窗口");
+    } catch (_) { toast("桌面窗口启动失败"); }
+  };
+
   (async () => {
     try {
       const me = await api("/api/auth/me");
@@ -338,6 +352,7 @@
       ]);
       const hash = location.hash.replace("#", "");
       if (["users", "feedback", "monitor", "audit"].includes(hash)) switchView(hash);
+      await maybeStartDesktop();
       setInterval(loadMonitor, 5000);
     } catch (_) { location.replace("/login"); }
   })();

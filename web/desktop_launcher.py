@@ -6,15 +6,29 @@ deployment cannot show a window; in that case the caller gets a clear error.
 """
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import threading
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOG_DIR = ROOT / "course" / "logs"
+HANDOFF_FILE = ROOT / ".cache" / "desktop_handoff.json"
 PROC: subprocess.Popen | None = None
 LOCK = threading.Lock()
+
+
+def write_handoff(token: str, web: str) -> None:
+    """Hand a one-time token to an already-running HUD, or to a new one."""
+    HANDOFF_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = HANDOFF_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps({
+        "token": token, "web": web,
+        "expires": time.time() + 300,
+    }, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, HANDOFF_FILE)
 
 
 def _already_running() -> bool:
@@ -37,12 +51,14 @@ def _already_running() -> bool:
     return False
 
 
-def start_desktop() -> dict:
+def start_desktop(handoff_token: str = "", web: str = "http://127.0.0.1:11040") -> dict:
     global PROC
     with LOCK:
+        if handoff_token:
+            write_handoff(handoff_token, web)
         if _already_running():
             return {"ok": True, "already_running": True, "pid": PROC.pid if PROC else None,
-                    "message": "桌面窗口已在运行"}
+                    "message": "桌面窗口已就绪" if handoff_token else "桌面窗口已在运行"}
         py = ROOT / ".envs" / "zlr" / "pythonw.exe"
         if not py.is_file():
             py = ROOT / ".envs" / "zlr" / "python.exe"
@@ -54,7 +70,11 @@ def start_desktop() -> dict:
         log = open(LOG_DIR / "desktop-hud.log", "ab")
         env = os.environ.copy()
         env.setdefault("ZLR_AUTO_LOGIN", "0")
-        env.setdefault("ZLR_WEB_URL", "http://127.0.0.1:11040")
+        env["ZLR_WEB"] = web
+        env["ZLR_WEB_URL"] = web
+        if handoff_token:
+            env["ZLR_HANDOFF_TOKEN"] = handoff_token
+        env["ZLR_HANDOFF_FILE"] = str(HANDOFF_FILE)
         try:
             PROC = subprocess.Popen(
                 [str(py), str(entry)],

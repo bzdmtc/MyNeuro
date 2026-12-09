@@ -19,6 +19,7 @@ import threading
 import time
 import tkinter as tk
 import json
+import webbrowser
 from pathlib import Path
 from tkinter import ttk
 
@@ -50,6 +51,8 @@ CONFIRM_HOTKEY = os.environ.get("ZLR_CONFIRM_HOTKEY", "Ctrl+Alt+Enter")
 CONTACT = os.environ.get("ZLR_CONTACT_NAME", "对方")
 VOICE = os.environ.get("ZLR_TTS_VOICE", "zh-CN-YunxiNeural")
 ROI_ENV = os.environ.get("ZLR_ROI", "").strip()
+HANDOFF_FILE = Path(os.environ.get("ZLR_HANDOFF_FILE", str(ROOT / ".cache" / "desktop_handoff.json")))
+HANDOFF_TOKEN = os.environ.get("ZLR_HANDOFF_TOKEN", "").strip()
 CAPTURE_INTERVAL = float(os.environ.get("ZLR_CAPTURE_INTERVAL", "2.0"))
 DIFF_THRESHOLD = float(os.environ.get("ZLR_DIFF_THRESHOLD", "2.0"))
 BG = "#f4f4f1"
@@ -204,56 +207,111 @@ class WindowReplyApp:
         self._build_login()
 
     def startup_login(self) -> None:
+        if HANDOFF_TOKEN:
+            self.do_handoff(HANDOFF_TOKEN, WEB)
+            return
+        if self.consume_handoff_file():
+            return
         if AUTO_LOGIN:
             self.do_login(WEB, USER, PASSWORD)
         else:
             self.show_login()
+        self.root.after(1500, self.watch_handoff)
+
+    def consume_handoff_file(self) -> bool:
+        """Pick up a one-time token written by the Web launcher."""
+        try:
+            if not HANDOFF_FILE.is_file():
+                return False
+            data = json.loads(HANDOFF_FILE.read_text(encoding="utf-8"))
+            HANDOFF_FILE.unlink(missing_ok=True)
+            if float(data.get("expires") or 0) < time.time():
+                return False
+            token = (data.get("token") or "").strip()
+            web = (data.get("web") or WEB).rstrip("/")
+            if token:
+                self.do_handoff(token, web)
+                return True
+        except Exception as exc:  # noqa: BLE001
+            self.post(f"读取网页登录状态失败：{exc}", "error")
+        return False
+
+    def watch_handoff(self) -> None:
+        if self.logged_in:
+            return
+        if self.consume_handoff_file():
+            return
+        self.root.after(1500, self.watch_handoff)
+
+    def do_handoff(self, token: str, web: str) -> None:
+        global WEB
+        WEB = (web or WEB).rstrip("/")
+        try:
+            s = requests.Session()
+            r = s.post(WEB + "/api/auth/handoff", json={"token": token}, timeout=10)
+            if r.status_code != 200:
+                self.login_error.config(text="网页登录已过期，请从网页重新点击「启动小零」。")
+                self.show_login()
+                self.root.after(1500, self.watch_handoff)
+                return
+            data = r.json() or {}
+            self.session = s
+            self.logged_in = True
+            self.csrf = s.cookies.get("zlr_csrf", "")
+            user = data.get("user") or {}
+            self.user_name = user.get("display_name") or user.get("username") or "用户"
+            self.login_label.config(text=f"已登录 · {self.user_name}", fg=GREEN)
+            if self.login_frame:
+                self.login_frame.place_forget()
+            self.root.deiconify()
+            self.root.lift()
+            self.status.config(text="已从网页登录，正在读取窗口…", fg=GREEN)
+            HANDOFF_FILE.unlink(missing_ok=True)
+            self.load_sources()
+            self.start_heartbeat()
+        except Exception as exc:  # noqa: BLE001
+            self.login_error.config(text=f"连接网页失败：{exc}")
+            self.show_login()
+            self.root.after(1500, self.watch_handoff)
 
     def _build_login(self) -> None:
         self.login_frame = tk.Frame(self.root, bg=BG)
         self.login_frame.place(relx=0, rely=0, relwidth=1, relheight=1)
         card = tk.Frame(self.login_frame, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
-        card.place(relx=0.5, rely=0.5, anchor="center", width=440, height=555)
+        card.place(relx=0.5, rely=0.5, anchor="center", width=440, height=400)
         tk.Label(card, text="零", bg=ACCENT, fg="#ffffff", width=2, height=1,
                  font=("Microsoft YaHei", 24, "bold")).pack(anchor="w", padx=30, pady=(28, 10))
-        tk.Label(card, text="登录回复台", bg=PANEL, fg=TEXT,
+        tk.Label(card, text="请先登录", bg=PANEL, fg=TEXT,
                  font=("Microsoft YaHei", 21, "bold")).pack(anchor="w", padx=30)
-        tk.Label(card, text="先登录，再选择要跟随的聊天窗口。", bg=PANEL, fg=MUTED,
-                 font=("Microsoft YaHei", 10)).pack(anchor="w", padx=30, pady=(4, 20))
-        for label, key, show in (("服务地址", "server", ""), ("账号", "user", ""), ("密码", "password", "*")):
-            tk.Label(card, text=label, bg=PANEL, fg=MUTED,
-                     font=("Microsoft YaHei", 9)).pack(anchor="w", padx=30)
-            ent = tk.Entry(card, bg=PANEL_2, fg=TEXT, insertbackground=TEXT, relief="flat", bd=6,
-                           show=show, font=("Microsoft YaHei", 11))
-            ent.pack(fill="x", padx=30, pady=(3, 10))
-            if key == "server":
-                ent.insert(0, WEB)
-                self.server_entry = ent
-            elif key == "user":
-                ent.insert(0, USER if AUTO_LOGIN else "")
-                self.user_entry = ent
-            else:
-                self.pass_entry = ent
+        tk.Label(card, text="回复台不再单独登录。\n请在网页登录后，从网页点击「启动小零」。", bg=PANEL, fg=MUTED,
+                 font=("Microsoft YaHei", 10), justify="left").pack(anchor="w", padx=30, pady=(6, 18))
+        tk.Button(card, text="打开网页登录", command=self.open_web_login, bg=ACCENT, fg="#fff",
+                  activebackground="#1d4ed8", relief="flat", bd=0, padx=14, pady=10,
+                  font=("Microsoft YaHei", 11, "bold")).pack(fill="x", padx=30, pady=(0, 8))
+        tk.Button(card, text="我已登录，检测连接", command=self.consume_handoff_file, bg=PANEL_2, fg=TEXT,
+                  activebackground="#ecece7", relief="flat", bd=0, padx=14, pady=8,
+                  font=("Microsoft YaHei", 9)).pack(fill="x", padx=30, pady=(0, 12))
         self.login_error = tk.Label(card, text="", bg=PANEL, fg=ACCENT,
                                     font=("Microsoft YaHei", 9), wraplength=360, justify="left")
-        self.login_error.pack(anchor="w", padx=30, pady=(0, 8))
-        tk.Button(card, text="登录", command=self.submit_login, bg=ACCENT, fg="#fff",
-                  activebackground="#1d4ed8", relief="flat", bd=0, padx=14, pady=10,
-                  font=("Microsoft YaHei", 11, "bold")).pack(fill="x", padx=30, pady=(0, 10))
-        tk.Label(card, text="本地默认：admin / admin123（首次登录后请修改）", bg=PANEL, fg=DIM,
+        self.login_error.pack(anchor="w", padx=30, pady=(0, 6))
+        tk.Label(card, text="登录一次即可；这个窗口会自动等待网页登录状态。", bg=PANEL, fg=DIM,
                  font=("Microsoft YaHei", 8)).pack(anchor="w", padx=30)
-        self.pass_entry.bind("<Return>", lambda _e: self.submit_login())
+
+    def open_web_login(self) -> None:
+        try:
+            webbrowser.open(WEB + "/login?desktop=1")
+            self.login_error.config(text="已打开网页登录；登录后回到网页点击「启动小零」。")
+        except Exception as exc:  # noqa: BLE001
+            self.login_error.config(text=f"打开浏览器失败：{exc}")
 
     def show_login(self) -> None:
         if self.login_frame:
             self.login_frame.place(relx=0, rely=0, relwidth=1, relheight=1)
             self.login_frame.lift()
-            self.pass_entry.focus_set()
 
     def submit_login(self) -> None:
-        self.do_login(self.server_entry.get().strip() or WEB,
-                      self.user_entry.get().strip(),
-                      self.pass_entry.get())
+        # Manual credentials are intentionally gone: Web login is the only entry.
+        self.consume_handoff_file()
 
     def do_login(self, server: str, username: str, password: str) -> None:
         global WEB, USER

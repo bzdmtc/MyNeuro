@@ -59,16 +59,26 @@ decision/special 时会改成：
 
 ## 登录
 
-默认启动会显示登录页：
+桌面端**不再单独登录**。
+
+推荐流程：
 
 ```text
-服务地址：http://127.0.0.1:11040
-账号：admin
-密码：admin123
+1. 浏览器登录 Web
+2. Web 里点击「启动小零」
+3. 桌面窗口直接进入，无需再输入账号密码
 ```
 
-首次登录后请在 Web `/account` 修改密码。  
-开发自动化测试可临时设置 `ZLR_AUTO_LOGIN=1`（不要把密码写进代码/仓库）。
+如果直接双击桌面端启动，会显示：
+
+```text
+请先登录
+[打开网页登录]
+```
+
+打开网页登录后，Web 会通过一次性 handoff token 把登录状态交给桌面端；直接点击启动也可以。
+
+开发自动化测试仍可临时设置 `ZLR_AUTO_LOGIN=1`（不要把密码写进代码/仓库）。
 
 1. 先启动 Web/模型服务：
 
@@ -104,6 +114,7 @@ D:\AI_Pri_Ass\.envs\zlr\python.exe D:\AI_Pri_Ass\desktop_app\window_assistant.py
 | `ZLR_CONFIRM_SEND` | `1` | 允许 `Ctrl+Alt+Enter` 确认发送 |
 | `ZLR_CONFIRM_HOTKEY` | `Ctrl+Alt+Enter` | 语音提示里的确认键 |
 | `ZLR_AUTO_LOGIN` | `0` | 开发时自动登录（生产不要开） |
+| `ZLR_HANDOFF_TOKEN` | 空 | Web 启动桌面端时注入的一次性 token，通常不用手填 |
 | `ZLR_CONTACT_NAME` | `对方` | 语音里的对方称呼，可在 HUD 修改 |
 | `ZLR_TTS_VOICE` | `zh-CN-YunxiNeural` | edge-tts 音色，如 `zh-CN-YunyangNeural` |
 | `ZLR_CAPTURE_INTERVAL` | `2.0` | 捕获周期（秒） |

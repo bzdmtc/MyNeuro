@@ -524,6 +524,22 @@
     }
   });
 
+  const maybeStartDesktop = async () => {
+    const requested = new URLSearchParams(location.search).get("desktop") === "1"
+      || sessionStorage.getItem("zlr-start-desktop") === "1";
+    if (!requested) return;
+    sessionStorage.removeItem("zlr-start-desktop");
+    const url = new URL(location.href);
+    url.searchParams.delete("desktop");
+    history.replaceState(null, "", url.pathname + (url.hash || ""));
+    try {
+      const d = await api("/api/desktop/start", { method: "POST", headers: { "X-CSRF-Token": csrf() } });
+      toast(d.message || "已打开桌面窗口");
+    } catch (_) {
+      toast("桌面窗口启动失败，请从本机启动脚本重试");
+    }
+  };
+
   const feedbackInput = $("#feedbackContent");
   feedbackInput.addEventListener("input", () => {
     $("#feedbackCount").textContent = `${feedbackInput.value.length} / 2000`;
@@ -552,6 +568,6 @@
 
   const hash = location.hash.replace("#", "");
   if (["history", "persona", "feedback", "settings"].includes(hash)) switchView(hash);
-  load();
+  load().then(maybeStartDesktop);
   setInterval(() => load(), 8000);
 })();

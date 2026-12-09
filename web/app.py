@@ -28,7 +28,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select, text
 
 from api_config import load_api_config, mask_key, save_api_config
-from auth import get_current_user, optional_user, require_perm
+from auth import get_current_user, issue_handoff, optional_user, require_perm
 from cache import CACHE
 from coach import coach
 from monitor import snapshot as monitor_snapshot
@@ -90,7 +90,7 @@ app = FastAPI(title="小零 Web", version="1.0")
 app.include_router(auth_router)
 app.include_router(admin_router)
 
-CSRF_EXEMPT = {"/api/auth/login", "/api/auth/csrf", "/api/pet/say", "/api/pet/command/ack"}
+CSRF_EXEMPT = {"/api/auth/login", "/api/auth/handoff", "/api/auth/csrf", "/api/pet/say", "/api/pet/command/ack"}
 
 
 @app.middleware("http")
@@ -711,7 +711,7 @@ def admin_monitor(user=Depends(require_perm("admin.settings")), db=Depends(get_d
 @app.post("/api/stack/start")
 def stack_start(request: Request, user=Depends(require_perm("chat.use"))):
     local_only(request)
-    return start_stack()
+    return start_stack(issue_handoff(user.id, 300), str(request.base_url).rstrip("/"))
 
 
 @app.get("/api/stack/jobs/{job_id}")
@@ -725,19 +725,19 @@ def stack_job(job_id: str, user=Depends(require_perm("chat.use"))):
 @app.post("/api/desktop/start")
 def desktop_start(request: Request, user=Depends(require_perm("chat.use"))):
     local_only(request)
-    return start_desktop()
+    return start_desktop(issue_handoff(user.id), str(request.base_url).rstrip("/"))
 
 
 @app.post("/api/admin/desktop/start")
 def admin_desktop_start(request: Request, user=Depends(require_perm("admin.settings"))):
     local_only(request)
-    return start_desktop()
+    return start_desktop(issue_handoff(user.id), str(request.base_url).rstrip("/"))
 
 
 @app.post("/api/admin/stack/start")
 def admin_stack_start(request: Request, user=Depends(require_perm("admin.settings"))):
     local_only(request)
-    return start_stack()
+    return start_stack(issue_handoff(user.id, 300), str(request.base_url).rstrip("/"))
 
 
 @app.get("/api/admin/stack/jobs/{job_id}")

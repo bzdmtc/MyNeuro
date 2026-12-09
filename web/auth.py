@@ -15,6 +15,7 @@ from security import (
     RENEW_BEFORE_SECONDS,
     SESSION_COOKIE,
     SESSION_SECONDS,
+    new_token,
     token_hash,
 )
 
@@ -38,6 +39,13 @@ def clear_login_failures(ip: str) -> None:
 
 def client_ip(request: Request) -> str:
     return (request.client.host if request.client else "")[:64]
+
+
+def issue_handoff(user_id: int, ttl: int = 120) -> str:
+    """One-time token for the local desktop HUD. Never log or persist it."""
+    token = new_token()
+    CACHE.set_json(f"handoff:{token}", {"user_id": user_id}, ttl)
+    return token
 
 
 def permissions_of(user: User) -> list[str]:

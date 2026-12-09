@@ -13,12 +13,21 @@
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
 
+  const desktopRequested = new URLSearchParams(location.search).get("desktop") === "1";
+  if (desktopRequested) sessionStorage.setItem("zlr-start-desktop", "1");
+  const targetFor = (user) => {
+    let target = "/console";
+    if (user?.must_change_password) target = "/account?change=1";
+    else if (user && (user.permissions || []).some((p) => p.startsWith("admin."))) target = "/admin";
+    if (desktopRequested) target += (target.includes("?") ? "&" : "?") + "desktop=1";
+    return target;
+  };
+
   // 已登录直接回对应入口
   fetch("/api/auth/me", { cache: "no-store" }).then(async (r) => {
     if (r.ok) {
       const d = await r.json().catch(() => ({}));
-      const admin = d.user && (d.user.permissions || []).some((p) => p.startsWith("admin."));
-      location.replace(admin ? "/admin" : "/console");
+      location.replace(targetFor(d.user));
     }
   }).catch(() => {});
 
@@ -41,11 +50,11 @@
         return;
       }
       if (data.user && data.user.must_change_password) {
-        location.replace("/account?change=1");
+        location.replace("/account?change=1" + (desktopRequested ? "&desktop=1" : ""));
       } else if (data.user && (data.user.permissions || []).some((p) => p.startsWith("admin."))) {
-        location.replace("/admin");
+        location.replace("/admin" + (desktopRequested ? "?desktop=1" : ""));
       } else {
-        location.replace("/console");
+        location.replace("/console" + (desktopRequested ? "?desktop=1" : ""));
       }
     } catch (_) {
       err.textContent = "网络错误，请重试";

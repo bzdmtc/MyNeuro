@@ -20,6 +20,7 @@ from auth import (
     require_csrf,
     user_public,
 )
+from cache import CACHE
 from db import AuthSession, User, audit, get_db, utcnow
 from security import (
     CSRF_COOKIE,
@@ -39,6 +40,10 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 class LoginIn(BaseModel):
     username: str
     password: str
+
+
+class HandoffIn(BaseModel):
+    token: str
 
 
 class PasswordIn(BaseModel):
@@ -115,6 +120,39 @@ def login(body: LoginIn, request: Request, db: OrmSession = Depends(get_db)):
     payload = {"ok": True, "user": user_public(user), "csrf": new_csrf()}
     response = JSONResponse(payload)
     _set_auth_cookies(response, token, payload["csrf"], request)
+    return response
+
+
+@router.post("/handoff")
+def handoff(body: HandoffIn, request: Request, db: OrmSession = Depends(get_db)):
+    """Consume a one-time token minted by an already-authenticated Web session.
+
+    The desktop HUD uses this instead of asking for a password again. We create
+    a separate desktop session and deliberately do not revoke the Web session.
+    """
+    token = body.token.strip()
+    data = CACHE.get_json(f"handoff:{token}") if token else None
+    if not data:
+        raise HTTPException(status_code=401, detail="handoff expired or invalid")
+    CACHE.delete(f"handoff:{token}")
+    user = db.get(User, int(data.get("user_id", 0)))
+    if not user or user.status != "active":
+        raise HTTPException(status_code=401, detail="account unavailable")
+
+    now = utcnow()
+    session_token = new_token()
+    csrf = new_csrf()
+    db.add(AuthSession(
+        user_id=user.id,
+        token_hash=token_hash(session_token),
+        ip=client_ip(request),
+        user_agent="desktop-handoff",
+        expires_at=now + timedelta(seconds=SESSION_SECONDS),
+    ))
+    db.commit()
+    audit(db, user.id, "desktop_handoff", user.username, client_ip(request))
+    response = JSONResponse({"ok": True, "user": user_public(user), "csrf": csrf})
+    _set_auth_cookies(response, session_token, csrf, request)
     return response
 
 
