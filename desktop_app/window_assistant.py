@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import os
 import queue
+import re
 import sys
 import tempfile
 import threading
@@ -101,6 +102,11 @@ class WindowReplyApp:
         self.mode = "chat"
         self.prompt = ""
         self.last_action = ""
+        self.awaiting_user = False
+        self.seen_self_y = -1.0
+        self.last_turn_key = ""
+        self.last_uncertain_key = ""
+        self.last_lines_display = ""
         self.contact_var = tk.StringVar(value=CONTACT)
         self.voice_var = tk.BooleanVar(value=True)
         self.user_name = ""
@@ -444,6 +450,11 @@ class WindowReplyApp:
             self.baseline_done = False
             self.last_image = None
             self.last_lines = []
+            self.awaiting_user = False
+            self.seen_self_y = -1.0
+            self.last_turn_key = ""
+            self.last_uncertain_key = ""
+            self.last_lines_display = ""
             self.status.config(text=f"已选择：{self.selected['title']}；点「开始跟随」", fg=MUTED)
 
     def _roi_key(self) -> str:
@@ -538,6 +549,14 @@ class WindowReplyApp:
             self.use_wgc = False
             self.status.config(text=f"WGC 启动失败，回退窗口抓取：{exc}", fg=GOLD)
         self.stop_event.clear()
+        self.baseline_done = False
+        self.last_image = None
+        self.last_lines = []
+        self.awaiting_user = False
+        self.seen_self_y = -1.0
+        self.last_turn_key = ""
+        self.last_uncertain_key = ""
+        self.last_lines_display = ""
         self.capture_thread = threading.Thread(target=self.capture_loop, daemon=True, name="window-follow")
         self.capture_thread.start()
         self.follow_btn.config(text="停止跟随", bg="#b42318")
@@ -558,7 +577,13 @@ class WindowReplyApp:
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue
                 self.last_image = img
-                parsed = parse_chat(img)
+                parsed = self.parse_with_retry(img)
+                cur_self_y = float(parsed.get("last_self_y", -1))
+                if self.awaiting_user and cur_self_y > self.seen_self_y + 2:
+                    self.awaiting_user = False
+                    self.last_turn_key = ""
+                    self.post("检测到你已经回复，等待对方的新消息", "muted")
+                self.seen_self_y = max(self.seen_self_y, cur_self_y)
                 # pending_lines is already cut at the last self bubble. Do not
                 # fall back to all other lines, or old messages return forever.
                 lines = parsed["pending_lines"]
@@ -570,20 +595,65 @@ class WindowReplyApp:
                         self.stop_event.wait(CAPTURE_INTERVAL)
                         continue
                     self.post(f"发现当前待回复的对方消息 {len(lines)} 条，开始合成回复", "muted")
+                # OCR that looks like toolbar fragments is never sent to the LLM.
+                if parsed.get("garbled_lines") and not lines:
+                    key = "|".join(parsed["garbled_lines"][-3:])
+                    if key != self.last_uncertain_key:
+                        self.last_uncertain_key = key
+                        self.post("识别到可疑字符，已忽略；建议先框选聊天区", "error")
+                    self.stop_event.wait(CAPTURE_INTERVAL)
+                    continue
+                if lines and float(parsed.get("pending_confidence") or 0) < 0.55:
+                    self.post("识别置信度偏低，已暂停生成；请框选聊天区或重试", "error")
+                    self.stop_event.wait(CAPTURE_INTERVAL)
+                    continue
+                # While the user has not acted, stay silent. A new incoming
+                # message is displayed, but does not re-speak/re-generate.
+                if self.awaiting_user:
+                    if lines and " ".join(lines[-3:]) != self.last_lines_display:
+                        self.latest_incoming = " ".join(lines[-3:])[:300]
+                        self.ui_queue.put(("latest", self.latest_incoming))
+                        self.post("有新消息；先处理上一条建议，确认/回复后我再继续", "muted")
+                        self.last_lines_display = " ".join(lines[-3:])
+                    self.stop_event.wait(CAPTURE_INTERVAL)
+                    continue
                 new_lines = [ln for ln in lines if ln not in self.last_lines]
                 self.last_lines = lines[-120:]
-                if new_lines:
+                turn_key = re.sub(r"\s+", "", "".join(lines[-6:]))
+                if new_lines and turn_key and turn_key != self.last_turn_key:
                     text = "\n".join(lines[-40:])
                     self.latest_text = text
                     self.latest_incoming = " ".join(lines[-3:])[:300]
+                    self.last_lines_display = self.latest_incoming
                     self.debug_ocr(parsed, new_lines)
                     self.ui_queue.put(("latest", self.latest_incoming))
                     self.post(f"新增对方消息：{' / '.join(new_lines[-3:])[:100]}", "muted")
+                    self.last_turn_key = turn_key
+                    self.awaiting_user = True
                     self.analyze_async(text)
             except Exception as exc:  # noqa: BLE001
                 self.post(f"捕获失败：{exc}", "error")
                 self.stop_event.wait(2)
             time.sleep(max(0.1, CAPTURE_INTERVAL - (time.time() - started)))
+
+    def parse_with_retry(self, img: Image.Image) -> dict:
+        parsed = parse_chat(img)
+        # Small chat text is the main failure mode. If OCR is uncertain or it
+        # produced toolbar-like glyphs, try one 2x pass before giving up.
+        uncertain = parsed.get("garbled_lines") or (
+            parsed.get("pending_lines") and float(parsed.get("pending_confidence") or 0) < 0.72
+        )
+        if uncertain:
+            try:
+                big = img.resize((img.width * 2, img.height * 2), Image.LANCZOS)
+                retry = parse_chat(big)
+                old_conf = float(parsed.get("pending_confidence") or 0)
+                new_conf = float(retry.get("pending_confidence") or 0)
+                if retry.get("pending_lines") and (new_conf > old_conf or not parsed.get("pending_lines")):
+                    parsed = retry
+            except Exception:
+                pass
+        return parsed
 
     def debug_ocr(self, parsed: dict, new_lines: list[str]) -> None:
         """Keep a local trace so OCR/UI bleed can be diagnosed without guessing."""
@@ -643,6 +713,7 @@ class WindowReplyApp:
             self.say = data.get("say") or ""
             self.sentiment = data.get("sentiment") or "平静"
             self.audio_url = data.get("audio_url") or ""
+            self.awaiting_user = True
             if self.mode in ("decision", "special"):
                 # Do not generate or copy a reply here. The user has to decide
                 # or handle this message themselves; we only speak a prompt.
@@ -781,6 +852,8 @@ class WindowReplyApp:
                     pass
             self.post("已发送；已尝试恢复原窗口（如未恢复请 Alt+Tab）", "ok")
             self.last_action = "已发送"
+            self.awaiting_user = False
+            self.last_turn_key = ""
         except Exception as exc:  # noqa: BLE001
             self.post(f"发送失败：{exc}", "error")
 

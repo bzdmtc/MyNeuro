@@ -32,6 +32,24 @@ def _is_date(text: str) -> bool:
     return bool(DATE_RE.match(text.strip()))
 
 
+def _looks_garbled(text: str) -> bool:
+    """Catch OCR fragments such as "安 Q" or "□~" that are not messages.
+
+    Pure English messages (OK, hi) are still allowed; we only reject a single
+    Latin letter glued to Chinese text, or obvious toolbar glyphs.
+    """
+    t = (text or "").strip()
+    if not t:
+        return True
+    if "□" in t or "口" in t and "~" in t:
+        return True
+    if re.search(r"[\u4e00-\u9fff]\s*[A-Za-z](?:\s|$)", t):
+        return True
+    if re.search(r"[A-Za-z]\s*[\u4e00-\u9fff]", t) and len(t) <= 6:
+        return True
+    return False
+
+
 def parse_chat(image: Any) -> dict:
     """image: PIL image; returns other/self lines and metadata."""
     arr = np.array(image)
@@ -93,21 +111,26 @@ def parse_chat(image: Any) -> dict:
             side = "self"
         else:
             side = "unknown"
+        if _looks_garbled(text):
+            unknown.append(text)
+            continue
         if side == "other":
             other.append(text)
         elif side == "self":
             self_lines.append(text)
         else:
             unknown.append(text)
-        ordered.append({"text": text, "side": side, "y": it["y1"]})
+        ordered.append({"text": text, "side": side, "y": it["y1"], "score": float(it.get("score") or 0)})
 
     # Only messages after the last self bubble are pending replies. This avoids
     # replying to a whole old conversation just because it is visible.
     last_self_y = max((m["y"] for m in ordered if m["side"] == "self"), default=-1.0)
     if last_self_y >= 0:
-        pending = [m["text"] for m in ordered if m["side"] == "other" and m["y"] > last_self_y]
+        pending_items = [m for m in ordered if m["side"] == "other" and m["y"] > last_self_y]
     else:
-        pending = [m["text"] for m in ordered if m["side"] == "other"]
+        pending_items = [m for m in ordered if m["side"] == "other"]
+    pending = [m["text"] for m in pending_items]
+    pending_confidence = min((m["score"] for m in pending_items), default=0.0)
 
     def dedupe(xs):
         out = []
@@ -121,6 +144,8 @@ def parse_chat(image: Any) -> dict:
         "self_lines": dedupe(self_lines),
         "pending_lines": dedupe(pending),
         "unknown_lines": dedupe(unknown),
+        "garbled_lines": dedupe(unknown),
+        "pending_confidence": round(pending_confidence, 3),
         "latest_date": dates[-1]["text"] if dates else "",
         "last_date_y": last_date_y,
         "last_self_y": last_self_y,
