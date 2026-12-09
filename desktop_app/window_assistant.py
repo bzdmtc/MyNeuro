@@ -39,6 +39,7 @@ sys.path.insert(0, str(WEB_DIR))
 try:
     import window_capture
     from chat_parser import parse_chat
+    from chat_layout import detect_app, prepare_chat_image
 except Exception as exc:  # noqa: BLE001
     raise SystemExit(f"无法加载 web 模块：{exc}")
 
@@ -83,6 +84,10 @@ class WindowReplyApp:
         self.csrf = ""
         self.sources = []
         self.selected = None
+        self.app = "unknown"
+        self.app_mode = "unknown"
+        self.layout_meta = {}
+        self.layout_warned = False
         self.stop_event = threading.Event()
         self.capture_thread = None
         self.grabber = None
@@ -433,6 +438,15 @@ class WindowReplyApp:
                         self.roi = tuple(vals)
                 except Exception:
                     pass
+            self.refresh_app_profile()
+
+    def refresh_app_profile(self) -> None:
+        if not self.selected:
+            self.app, self.app_mode = "unknown", "unknown"
+            return
+        self.app, self.app_mode = detect_app(
+            self.selected.get("process", ""), self.selected.get("title", "")
+        )
 
     def on_source(self, _event=None) -> None:
         idx = self.source_box.current()
@@ -447,6 +461,7 @@ class WindowReplyApp:
                         self.roi = tuple(vals)
                 except Exception:
                     pass
+            self.refresh_app_profile()
             self.baseline_done = False
             self.last_image = None
             self.last_lines = []
@@ -455,7 +470,10 @@ class WindowReplyApp:
             self.last_turn_key = ""
             self.last_uncertain_key = ""
             self.last_lines_display = ""
-            self.status.config(text=f"已选择：{self.selected['title']}；点「开始跟随」", fg=MUTED)
+            self.layout_warned = False
+            app_label = {"qq": "QQ", "wechat": "微信"}.get(self.app, "未知应用")
+            mode_label = {"standalone": "独立窗口", "main": "主窗口"}.get(self.app_mode, "未知布局")
+            self.status.config(text=f"已选择：{self.selected['title']}（{app_label} · {mode_label}）；点「开始跟随」", fg=MUTED)
 
     def _roi_key(self) -> str:
         if not self.selected:
@@ -557,6 +575,7 @@ class WindowReplyApp:
         self.last_turn_key = ""
         self.last_uncertain_key = ""
         self.last_lines_display = ""
+        self.layout_warned = False
         self.capture_thread = threading.Thread(target=self.capture_loop, daemon=True, name="window-follow")
         self.capture_thread.start()
         self.follow_btn.config(text="停止跟随", bg="#b42318")
@@ -573,6 +592,13 @@ class WindowReplyApp:
                         raise RuntimeError("窗口不可读（最小化/已关闭）")
                     img, _info = got
                 img = self.apply_roi(img)
+                if self.app_mode == "main" and not self.roi:
+                    if not self.layout_warned:
+                        self.layout_warned = True
+                        self.post("检测到主窗口：建议双击聊天开独立窗口，或先「框选聊天区」", "error")
+                    self.stop_event.wait(CAPTURE_INTERVAL)
+                    continue
+                img, self.layout_meta = prepare_chat_image(img, self.app, self.app_mode)
                 if self.last_image is not None and not self.image_changed(self.last_image, img):
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue

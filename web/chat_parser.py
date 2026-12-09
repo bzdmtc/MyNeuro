@@ -68,8 +68,9 @@ def parse_chat(image: Any) -> dict:
         # Low-confidence OCR is a common source of hallucinated context.
         if float(it.get("score") or 0) < 0.28:
             continue
-        cy = (it["y1"] + it["y2"]) / 2
-        if cy < h * 0.05 or cy > h * 0.92:
+        # The old 5%–92% band was a temporary patch. Viewport detection now
+        # happens before OCR; keep only the window-border guard here.
+        if it["y1"] < 1 or it["y2"] > (h - 1):
             continue
         # QQ's bottom toolbar produces things like "□~" / "Q"; do not feed
         # those glyphs into the conversation.

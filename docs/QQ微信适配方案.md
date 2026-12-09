@@ -119,6 +119,15 @@ class ChatAdapter:
 
 固定 5%–92% 只能作为最后兜底，不能作为主方案。
 
+当前已落地：
+
+- `web/chat_layout.py`：
+  - 根据进程/标题区分 QQ、微信，以及 `standalone/main`；
+  - 在独立窗口中用横向分隔线检测标题栏下沿和输入框上沿；
+  - 返回 `anchors` / `roi` / `main-window` / `full-window` 来源与置信度。
+- `web/chat_parser.py` 已移除 5%–92% 主过滤，只保留窗口边界和文本质量检查。
+- 主窗口暂不猜聊天区：要求用户框选，或后续通过 UIA/视觉模型定位。
+
 ## 5. 视觉模型兜底
 
 只在以下情况调用：
