@@ -2,6 +2,7 @@
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
   const state = { me: null, monitor: null, users: [], feedback: [], audit: [] };
+  let perms = new Set();
 
   const csrf = () => {
     const row = document.cookie.split("; ").find((x) => x.startsWith("zlr_csrf="));
@@ -118,15 +119,17 @@
       if (f.status !== "resolved") {
         const btn = document.createElement("button");
         btn.className = "quiet";
-        btn.textContent = "标记已处理";
+        btn.textContent = "回复并处理";
         btn.addEventListener("click", async () => {
+          const reply = prompt("给用户的回复（可留空）", f.admin_reply || "收到，我们会处理。");
+          if (reply === null) return;
           try {
             await api(`/api/feedback/${f.id}`, {
               method: "PATCH",
               headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
-              body: JSON.stringify({ status: "resolved" }),
+              body: JSON.stringify({ status: "resolved", admin_reply: reply }),
             });
-            toast("已标记已处理");
+            toast("已回复并标记处理");
             await loadFeedback();
             await loadMonitor();
           } catch (_) { toast("操作失败"); }
@@ -264,10 +267,29 @@
   (async () => {
     try {
       const me = await api("/api/auth/me");
-      if (!me.user || me.user.role !== "admin") { location.replace("/console"); return; }
+      const permissions = new Set(me.user && me.user.permissions || []);
+      if (![...permissions].some((p) => p.startsWith("admin."))) { location.replace("/console"); return; }
+      perms = permissions;
       state.me = me.user;
       $("#who").textContent = me.user.display_name || me.user.username;
-      await Promise.all([loadMonitor(), loadFeedback(), loadUsers(), loadAudit()]);
+      const roleLabel = document.querySelector(".role-pill");
+      if (roleLabel) roleLabel.textContent = me.user.role === "admin" ? "ADMIN" : "OPERATOR";
+      if (!perms.has("admin.users")) {
+        document.querySelector('[data-view="users"]').hidden = true;
+        $("#createUserForm").hidden = true;
+      }
+      if (!perms.has("admin.feedback")) document.querySelector('[data-view="feedback"]').hidden = true;
+      if (!perms.has("admin.settings")) {
+        document.querySelector('[data-view="monitor"]').hidden = true;
+        $("#startStack").hidden = true;
+      }
+      if (!perms.has("admin.audit")) document.querySelector('[data-view="audit"]').hidden = true;
+      await Promise.all([
+        perms.has("admin.settings") ? loadMonitor() : Promise.resolve(),
+        perms.has("admin.feedback") ? loadFeedback() : Promise.resolve(),
+        perms.has("admin.users") ? loadUsers() : Promise.resolve(),
+        perms.has("admin.audit") ? loadAudit() : Promise.resolve(),
+      ]);
       const hash = location.hash.replace("#", "");
       if (["users", "feedback", "monitor", "audit"].includes(hash)) switchView(hash);
       setInterval(loadMonitor, 5000);

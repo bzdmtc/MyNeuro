@@ -626,8 +626,8 @@ def admin_monitor(user=Depends(require_perm("admin.settings")), db=Depends(get_d
     }
 
 
-@app.post("/api/admin/stack/start")
-def admin_stack_start(request: Request, user=Depends(require_perm("admin.settings"))):
+@app.post("/api/stack/start")
+def stack_start(request: Request, user=Depends(require_perm("chat.use"))):
     local_only(request)
     snap = monitor_snapshot()
     if all(x["ok"] for x in snap["services"]):
@@ -641,6 +641,12 @@ def admin_stack_start(request: Request, user=Depends(require_perm("admin.setting
         creationflags=0x08000000,
     )
     return {"ok": True, "already_running": False, "message": "启动任务已提交，通常需要 30–90 秒"}
+
+
+@app.post("/api/admin/stack/start")
+def admin_stack_start(request: Request, user=Depends(require_perm("admin.settings"))):
+    return stack_start(request, user)
+
 
 
 @app.post("/api/feedback")
@@ -675,17 +681,17 @@ def feedback_create(body: FeedbackIn, user=Depends(require_perm("chat.use")), db
 @app.get("/api/feedback")
 def feedback_list(user=Depends(require_perm("chat.use")), db=Depends(get_db)):
     from sqlalchemy import select as _select
+    codes = {p.code for p in (user.role.permissions if user.role else [])}
+    can_manage = "admin.feedback" in codes
     q = _select(Feedback).order_by(Feedback.created_at.desc())
-    if user.role.code != "admin":
+    if not can_manage:
         q = q.where(Feedback.user_id == user.id)
     rows = db.scalars(q.limit(200)).all()
-    return {"feedback": [_feedback_row(r) for r in rows], "is_admin": user.role.code == "admin"}
+    return {"feedback": [_feedback_row(r) for r in rows], "is_admin": can_manage}
 
 
 @app.patch("/api/feedback/{fid}")
-def feedback_patch(fid: int, body: FeedbackPatch, user=Depends(require_perm("chat.use")), db=Depends(get_db)):
-    if user.role.code != "admin":
-        raise HTTPException(status_code=403, detail="admin only")
+def feedback_patch(fid: int, body: FeedbackPatch, user=Depends(require_perm("admin.feedback")), db=Depends(get_db)):
     row = db.get(Feedback, fid)
     if not row:
         raise HTTPException(status_code=404, detail="feedback not found")
@@ -1327,7 +1333,8 @@ def admin_page(request: Request, db=Depends(get_db)):
         return RedirectResponse("/login", status_code=302)
     if user.must_change_password:
         return RedirectResponse("/account?change=1", status_code=302)
-    if "admin.users" not in {p.code for p in user.role.permissions}:
+    codes = {p.code for p in (user.role.permissions if user.role else [])}
+    if not any(code.startswith("admin.") for code in codes):
         return RedirectResponse("/console", status_code=302)
     return FileResponse(WEB / "static" / "admin_console.html", headers={"Cache-Control": "no-store"})
 

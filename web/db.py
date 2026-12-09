@@ -189,8 +189,10 @@ DEFAULT_PERMISSIONS = {
 
 ROLE_PERMISSIONS = {
     "user": ["chat.use", "coach.use", "pet.use", "profile.edit"],
+    "support": ["chat.use", "coach.use", "pet.use", "profile.edit", "admin.feedback", "admin.audit", "admin.settings"],
     "admin": list(DEFAULT_PERMISSIONS.keys()),
 }
+ROLE_NAMES = {"admin": "管理员", "support": "运营/客服", "user": "普通用户"}
 
 
 def get_db():
@@ -224,7 +226,7 @@ def init_db() -> None:
         for role_code, codes in ROLE_PERMISSIONS.items():
             role = db.scalar(select(Role).where(Role.code == role_code))
             if not role:
-                role = Role(code=role_code, name="管理员" if role_code == "admin" else "普通用户")
+                role = Role(code=role_code, name=ROLE_NAMES.get(role_code, role_code))
                 db.add(role)
                 db.flush()
             role.permissions = [perms[c] for c in codes]

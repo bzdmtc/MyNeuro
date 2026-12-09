@@ -74,6 +74,12 @@
       ? (state.assistant.info.state === "following" ? "正在跟随窗口" : "桌面端在线，等待选择窗口源")
       : "请先启动窗口助手（登录后保持运行）";
     $("#desktopHint").style.color = "";
+    const stackBtn = $("#startStackUser");
+    if (stackBtn) {
+      const healthy = (state.healthServices || []).length > 0 && state.healthServices.every((s) => s.ok);
+      stackBtn.textContent = healthy ? "服务已运行" : "启动服务";
+      stackBtn.disabled = healthy;
+    }
   };
 
   const renderRecent = () => {
@@ -294,7 +300,8 @@
       $("#who").textContent = state.me.display_name || state.me.username;
       $("#role").textContent = state.me.role === "admin" ? "ADMIN" : "PRIVATE BETA";
       $("#avatar").textContent = (state.me.display_name || state.me.username || "零").slice(0, 1);
-      if (state.me.role !== "admin") {
+      const admin = (state.me.permissions || []).some((p) => p.startsWith("admin."));
+      if (!admin) {
         $("#adminCard").hidden = true;
         $("#adminNav").hidden = true;
       }
@@ -382,6 +389,20 @@
   $("#refresh").addEventListener("click", () => { load().then(() => toast("已刷新")); });
   $("#settingsRefresh").addEventListener("click", () => { load().then(() => toast("状态已刷新")); });
   $("#settingsCopyLaunch").addEventListener("click", copyLaunch);
+  $("#startStackUser").addEventListener("click", async () => {
+    const button = $("#startStackUser");
+    button.disabled = true;
+    button.textContent = "启动中…";
+    try {
+      const d = await api("/api/stack/start", { method: "POST", headers: { "X-CSRF-Token": csrf() } });
+      toast(d.message || "启动任务已提交");
+      setTimeout(() => { load(); button.textContent = "启动服务"; button.disabled = false; }, 5000);
+    } catch (_) {
+      toast("启动失败，请查看本机日志或使用启动脚本");
+      button.textContent = "启动服务";
+      button.disabled = false;
+    }
+  });
   $("#copyInline").addEventListener("click", copyLaunch);
   $("#copyReply").addEventListener("click", async () => {
     const text = ((state.assistant && state.assistant.info && state.assistant.info.reply) || "").trim();
