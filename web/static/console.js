@@ -76,9 +76,8 @@
     $("#desktopHint").style.color = "";
     const stackBtn = $("#startStackUser");
     if (stackBtn) {
-      const healthy = (state.healthServices || []).length > 0 && state.healthServices.every((s) => s.ok);
-      stackBtn.textContent = healthy ? "服务已运行" : "启动服务";
-      stackBtn.disabled = healthy;
+      stackBtn.textContent = "启动小零";
+      stackBtn.disabled = false;
     }
   };
 
@@ -398,6 +397,20 @@
   $("#refresh").addEventListener("click", () => { load().then(() => toast("已刷新")); });
   $("#settingsRefresh").addEventListener("click", () => { load().then(() => toast("状态已刷新")); });
   $("#settingsCopyLaunch").addEventListener("click", copyLaunch);
+  $("#openDesktop").addEventListener("click", async () => {
+    const button = $("#openDesktop");
+    button.disabled = true;
+    button.textContent = "打开中…";
+    try {
+      const d = await api("/api/desktop/start", { method: "POST", headers: { "X-CSRF-Token": csrf() } });
+      toast(d.message || "桌面窗口已启动");
+    } catch (_) {
+      toast("桌面窗口启动失败，请查看 course/logs/desktop-hud.log");
+    } finally {
+      button.disabled = false;
+      button.textContent = "打开窗口";
+    }
+  });
   $("#startStackUser").addEventListener("click", async () => {
     const button = $("#startStackUser");
     button.disabled = true;
@@ -407,7 +420,7 @@
       toast(job.message || "启动任务已提交");
       const poll = async (attempt = 0) => {
         if (attempt > 60) {
-          button.textContent = "启动服务";
+          button.textContent = "启动小零";
           button.disabled = false;
           toast("启动超时，请查看本机日志");
           return;
@@ -426,7 +439,7 @@
         }
         if (d.status === "failed") {
           toast(d.message || "启动失败，请查看日志");
-          button.textContent = "启动服务";
+          button.textContent = "启动小零";
           button.disabled = false;
           return;
         }
@@ -435,7 +448,7 @@
       poll();
     } catch (_) {
       toast("启动失败，请查看本机日志或使用启动脚本");
-      button.textContent = "启动服务";
+      button.textContent = "启动小零";
       button.disabled = false;
     }
   });

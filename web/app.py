@@ -33,6 +33,7 @@ from cache import CACHE
 from coach import coach
 from monitor import snapshot as monitor_snapshot
 from stack_manager import get_job as get_stack_job, start_stack
+from desktop_launcher import start_desktop
 from db import AuthSession, Conversation, Feedback, Message, PetSetting, ReplyEvent, SessionLocal, User, get_db, init_db, utcnow
 from routes_admin import router as admin_router
 from security import SESSION_COOKIE, token_hash
@@ -678,6 +679,18 @@ def stack_job(job_id: str, user=Depends(require_perm("chat.use"))):
     if not job:
         raise HTTPException(status_code=404, detail="job not found")
     return job
+
+
+@app.post("/api/desktop/start")
+def desktop_start(request: Request, user=Depends(require_perm("chat.use"))):
+    local_only(request)
+    return start_desktop()
+
+
+@app.post("/api/admin/desktop/start")
+def admin_desktop_start(request: Request, user=Depends(require_perm("admin.settings"))):
+    local_only(request)
+    return start_desktop()
 
 
 @app.post("/api/admin/stack/start")

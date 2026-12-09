@@ -273,6 +273,16 @@
     }
   });
   $("#copyLaunch").addEventListener("click", copyLaunch);
+  $("#openDesktopAdmin").addEventListener("click", async () => {
+    const button = $("#openDesktopAdmin");
+    button.disabled = true;
+    try {
+      const d = await api("/api/admin/desktop/start", { method: "POST", headers: { "X-CSRF-Token": csrf() } });
+      toast(d.message || "桌面窗口已启动");
+      $("#stackMessage").textContent = d.message || "桌面窗口已启动";
+    } catch (_) { toast("桌面窗口启动失败"); }
+    finally { button.disabled = false; }
+  });
   $("#refreshMonitor").addEventListener("click", () => loadMonitor().then(() => toast("已刷新")));
   $("#themeToggle").addEventListener("click", () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
   $("#logout").addEventListener("click", async () => {

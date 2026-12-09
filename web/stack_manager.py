@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from monitor import snapshot
+from desktop_launcher import start_desktop
 
 ROOT = Path(__file__).resolve().parents[1]
 JOBS: dict[str, dict] = {}
@@ -29,6 +30,7 @@ def _new_steps() -> list[dict]:
         {"key": "preflight", "label": "检查运行环境", "status": "running"},
         {"key": "services", "label": "启动模型服务", "status": "pending"},
         {"key": "web", "label": "等待 Web 就绪", "status": "pending"},
+        {"key": "desktop", "label": "打开桌面窗口", "status": "pending"},
         {"key": "ready", "label": "完成", "status": "pending"},
     ]
 
@@ -65,8 +67,12 @@ def start_stack() -> dict:
             "started_at": _now(), "ended_at": _now(), "started_ts": time.time(),
             "ended_ts": time.time(), "steps": _new_steps(), "pid": None,
         }
-        for step in job["steps"]:
-            step["status"] = "done"
+        for idx in (0, 1, 2):
+            job["steps"][idx]["status"] = "done"
+        desktop = start_desktop()
+        job["steps"][3]["status"] = "done" if desktop.get("ok") else "failed"
+        job["steps"][4]["status"] = "done"
+        job["message"] = desktop.get("message") or "服务已就绪"
         with LOCK:
             JOBS[jid] = job
         return dict(job)
@@ -117,9 +123,11 @@ def _run(jid: str) -> None:
             if len(done_services) == len(services):
                 job["steps"][1]["status"] = "done"
                 job["steps"][2]["status"] = "done"
-                job["steps"][3]["status"] = "done"
+                desktop = start_desktop()
+                job["steps"][3]["status"] = "done" if desktop.get("ok") else "failed"
+                job["steps"][4]["status"] = "done"
                 job["status"] = "ready"
-                job["message"] = "全部服务已就绪"
+                job["message"] = desktop.get("message") or "全部服务已就绪"
                 job["ended_at"] = _now()
                 job["ended_ts"] = time.time()
                 return
