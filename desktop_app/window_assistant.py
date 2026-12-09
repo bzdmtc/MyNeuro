@@ -52,22 +52,24 @@ VOICE = os.environ.get("ZLR_TTS_VOICE", "zh-CN-YunxiNeural")
 ROI_ENV = os.environ.get("ZLR_ROI", "").strip()
 CAPTURE_INTERVAL = float(os.environ.get("ZLR_CAPTURE_INTERVAL", "2.0"))
 DIFF_THRESHOLD = float(os.environ.get("ZLR_DIFF_THRESHOLD", "2.0"))
-BG = "#0b0c0e"
-PANEL = "#17181c"
-TEXT = "#f3f0e9"
-MUTED = "#96938c"
-DIM = "#6d6b67"
-ACCENT = "#ff5a4d"
-GOLD = "#ffb07c"
-GREEN = "#71d9a1"
+BG = "#f4f4f1"
+PANEL = "#ffffff"
+PANEL_2 = "#f7f7f4"
+TEXT = "#1c1c1a"
+MUTED = "#62625e"
+DIM = "#85857f"
+ACCENT = "#2563eb"
+GOLD = "#a86428"
+GREEN = "#17803d"
+LINE = "#e4e4df"
 
 
 class WindowReplyApp:
     def __init__(self) -> None:
         self.root = tk.Tk()
-        self.root.title("小零 · 窗口回复助手")
-        self.root.geometry("720x680")
-        self.root.minsize(680, 620)
+        self.root.title("小零 · 回复台")
+        self.root.geometry("780x740")
+        self.root.minsize(700, 660)
         self.root.configure(bg=BG)
         self.root.attributes("-topmost", True)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
@@ -116,87 +118,86 @@ class WindowReplyApp:
 
     # ---------- UI ----------
     def _build_ui(self) -> None:
-        top = tk.Frame(self.root, bg=BG)
-        top.pack(fill="x", padx=24, pady=(20, 10))
-        tk.Label(top, text="零", bg=BG, fg=ACCENT, font=("Cambria", 26, "bold")).pack(side="left")
-        brand = tk.Frame(top, bg=BG)
+        self.root.configure(bg=BG)
+        header = tk.Frame(self.root, bg=BG)
+        header.pack(fill="x", padx=24, pady=(18, 12))
+        mark = tk.Label(header, text="零", bg=ACCENT, fg="#ffffff", width=2, height=1,
+                        font=("Microsoft YaHei", 18, "bold"))
+        mark.pack(side="left")
+        brand = tk.Frame(header, bg=BG)
         brand.pack(side="left", padx=(10, 0))
-        tk.Label(brand, text="窗口回复助手", bg=BG, fg=TEXT,
+        tk.Label(brand, text="回复台", bg=BG, fg=TEXT,
                  font=("Microsoft YaHei", 16, "bold")).pack(anchor="w")
-        tk.Label(brand, text="WINDOW COMPANION", bg=BG, fg=DIM,
+        tk.Label(brand, text="WINDOW ASSISTANT", bg=BG, fg=DIM,
                  font=("Consolas", 8)).pack(anchor="w")
-        tk.Button(top, text="退出", command=self.logout, bg=BG, fg=DIM,
-                  relief="flat", bd=0, font=("Microsoft YaHei", 8)).pack(side="right", padx=(8, 0))
-        self.login_label = tk.Label(top, text="未登录", bg=BG, fg=MUTED, font=("Microsoft YaHei", 9))
+        tk.Button(header, text="退出", command=self.logout, bg=BG, fg=DIM,
+                  activebackground=BG, activeforeground=TEXT, relief="flat", bd=0,
+                  font=("Microsoft YaHei", 8)).pack(side="right", padx=(8, 0))
+        self.login_label = tk.Label(header, text="未登录", bg=BG, fg=MUTED,
+                                    font=("Microsoft YaHei", 9))
         self.login_label.pack(side="right")
 
-        src = tk.Frame(self.root, bg=PANEL, highlightthickness=1, highlightbackground="#2d2e35")
+        src = tk.Frame(self.root, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
         src.pack(fill="x", padx=24, pady=(0, 8))
-        tk.Label(src, text="窗口源", bg=PANEL, fg=GOLD, font=("Microsoft YaHei", 9, "bold")).pack(side="left", padx=(14, 8))
+        tk.Label(src, text="窗口", bg=PANEL, fg=MUTED,
+                 font=("Microsoft YaHei", 9)).pack(side="left", padx=(14, 8))
         self.source_var = tk.StringVar()
-        self.source_box = ttk.Combobox(src, textvariable=self.source_var, state="readonly", width=40)
+        self.source_box = ttk.Combobox(src, textvariable=self.source_var, state="readonly", width=38)
         self.source_box.pack(side="left", fill="x", expand=True, padx=4, pady=9)
         self.source_box.bind("<<ComboboxSelected>>", self.on_source)
-        tk.Button(src, text="刷新", command=self.load_sources, bg="#24252a", fg=TEXT,
-                  relief="flat", bd=0, padx=10, pady=5).pack(side="left", padx=3)
+        tk.Button(src, text="刷新", command=self.load_sources, bg=PANEL_2, fg=TEXT,
+                  activebackground="#ecece7", relief="flat", bd=0, padx=10, pady=5).pack(side="left", padx=3)
         self.follow_btn = tk.Button(src, text="开始跟随", command=self.toggle_follow, bg=ACCENT, fg="#fff",
-                                    relief="flat", bd=0, padx=10, pady=5)
+                                    activebackground="#1d4ed8", relief="flat", bd=0, padx=12, pady=5)
         self.follow_btn.pack(side="left", padx=(3, 8))
-        tk.Button(src, text="框选聊天区", command=self.pick_roi, bg="#24252a", fg=TEXT,
-                  relief="flat", bd=0, padx=10, pady=5).pack(side="left", padx=(0, 10))
+        tk.Button(src, text="框选聊天区", command=self.pick_roi, bg=PANEL_2, fg=TEXT,
+                  activebackground="#ecece7", relief="flat", bd=0, padx=10, pady=5).pack(side="left", padx=(0, 10))
 
         self.status = tk.Label(self.root, text="选择一个窗口源，然后开始跟随（窗口不能最小化）",
                                bg=BG, fg=MUTED, anchor="w", font=("Microsoft YaHei", 9))
-        self.status.pack(fill="x", padx=24, pady=(0, 6))
+        self.status.pack(fill="x", padx=24, pady=(0, 8))
 
-        context = tk.Frame(self.root, bg=PANEL, highlightthickness=1, highlightbackground="#2d2e35")
-        context.pack(fill="x", padx=24, pady=(0, 8))
-        tk.Label(context, text="对方刚说", bg=PANEL, fg=GOLD,
-                 font=("Microsoft YaHei", 9, "bold")).pack(anchor="w", padx=14, pady=(10, 2))
+        context = tk.Frame(self.root, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
+        context.pack(fill="x", padx=24, pady=(0, 10))
+        tk.Label(context, text="对方说", bg=PANEL, fg=ACCENT,
+                 font=("Microsoft YaHei", 9, "bold")).pack(anchor="w", padx=16, pady=(12, 2))
         self.latest = tk.Label(context, text="等待识别到新的对方消息…", bg=PANEL, fg=TEXT,
-                               anchor="w", justify="left", wraplength=640,
-                               font=("Microsoft YaHei", 12))
-        self.latest.pack(fill="x", padx=14, pady=(0, 12))
+                               anchor="w", justify="left", wraplength=660,
+                               font=("Microsoft YaHei", 17, "bold"))
+        self.latest.pack(fill="x", padx=16, pady=(0, 14))
 
-        contact_row = tk.Frame(self.root, bg=BG)
-        contact_row.pack(fill="x", padx=24, pady=(0, 8))
-        tk.Label(contact_row, text="对方称呼", bg=BG, fg=MUTED,
-                 font=("Microsoft YaHei", 9)).pack(side="left")
-        tk.Entry(contact_row, textvariable=self.contact_var, bg=PANEL, fg=TEXT,
-                 insertbackground=TEXT, relief="flat", bd=5, width=18,
-                 font=("Microsoft YaHei", 10)).pack(side="left", padx=8)
-        tk.Label(contact_row, text="用于语音播报", bg=BG, fg=DIM,
-                 font=("Microsoft YaHei", 8)).pack(side="left")
-
-        card = tk.Frame(self.root, bg=PANEL, highlightthickness=1, highlightbackground="#3a2b2b")
-        card.pack(fill="both", expand=True, padx=24, pady=(2, 12))
+        card = tk.Frame(self.root, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
+        card.pack(fill="both", expand=True, padx=24, pady=(0, 10))
         head = tk.Frame(card, bg=PANEL)
-        head.pack(fill="x", padx=14, pady=(12, 4))
+        head.pack(fill="x", padx=16, pady=(12, 4))
         self.reply_title = tk.Label(head, text="建议回复", bg=PANEL, fg=TEXT,
                                     font=("Microsoft YaHei", 10, "bold"))
         self.reply_title.pack(side="left")
-        tk.Label(head, text=f"{CONFIRM_HOTKEY} 发送", bg="#2b2020", fg=GOLD,
-                 font=("Consolas", 9)).pack(side="right")
+        tk.Label(head, text=f"{CONFIRM_HOTKEY} 发送", bg=PANEL_2, fg=MUTED,
+                 font=("Consolas", 8)).pack(side="right")
         self.style_label = tk.Label(head, text="", bg=PANEL, fg=MUTED, font=("Microsoft YaHei", 8))
         self.style_label.pack(side="right", padx=8)
         self.reply_label = tk.Label(card, text="等待新消息…", bg=PANEL, fg=TEXT, anchor="nw", justify="left",
-                                    wraplength=640, font=("Microsoft YaHei", 14))
-        self.reply_label.pack(fill="both", expand=True, padx=14, pady=(2, 18))
+                                    wraplength=660, font=("Microsoft YaHei", 19, "bold"))
+        self.reply_label.pack(fill="both", expand=True, padx=16, pady=(4, 16))
         for widget in (card, head, self.reply_label):
             widget.bind("<Button-1>", lambda _e: self.copy_index(0))
 
         foot = tk.Frame(self.root, bg=BG)
         foot.pack(fill="x", padx=24, pady=(0, 16))
-        tk.Checkbutton(foot, text="语音播报", variable=self.voice_var, bg=BG, fg=MUTED,
+        tk.Label(foot, text="对方称呼", bg=BG, fg=MUTED,
+                 font=("Microsoft YaHei", 9)).pack(side="left")
+        tk.Entry(foot, textvariable=self.contact_var, bg=PANEL, fg=TEXT,
+                 insertbackground=TEXT, relief="flat", bd=4, width=14,
+                 font=("Microsoft YaHei", 9)).pack(side="left", padx=(6, 12))
+        tk.Checkbutton(foot, text="语音", variable=self.voice_var, bg=BG, fg=MUTED,
                        activebackground=BG, activeforeground=TEXT, selectcolor=PANEL,
                        font=("Microsoft YaHei", 8), bd=0, highlightthickness=0).pack(side="left")
-        tk.Label(foot, text="  ·  自动复制  ", bg=BG, fg=DIM,
-                 font=("Microsoft YaHei", 8)).pack(side="left")
-        tk.Button(foot, text="保存样本", command=self.save_sample, bg="#24252a", fg=MUTED,
+        tk.Button(foot, text="保存样本", command=self.save_sample, bg=PANEL_2, fg=MUTED,
                   relief="flat", bd=0, padx=9, pady=5).pack(side="right", padx=6)
-        self.send_btn = tk.Button(foot, text=f"发送（{CONFIRM_HOTKEY}）", command=self.send_current,
-                                  bg="#5a2b2b", fg=TEXT if CONFIRM_SEND else MUTED,
-                                  relief="flat", bd=0, padx=12, pady=5,
+        self.send_btn = tk.Button(foot, text=f"确认发送（{CONFIRM_HOTKEY}）", command=self.send_current,
+                                  bg=ACCENT, fg="#fff" if CONFIRM_SEND else MUTED,
+                                  activebackground="#1d4ed8", relief="flat", bd=0, padx=14, pady=7,
                                   state="normal" if CONFIRM_SEND else "disabled")
         self.send_btn.pack(side="right")
 
@@ -211,15 +212,18 @@ class WindowReplyApp:
     def _build_login(self) -> None:
         self.login_frame = tk.Frame(self.root, bg=BG)
         self.login_frame.place(relx=0, rely=0, relwidth=1, relheight=1)
-        card = tk.Frame(self.login_frame, bg=PANEL, highlightthickness=1, highlightbackground="#2d2e35")
-        card.place(relx=0.5, rely=0.5, anchor="center", width=430, height=520)
-        tk.Label(card, text="零", bg=PANEL, fg=ACCENT, font=("Cambria", 34, "bold")).pack(anchor="w", padx=30, pady=(28, 0))
-        tk.Label(card, text="窗口回复助手", bg=PANEL, fg=TEXT, font=("Microsoft YaHei", 20, "bold")).pack(anchor="w", padx=30)
+        card = tk.Frame(self.login_frame, bg=PANEL, highlightthickness=1, highlightbackground=LINE)
+        card.place(relx=0.5, rely=0.5, anchor="center", width=440, height=555)
+        tk.Label(card, text="零", bg=ACCENT, fg="#ffffff", width=2, height=1,
+                 font=("Microsoft YaHei", 24, "bold")).pack(anchor="w", padx=30, pady=(28, 10))
+        tk.Label(card, text="登录回复台", bg=PANEL, fg=TEXT,
+                 font=("Microsoft YaHei", 21, "bold")).pack(anchor="w", padx=30)
         tk.Label(card, text="先登录，再选择要跟随的聊天窗口。", bg=PANEL, fg=MUTED,
-                 font=("Microsoft YaHei", 10)).pack(anchor="w", padx=30, pady=(4, 22))
+                 font=("Microsoft YaHei", 10)).pack(anchor="w", padx=30, pady=(4, 20))
         for label, key, show in (("服务地址", "server", ""), ("账号", "user", ""), ("密码", "password", "*")):
-            tk.Label(card, text=label, bg=PANEL, fg=MUTED, font=("Microsoft YaHei", 9)).pack(anchor="w", padx=30)
-            ent = tk.Entry(card, bg=BG, fg=TEXT, insertbackground=TEXT, relief="flat", bd=6,
+            tk.Label(card, text=label, bg=PANEL, fg=MUTED,
+                     font=("Microsoft YaHei", 9)).pack(anchor="w", padx=30)
+            ent = tk.Entry(card, bg=PANEL_2, fg=TEXT, insertbackground=TEXT, relief="flat", bd=6,
                            show=show, font=("Microsoft YaHei", 11))
             ent.pack(fill="x", padx=30, pady=(3, 10))
             if key == "server":
@@ -230,12 +234,12 @@ class WindowReplyApp:
                 self.user_entry = ent
             else:
                 self.pass_entry = ent
-        self.login_error = tk.Label(card, text="", bg=PANEL, fg=ACCENT, font=("Microsoft YaHei", 9),
-                                    wraplength=350, justify="left")
+        self.login_error = tk.Label(card, text="", bg=PANEL, fg=ACCENT,
+                                    font=("Microsoft YaHei", 9), wraplength=360, justify="left")
         self.login_error.pack(anchor="w", padx=30, pady=(0, 8))
         tk.Button(card, text="登录", command=self.submit_login, bg=ACCENT, fg="#fff",
-                  relief="flat", bd=0, padx=14, pady=9,
-                  font=("Microsoft YaHei", 11, "bold")).pack(fill="x", padx=30, pady=(0, 8))
+                  activebackground="#1d4ed8", relief="flat", bd=0, padx=14, pady=10,
+                  font=("Microsoft YaHei", 11, "bold")).pack(fill="x", padx=30, pady=(0, 10))
         tk.Label(card, text="本地默认：admin / admin123（首次登录后请修改）", bg=PANEL, fg=DIM,
                  font=("Microsoft YaHei", 8)).pack(anchor="w", padx=30)
         self.pass_entry.bind("<Return>", lambda _e: self.submit_login())
@@ -329,7 +333,10 @@ class WindowReplyApp:
         self.suggestions = []
         self.mode = "chat"
         self.prompt = ""
-        self.reply_label.config(text="等待新消息…")
+        self.reply_title.config(text="建议回复")
+        self.reply_label.config(text="等待新消息…", fg=TEXT)
+        self.style_label.config(text="")
+        self.send_btn.config(state="normal" if CONFIRM_SEND else "disabled")
         self.login_label.config(text="未登录", fg=MUTED)
         self.show_login()
 
@@ -475,7 +482,7 @@ class WindowReplyApp:
         self.stop_event.clear()
         self.capture_thread = threading.Thread(target=self.capture_loop, daemon=True, name="window-follow")
         self.capture_thread.start()
-        self.follow_btn.config(text="停止跟随", bg="#3a2b2b")
+        self.follow_btn.config(text="停止跟随", bg="#b42318")
         self.status.config(text=f"跟随中：{self.selected['title']}（WGC/{'on' if self.use_wgc else 'fallback'}）", fg=GREEN)
 
     def capture_loop(self) -> None:
@@ -740,7 +747,7 @@ class WindowReplyApp:
                 item = self.ui_queue.get_nowait()
                 kind = item[0]
                 if kind == "status":
-                    self.status.config(text=item[1], fg={"error": ACCENT, "ok": "#71d9a1", "muted": MUTED}.get(item[2], MUTED))
+                    self.status.config(text=item[1], fg={"error": ACCENT, "ok": GREEN, "muted": MUTED}.get(item[2], MUTED))
                 elif kind == "latest":
                     self.latest.config(text=item[1] or "等待识别到新的对方消息…")
                 elif kind == "prompt":
