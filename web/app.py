@@ -1291,6 +1291,9 @@ def index(request: Request, db=Depends(get_db)):
         return RedirectResponse("/login", status_code=302)
     if user.must_change_password:
         return RedirectResponse("/account?change=1", status_code=302)
+    codes = {p.code for p in (user.role.permissions if user.role else [])}
+    if any(code.startswith("admin.") for code in codes):
+        return RedirectResponse("/admin", status_code=302)
     return FileResponse(WEB / "static" / "console.html", headers={"Cache-Control": "no-store"})
 
 
@@ -1301,6 +1304,9 @@ def console_page(request: Request, db=Depends(get_db)):
         return RedirectResponse("/login", status_code=302)
     if user.must_change_password:
         return RedirectResponse("/account?change=1", status_code=302)
+    codes = {p.code for p in (user.role.permissions if user.role else [])}
+    if any(code.startswith("admin.") for code in codes):
+        return RedirectResponse("/admin", status_code=302)
     return FileResponse(WEB / "static" / "console.html", headers={"Cache-Control": "no-store"})
 
 

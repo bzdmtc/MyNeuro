@@ -298,13 +298,8 @@
   const render = () => {
     if (state.me) {
       $("#who").textContent = state.me.display_name || state.me.username;
-      $("#role").textContent = state.me.role === "admin" ? "ADMIN" : "PRIVATE BETA";
+      $("#role").textContent = state.me.role === "admin" ? "ADMIN" : "USER";
       $("#avatar").textContent = (state.me.display_name || state.me.username || "零").slice(0, 1);
-      const admin = (state.me.permissions || []).some((p) => p.startsWith("admin."));
-      if (!admin) {
-        $("#adminCard").hidden = true;
-        $("#adminNav").hidden = true;
-      }
     }
     renderCurrent();
     setLive();
