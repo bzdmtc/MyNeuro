@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小零 · 管理后台</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("zlr-theme")||"light";}catch(e){}</script>
+  <link rel="stylesheet" href="/static/admin_console.css?v=1">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-rail">
+      <a class="admin-brand" href="/admin"><span class="mark">零</span><span><b>管理后台</b><small>OPERATIONS</small></span></a>
+      <nav class="admin-nav" aria-label="管理导航">
+        <button class="active" data-view="overview">运营总览</button>
+        <button data-view="users">用户管理</button>
+        <button data-view="feedback">反馈</button>
+        <button data-view="monitor">服务监控</button>
+        <button data-view="audit">审计日志</button>
+      </nav>
+      <div class="admin-rail-foot">
+        <a href="/console">← 返回用户端</a>
+        <button id="themeToggle" class="link-button">切换主题</button>
+        <button id="logout" class="link-button">退出登录</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <header class="admin-top">
+        <div><span id="kicker">OPERATIONS</span><h1 id="pageTitle">运营总览</h1></div>
+        <div class="admin-user"><span id="who">—</span><span class="role-pill">ADMIN</span></div>
+      </header>
+
+      <section class="admin-view active" data-panel="overview">
+        <div class="stat-row">
+          <div class="stat"><span>用户</span><b id="userCount">—</b></div>
+          <div class="stat"><span>待处理反馈</span><b id="feedbackCount">—</b></div>
+          <div class="stat"><span>对话记录</span><b id="conversationCount">—</b></div>
+          <div class="stat"><span>服务健康</span><b id="healthyCount">—</b></div>
+        </div>
+
+        <div class="admin-grid">
+          <section class="admin-panel">
+            <div class="panel-head"><div><span class="kicker">MONITOR</span><h2>服务健康</h2></div><button class="quiet" id="refreshMonitor">刷新</button></div>
+            <div id="serviceGrid" class="service-grid"><div class="muted">正在检查服务…</div></div>
+          </section>
+          <section class="admin-panel">
+            <div class="panel-head"><div><span class="kicker">DESKTOP</span><h2>桌面助手</h2></div><span id="desktopBadge" class="badge">检查中</span></div>
+            <div class="desktop-line"><b id="desktopState">—</b><span id="desktopSeen">—</span></div>
+            <dl class="kv">
+              <div><dt>窗口源</dt><dd id="desktopSource">—</dd></div>
+              <div><dt>状态</dt><dd id="desktopMode">—</dd></div>
+              <div><dt>最近建议</dt><dd id="desktopReply">—</dd></div>
+            </dl>
+            <div class="start-row">
+              <button class="primary" id="startStack">一键启动全部服务</button>
+              <button class="quiet" id="copyLaunch">复制启动命令</button>
+            </div>
+            <p class="monitor-message" id="stackMessage">启动前请确认模型文件已安装。启动通常需要 30–90 秒。</p>
+          </section>
+        </div>
+
+        <section class="admin-panel">
+          <div class="panel-head"><div><span class="kicker">FEEDBACK</span><h2>最近反馈</h2></div><button class="quiet" data-goto="feedback">查看全部</button></div>
+          <div id="recentFeedback" class="feedback-list"><div class="muted">加载中…</div></div>
+        </section>
+      </section>
+
+      <section class="admin-view" data-panel="users">
+        <div class="view-head"><div><span class="kicker">USERS</span><h2>用户管理</h2><p>注册关闭；管理员开号、重置密码、停用账号。</p></div></div>
+        <form id="createUserForm" class="admin-panel inline-form">
+          <input id="newUsername" placeholder="用户名（3–32）" required>
+          <input id="newDisplay" placeholder="显示名">
+          <select id="newRole"><option value="user">普通用户</option><option value="admin">管理员</option></select>
+          <input id="newPassword" type="password" placeholder="初始密码（至少 8 位）" required>
+          <button class="primary" type="submit">创建用户</button>
+        </form>
+        <div class="admin-panel table-wrap"><table><thead><tr><th>用户</th><th>角色</th><th>状态</th><th>最近登录</th><th>操作</th></tr></thead><tbody id="userTable"></tbody></table></div>
+      </section>
+
+      <section class="admin-view" data-panel="feedback">
+        <div class="view-head"><div><span class="kicker">FEEDBACK</span><h2>反馈</h2><p>用户提交的体验建议、问题和识别错误。</p></div></div>
+        <div class="admin-panel" id="allFeedback"><div class="muted">加载中…</div></div>
+      </section>
+
+      <section class="admin-view" data-panel="monitor">
+        <div class="view-head"><div><span class="kicker">RUNTIME</span><h2>服务监控</h2><p>真实 HTTP 检查，不是静态演示。每 5 秒刷新一次。</p></div></div>
+        <div id="monitorGrid" class="service-grid large"><div class="muted">正在检查…</div></div>
+        <div class="admin-panel monitor-explain">
+          <b>如果服务没起来</b>
+          <p>先确认模型目录和依赖已安装；点击“一键启动”会调用本机 launch.ps1。首次启动可能 30–90 秒，期间状态会从红色变成绿色。</p>
+        </div>
+      </section>
+
+      <section class="admin-view" data-panel="audit">
+        <div class="view-head"><div><span class="kicker">AUDIT</span><h2>审计日志</h2><p>登录、管理操作和敏感动作。</p></div></div>
+        <div class="admin-panel table-wrap"><table><thead><tr><th>时间</th><th>用户</th><th>动作</th><th>目标</th><th>IP</th></tr></thead><tbody id="auditTable"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/static/admin_console.js?v=1"></script>
+</body>
+</html>

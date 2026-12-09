@@ -13,9 +13,12 @@
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
 
-  // 已登录直接回首页
-  fetch("/api/auth/me", { cache: "no-store" }).then((r) => {
-    if (r.ok) location.replace("/");
+  // 已登录直接回对应入口
+  fetch("/api/auth/me", { cache: "no-store" }).then(async (r) => {
+    if (r.ok) {
+      const d = await r.json().catch(() => ({}));
+      location.replace(d.user && d.user.role === "admin" ? "/admin" : "/console");
+    }
   }).catch(() => {});
 
   form.addEventListener("submit", async (e) => {
@@ -38,8 +41,10 @@
       }
       if (data.user && data.user.must_change_password) {
         location.replace("/account?change=1");
+      } else if (data.user && data.user.role === "admin") {
+        location.replace("/admin");
       } else {
-        location.replace("/");
+        location.replace("/console");
       }
     } catch (_) {
       err.textContent = "网络错误，请重试";

@@ -1,0 +1,35 @@
+/* Light surface for account / pet settings pages (console uses its own theme). */
+:root {
+  --bg: #f4f4f1;
+  --panel: #ffffff;
+  --panel-2: #f7f7f4;
+  --line: rgba(20,20,18,.10);
+  --line-strong: rgba(20,20,18,.18);
+  --text: #1c1c1a;
+  --muted: #62625e;
+  --muted-2: #85857f;
+  --brand: #2563eb;
+  --brand-2: #1d4ed8;
+  --brand-soft: rgba(37,99,235,.08);
+  --font: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --display: "Segoe UI Variable Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+body:not(.auth-body), body { background: var(--bg) !important; color: var(--text) !important; }
+.topbar { background: rgba(255,255,255,.92) !important; border-bottom: 1px solid var(--line) !important; }
+.topbar a, .topbar .muted, .page-kicker { color: var(--muted) !important; }
+.brand-link { color: var(--text) !important; }
+.logo { background: var(--brand) !important; color: #fff !important; }
+.page-intro h1, .head h1, .auth-card h2 { color: var(--text) !important; font-family: var(--display) !important; font-size: 28px !important; font-weight: 600 !important; }
+.page-intro p, .muted, .hint { color: var(--muted) !important; }
+.panel, .card { background: var(--panel) !important; border-color: var(--line) !important; box-shadow: none !important; }
+label { color: var(--muted) !important; }
+input, select, textarea { background: var(--panel-2) !important; color: var(--text) !important; border-color: var(--line) !important; }
+input:focus, select:focus, textarea:focus { border-color: var(--brand) !important; }
+button.full, .full { background: var(--brand) !important; color: #fff !important; }
+button.ghost, .ghost { background: var(--panel-2) !important; color: var(--text) !important; border-color: var(--line) !important; }
+a { color: var(--brand) !important; }
+.tabs { background: var(--panel-2) !important; border-color: var(--line) !important; }
+.tab { color: var(--muted) !important; }
+.tab.on { background: var(--brand-soft) !important; color: var(--brand) !important; }
+.table-wrap th { color: var(--muted) !important; }
+.table-wrap td { color: var(--muted) !important; border-color: var(--line) !important; }

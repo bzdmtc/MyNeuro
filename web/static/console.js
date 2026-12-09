@@ -8,7 +8,7 @@
     if (button) button.setAttribute("aria-label", theme === "dark" ? "切换日间模式" : "切换夜间模式");
   };
   applyTheme(document.documentElement.dataset.theme || "light");
-  const state = { me: null, status: null, coach: null, sources: [], conversations: [], pet: null, assistant: null, ledger: [], ledgerKey: "", feedback: [], isAdmin: false };
+  const state = { me: null, status: null, coach: null, sources: [], conversations: [], pet: null, assistant: null, healthServices: [], ledger: [], ledgerKey: "", feedback: [], isAdmin: false };
   const launch = "D:\\AI_Pri_Ass\\启动窗口助手.bat";
 
   const csrf = () => {
@@ -177,9 +177,18 @@
 
   const renderHealth = () => {
     const s = state.status || {};
-    const labels = { asr: "ASR", tts: "TTS", emotion: "情绪", web: "Web", cache: "缓存" };
     const row = $("#healthRow");
     row.replaceChildren();
+    if ((state.healthServices || []).length) {
+      state.healthServices.forEach((svc) => {
+        const item = document.createElement("span");
+        item.className = svc.ok ? "ok" : "bad";
+        item.textContent = `${svc.label} ${svc.ok ? `${svc.latency_ms} ms` : "离线"}`;
+        row.append(item);
+      });
+      return;
+    }
+    const labels = { asr: "ASR", tts: "TTS", emotion: "情绪", web: "Web", cache: "缓存" };
     Object.entries(labels).forEach(([key, label]) => {
       const item = document.createElement("span");
       const ok = key === "cache" ? true : health(key);
@@ -313,8 +322,9 @@
       api("/api/pet/config"),
       api("/api/assistant/status"),
       api("/api/feedback"),
+      api("/api/health/services"),
     ]);
-    const [me, status, coach, sources, conversations, pet, assistant, feedback] = results;
+    const [me, status, coach, sources, conversations, pet, assistant, feedback, healthServices] = results;
     if (me.status === "fulfilled") state.me = me.value.user;
     if (status.status === "fulfilled") state.status = status.value;
     if (coach.status === "fulfilled") state.coach = coach.value;
@@ -326,6 +336,7 @@
       state.feedback = feedback.value.feedback || [];
       state.isAdmin = Boolean(feedback.value.is_admin);
     }
+    if (healthServices.status === "fulfilled") state.healthServices = healthServices.value.services || [];
     render();
     const key = (state.conversations || []).map((c) => `${c.id}:${c.updated_at}`).join("|");
     if (key !== state.ledgerKey) {

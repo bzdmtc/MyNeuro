@@ -31,7 +31,8 @@ from api_config import load_api_config, mask_key, save_api_config
 from auth import get_current_user, optional_user, require_perm
 from cache import CACHE
 from coach import coach
-from db import AuthSession, Conversation, Feedback, Message, PetSetting, SessionLocal, get_db, init_db, utcnow
+from monitor import snapshot as monitor_snapshot
+from db import AuthSession, Conversation, Feedback, Message, PetSetting, SessionLocal, User, get_db, init_db, utcnow
 from routes_admin import router as admin_router
 from security import SESSION_COOKIE, token_hash
 from routes_auth import router as auth_router
@@ -558,6 +559,11 @@ def assistant_heartbeat(body: AssistantHeartbeatIn, user=Depends(require_perm("c
     return {"ok": True}
 
 
+@app.get("/api/health/services")
+def health_services(user=Depends(require_perm("chat.use"))):
+    return monitor_snapshot()
+
+
 @app.get("/api/assistant/status")
 def assistant_status(user=Depends(require_perm("chat.use"))):
     with ASSISTANT_LOCK:
@@ -588,6 +594,53 @@ def _feedback_row(row: Feedback) -> dict:
         "admin_reply": row.admin_reply,
         "created_at": row.created_at.isoformat(timespec="seconds") if row.created_at else "",
     }
+
+
+@app.get("/api/admin/monitor")
+def admin_monitor(user=Depends(require_perm("admin.settings")), db=Depends(get_db)):
+    snap = monitor_snapshot()
+    with ASSISTANT_LOCK:
+        assistant_last = ASSISTANT_LAST
+        assistant_info = dict(ASSISTANT_INFO)
+    assistant = {
+        "online": bool(assistant_last and time.time() - assistant_last < 12),
+        "last_seen": round(assistant_last, 3),
+        "info": assistant_info,
+    }
+    db_ok = False
+    try:
+        db.execute(text("SELECT 1"))
+        db_ok = True
+    except Exception:
+        pass
+    users = db.scalar(select(func.count()).select_from(User)) or 0
+    feedback_open = db.scalar(select(func.count()).select_from(Feedback).where(Feedback.status == "open")) or 0
+    conversations = db.scalar(select(func.count()).select_from(Conversation)) or 0
+    return {
+        "services": snap["services"], "checked_at": snap["checked_at"],
+        "db": "ok" if db_ok else "down",
+        "cache": CACHE.__class__.__name__,
+        "assistant": assistant,
+        "counts": {"users": users, "feedback_open": feedback_open, "conversations": conversations},
+        "stack": {"command": str(ROOT / "launch.ps1"), "can_start": True},
+    }
+
+
+@app.post("/api/admin/stack/start")
+def admin_stack_start(request: Request, user=Depends(require_perm("admin.settings"))):
+    local_only(request)
+    snap = monitor_snapshot()
+    if all(x["ok"] for x in snap["services"]):
+        return {"ok": True, "already_running": True, "message": "全部模型服务已在运行"}
+    script = ROOT / "launch.ps1"
+    if not script.is_file():
+        raise HTTPException(status_code=500, detail="launch.ps1 not found")
+    subprocess.Popen(
+        ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), "-NoBrowser", "-NoPet"],
+        cwd=str(ROOT),
+        creationflags=0x08000000,
+    )
+    return {"ok": True, "already_running": False, "message": "启动任务已提交，通常需要 30–90 秒"}
 
 
 @app.post("/api/feedback")
@@ -1275,8 +1328,8 @@ def admin_page(request: Request, db=Depends(get_db)):
     if user.must_change_password:
         return RedirectResponse("/account?change=1", status_code=302)
     if "admin.users" not in {p.code for p in user.role.permissions}:
-        return RedirectResponse("/account", status_code=302)
-    return FileResponse(WEB / "static" / "admin.html", headers={"Cache-Control": "no-store"})
+        return RedirectResponse("/console", status_code=302)
+    return FileResponse(WEB / "static" / "admin_console.html", headers={"Cache-Control": "no-store"})
 
 
 app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
