@@ -100,6 +100,7 @@ class WindowReplyApp:
         self.analysis_busy = False
         self.pending_analysis: str | None = None
         self.last_image = None
+        self.last_fallback = 0.0
         self.last_lines: list[str] = []
         self.baseline_done = False
         self.suggestions: list[dict] = []
@@ -626,6 +627,19 @@ class WindowReplyApp:
                     if not got:
                         raise RuntimeError("窗口不可读（最小化/已关闭）")
                     img, _info = got
+                # WGC can return a stale frame when the chat window is fully
+                # occluded by the always-on-top HUD. Periodically compare with
+                # PrintWindow and switch to it if it contains newer pixels.
+                if self.grabber and self.selected and time.time() - self.last_fallback > 3:
+                    self.last_fallback = time.time()
+                    try:
+                        fresh = window_capture.capture_window(int(self.selected["id"]))
+                        if fresh and fresh[0] is not None:
+                            candidate = fresh[0]
+                            if img is None or self.image_changed(img, candidate):
+                                img = candidate
+                    except Exception:
+                        pass
                 img = self.apply_roi(img)
                 if self.roi:
                     self.layout_meta = {"source": "roi", "app": self.app, "mode": self.app_mode}
