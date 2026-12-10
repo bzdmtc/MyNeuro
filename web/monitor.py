@@ -21,8 +21,24 @@ SERVICES = [
     ("local_llm", "本地 Qwen", "http://127.0.0.1:11435/health", 11435),
 ]
 
+SERVICE_META = {
+    "web": {"optional": False, "hint": "运行 launch.ps1 -Minimal；检查 11040 端口"},
+    "asr": {"optional": False, "hint": "运行 launch.ps1 -Minimal；检查 11001 和 ASR 日志"},
+    "tts": {"optional": False, "hint": "运行 launch.ps1 -Minimal；检查 11004 和 edge TTS 网络"},
+    "tts_cosy": {
+        "optional": True,
+        "hint": "轻量档不启动；要 Cosy 音色请运行 launch.ps1（不加 -Minimal），冷启动约 15–30 秒",
+    },
+    "emotion": {"optional": False, "hint": "运行 launch.ps1 -Minimal；检查 11020 和情绪模型文件"},
+    "local_llm": {
+        "optional": True,
+        "hint": "轻量档不启动；DeepSeek 可用时不需要本地 Qwen；要离线生成请运行完整档",
+    },
+}
+
 
 def check_service(key: str, label: str, url: str, port: int) -> dict:
+    meta = SERVICE_META.get(key, {"optional": False, "hint": ""})
     t0 = time.perf_counter()
     checked = datetime.now(timezone.utc).isoformat(timespec="seconds")
     try:
@@ -38,6 +54,7 @@ def check_service(key: str, label: str, url: str, port: int) -> dict:
             "key": key, "label": label, "port": port, "ok": ok,
             "status": "ok" if ok else "error", "http": r.status_code,
             "latency_ms": latency, "checked_at": checked,
+            "optional": meta["optional"], "hint": meta["hint"],
             "detail": data if isinstance(data, dict) else {},
         }
     except Exception as exc:  # noqa: BLE001
@@ -45,7 +62,8 @@ def check_service(key: str, label: str, url: str, port: int) -> dict:
             "key": key, "label": label, "port": port, "ok": False,
             "status": "down", "http": 0,
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
-            "checked_at": checked, "detail": {"error": str(exc)[:120]},
+            "checked_at": checked, "optional": meta["optional"], "hint": meta["hint"],
+            "detail": {"error": str(exc)[:120]},
         }
 
 

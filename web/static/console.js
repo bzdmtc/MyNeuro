@@ -199,7 +199,8 @@
       state.healthServices.forEach((svc) => {
         const item = document.createElement("span");
         item.className = svc.ok ? "ok" : "bad";
-        item.textContent = `${svc.label} ${svc.ok ? `${svc.latency_ms} ms` : "离线"}`;
+        item.textContent = `${svc.label} ${svc.ok ? `${svc.latency_ms} ms` : (svc.optional ? "未启用" : "离线")}`;
+        item.title = svc.hint || "";
         row.append(item);
       });
       return;

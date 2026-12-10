@@ -55,7 +55,14 @@
     top.append(name, dot);
     const meta = document.createElement("div");
     meta.className = "service-meta";
-    meta.textContent = s.ok ? `${s.latency_ms} ms · :${s.port}` : `离线 · :${s.port}`;
+    if (s.ok) {
+      meta.textContent = `${s.latency_ms} ms · :${s.port}`;
+    } else if (s.optional) {
+      meta.textContent = `未启用（轻量档）· ${s.hint || ""}`;
+    } else {
+      meta.textContent = `离线 · :${s.port} · ${s.hint || "检查进程和日志"}`;
+    }
+    el.title = s.hint || "";
     el.append(top, meta);
     return el;
   };
