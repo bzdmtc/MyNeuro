@@ -642,14 +642,29 @@ class WindowReplyApp:
                     self.post("识别置信度偏低，已暂停生成；请框选聊天区或重试", "error")
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue
-                # While the user has not acted, stay silent. A new incoming
-                # message is displayed, but does not re-speak/re-generate.
+                # A new incoming message is a new turn signal, even while the
+                # previous advice is still unconfirmed. Update the advice once
+                # for the new pending text; never re-speak the identical turn.
                 if self.awaiting_user:
-                    if lines and " ".join(lines[-3:]) != self.last_lines_display:
+                    turn_key = re.sub(r"\s+", "", "".join(lines[-6:]))
+                    if lines and turn_key and turn_key != self.last_turn_key:
+                        text = "\n".join(lines[-40:])
+                        self.latest_text = text
                         self.latest_incoming = " ".join(lines[-3:])[:300]
+                        self.last_lines = lines[-120:]
+                        self.last_lines_display = self.latest_incoming
+                        self.last_turn_key = turn_key
+                        self.awaiting_user = True
+                        self.debug_ocr(parsed, [])
                         self.ui_queue.put(("latest", self.latest_incoming))
-                        self.post("有新消息；先处理上一条建议，确认/回复后我再继续", "muted")
-                        self.last_lines_display = " ".join(lines[-3:])
+                        self.post("对方又发来新消息，正在更新建议…", "muted")
+                        self.analyze_async(text)
+                    elif lines and " ".join(lines[-3:]) != self.last_lines_display:
+                        # OCR punctuation/noise only: show it, but do not call
+                        # the LLM or speak again.
+                        self.latest_incoming = " ".join(lines[-3:])[:300]
+                        self.last_lines_display = self.latest_incoming
+                        self.ui_queue.put(("latest", self.latest_incoming))
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue
                 new_lines = [ln for ln in lines if ln not in self.last_lines]
