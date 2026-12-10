@@ -20,7 +20,10 @@ from ocr_engine import ocr_items
 DATE_RE = re.compile(
     r"^(今天|昨天|前天|星期[一二三四五六日天]|周[一二三四五六日天]|"
     r"\d{1,2}月\d{1,2}日|\d{4}年\d{1,2}月\d{1,2}日|"
-    r"\d{1,2}[:：]\d{2}|\d{1,2}月\d{1,2}日\s+\d{1,2}[:：]\d{2})$"
+    r"\d{1,2}[:：]\d{2}|"
+    r"(?:今天|昨天|前天|星期[一二三四五六日天]|周[一二三四五六日天])\s*\d{1,2}[:：]\d{2}|"
+    r"\d{1,2}月\d{1,2}日\s+\d{1,2}[:：]\d{2}|"
+    r"\d{4}年\d{1,2}月\d{1,2}日\s*\d{1,2}[:：]\d{2})$"
 )
 IGNORE = (
     "撤回了一条消息", "加入了群聊", "移出了群聊", "以下为新消息", "查看更多消息",
@@ -73,7 +76,10 @@ def parse_chat(image: Any) -> dict:
         if it["y1"] < 1 or it["y2"] > (h - 1):
             continue
         # QQ's bottom toolbar produces things like "□~" / "Q"; do not feed
-        # those glyphs into the conversation.
+        # those glyphs into the conversation. A line must contain at least one
+        # real CJK/Latin/digit character.
+        if not re.search(r"[\u4e00-\u9fffA-Za-z0-9]", t):
+            continue
         if len(t) <= 1 and not re.search(r"[\u4e00-\u9fff]", t):
             continue
         cleaned.append(it)
