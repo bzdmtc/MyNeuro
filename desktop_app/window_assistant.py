@@ -57,7 +57,8 @@ HANDOFF_FILE = Path(os.environ.get("ZLR_HANDOFF_FILE", str(ROOT / ".cache" / "de
 HANDOFF_TOKEN = os.environ.get("ZLR_HANDOFF_TOKEN", "").strip()
 CAPTURE_INTERVAL = float(os.environ.get("ZLR_CAPTURE_INTERVAL", "2.0"))
 DIFF_THRESHOLD = float(os.environ.get("ZLR_DIFF_THRESHOLD", "2.0"))
-ALWAYS_OCR = os.environ.get("ZLR_ALWAYS_OCR", "1") == "1"
+ALWAYS_OCR = os.environ.get("ZLR_ALWAYS_OCR", "0") == "1"
+OCR_MAX_INTERVAL = float(os.environ.get("ZLR_OCR_MAX_INTERVAL", "4.0"))
 BG = "#f4f4f1"
 PANEL = "#ffffff"
 PANEL_2 = "#f7f7f4"
@@ -97,9 +98,12 @@ class WindowReplyApp:
         self.roi_path = ROOT / "desktop_app" / "roi.json"
         self.source_state_path = ROOT / "desktop_app" / "source.json"
         self.analysis_busy = False
-        self.pending_analysis: str | None = None
+        self.analysis_seq = 0
+        self.pending_analysis: tuple[str, int] | None = None
         self.last_image = None
         self.last_fallback = 0.0
+        self.last_ocr = 0.0
+        self.last_change = 0.0
         self.last_lines: list[str] = []
         self.baseline_done = False
         self.suggestions: list[dict] = []
@@ -629,16 +633,26 @@ class WindowReplyApp:
                 # WGC can return a stale frame when the chat window is fully
                 # occluded by the always-on-top HUD. Periodically compare with
                 # PrintWindow and switch to it if it contains newer pixels.
-                if self.grabber and self.selected and time.time() - self.last_fallback > 3:
-                    self.last_fallback = time.time()
+                if self.grabber and self.selected and time.time() - self.last_fallback > 5:
+                    now = time.time()
+                    # Only pay for PrintWindow when the window is not foreground
+                    # or when WGC has produced no changed frame for several
+                    # seconds; otherwise WGC is already fresh.
                     try:
-                        fresh = window_capture.capture_window(int(self.selected["id"]))
-                        if fresh and fresh[0] is not None:
-                            candidate = fresh[0]
-                            if img is None or self.image_changed(img, candidate):
-                                img = candidate
+                        import ctypes
+                        foreground = ctypes.windll.user32.GetForegroundWindow() == int(self.selected["id"])
                     except Exception:
-                        pass
+                        foreground = False
+                    if (not foreground) or (now - self.last_change > 4):
+                        self.last_fallback = now
+                        try:
+                            fresh = window_capture.capture_window(int(self.selected["id"]))
+                            if fresh and fresh[0] is not None:
+                                candidate = fresh[0]
+                                if img is None or self.image_changed(img, candidate):
+                                    img = candidate
+                        except Exception:
+                            pass
                 img = self.apply_roi(img)
                 if self.roi:
                     self.layout_meta = {"source": "roi", "app": self.app, "mode": self.app_mode}
@@ -656,9 +670,13 @@ class WindowReplyApp:
                             self.post("无法稳定定位输入框：请先「框选聊天区」，避免把工具栏识别进来", "error")
                         self.stop_event.wait(CAPTURE_INTERVAL)
                         continue
-                if self.last_image is not None and not self.image_changed(self.last_image, img) and not ALWAYS_OCR:
+                changed = self.last_image is None or self.image_changed(self.last_image, img)
+                if not changed and not ALWAYS_OCR and time.time() - self.last_ocr < OCR_MAX_INTERVAL:
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue
+                if changed:
+                    self.last_change = time.time()
+                self.last_ocr = time.time()
                 self.last_image = img
                 parsed = self.parse_with_retry(img)
                 cur_self_y = float(parsed.get("last_self_y", -1))
@@ -667,6 +685,7 @@ class WindowReplyApp:
                     self.last_turn_key = ""
                     self.turn_lines = []
                     self.pending_analysis = None
+                    self.analysis_seq += 1
                     self.post("检测到你已经回复，等待对方的新消息", "muted")
                 self.seen_self_y = max(self.seen_self_y, cur_self_y)
                 # pending_lines is already cut at the last self bubble. Do not
@@ -808,14 +827,19 @@ class WindowReplyApp:
 
     # ---------- analysis ----------
     def analyze_async(self, text: str) -> None:
+        self.analysis_seq += 1
+        seq = self.analysis_seq
         if self.analysis_busy:
             # Rapid multi-message bursts must not lose the later message.
-            self.pending_analysis = text
+            # Keep the newest text and invalidate the in-flight response.
+            self.pending_analysis = (text, seq)
             return
         self.analysis_busy = True
-        threading.Thread(target=self.analyze, args=(text,), daemon=True, name="window-analyze").start()
+        threading.Thread(target=self.analyze, args=(text, seq), daemon=True, name="window-analyze").start()
 
-    def analyze(self, text: str) -> None:
+    def analyze(self, text: str, seq: int | None = None) -> None:
+        if seq is not None and seq != self.analysis_seq:
+            return
         try:
             r = self.session.post(
                 WEB + "/api/assistant/suggest",
@@ -831,6 +855,8 @@ class WindowReplyApp:
             )
             if r.status_code != 200:
                 self.post(f"建议生成失败：{r.status_code}", "error")
+                return
+            if seq is not None and seq != self.analysis_seq:
                 return
             data = r.json()
             self.mode = data.get("mode", "chat")
@@ -867,7 +893,7 @@ class WindowReplyApp:
             pending = self.pending_analysis
             self.pending_analysis = None
             if pending:
-                self.analyze_async(pending)
+                self.analyze_async(pending[0])
 
     def copy_index(self, i: int, speak: bool = True) -> None:
         if i >= len(self.suggestions):
@@ -984,6 +1010,7 @@ class WindowReplyApp:
             self.last_turn_key = ""
             self.turn_lines = []
             self.pending_analysis = None
+            self.analysis_seq += 1
         except Exception as exc:  # noqa: BLE001
             self.post(f"发送失败：{exc}", "error")
 

@@ -15,6 +15,7 @@ from sqlalchemy import (
     Table,
     Text,
     create_engine,
+    event,
     select,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
@@ -28,6 +29,19 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 DB_URL = os.environ.get("ZLR_DB_URL", f"sqlite:///{(DATA_DIR / 'app.db').as_posix()}")
 _connect_args = {"check_same_thread": False} if DB_URL.startswith("sqlite") else {}
 engine = create_engine(DB_URL, future=True, pool_pre_ping=True, connect_args=_connect_args)
+if DB_URL.startswith("sqlite"):
+    @event.listens_for(engine, "connect")
+    def _sqlite_pragmas(dbapi_connection, _connection_record):
+        # WAL avoids a global write lock during Web/HUD heartbeat traffic;
+        # NORMAL is durable enough for this local app and avoids an fsync per
+        # tiny write.
+        cursor = dbapi_connection.cursor()
+        try:
+            cursor.execute("PRAGMA journal_mode=WAL")
+            cursor.execute("PRAGMA synchronous=NORMAL")
+            cursor.execute("PRAGMA busy_timeout=30000")
+        finally:
+            cursor.close()
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
 
 

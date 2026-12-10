@@ -61,6 +61,8 @@ botpy.log
 # desktop pet
 desktop/node_modules/
 desktop/dist/
+desktop_app/source.json
+desktop_app/roi.json
 web/data/
 
 # local training artifacts

@@ -54,17 +54,13 @@ TTS_URL = "http://127.0.0.1:11004/tts/predict"
 TTS_LAST_BACKEND = "none"
 QWEN_TTS_MODEL = os.environ.get("QWEN_TTS_MODEL", "qwen-audio-3.0-tts-flash")
 QWEN_TTS_VOICE = os.environ.get("QWEN_TTS_VOICE", "longanxiaoxin")
-EDGE_TTS_VOICE = os.environ.get("EDGE_TTS_VOICE", "zh-CN-YunxiNeural")
+EDGE_TTS_VOICE = os.environ.get("EDGE_TTS_VOICE", "zh-CN-XiaoxiaoNeural")
 try:
     import qwen_tts
 except Exception:  # optional provider; edge remains available
     qwen_tts = None
-# 没有百炼 Key 时不要默认尝试 Qwen，避免每次 TTS 都多一次失败/401；
-# 配好 .secrets/dashscope.key 并重启后会自动切到 Qwen。
-TTS_PROVIDER = os.environ.get(
-    "ZLR_TTS_PROVIDER",
-    "qwen" if qwen_tts is not None and qwen_tts.available() else "edge",
-).strip().lower()
+# 默认使用免费的 edge-tts；Qwen 仅在显式设置 ZLR_TTS_PROVIDER=qwen 时启用。
+TTS_PROVIDER = os.environ.get("ZLR_TTS_PROVIDER", "edge").strip().lower()
 MODEL = "deepseek-chat"
 
 SYSTEM = (
