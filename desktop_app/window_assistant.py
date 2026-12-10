@@ -21,7 +21,6 @@ import time
 import tkinter as tk
 import json
 import webbrowser
-from collections import Counter
 from pathlib import Path
 from tkinter import ttk
 
@@ -699,14 +698,13 @@ class WindowReplyApp:
                 # turn buffer so messages that scroll out of the screenshot are
                 # not lost; regenerate one reply for the whole turn.
                 if self.awaiting_user:
-                    # Counter diff catches a repeated identical line too; a
-                    # plain set difference would silently drop "在吗" twice.
-                    new_pending = list((Counter(lines) - Counter(self.last_lines)).elements())
+                    known = {self._canon(x) for x in self.turn_lines}
+                    new_pending = [ln for ln in lines if self._canon(ln) not in known]
                     self.last_lines = lines[-120:]
                     if new_pending:
                         self.turn_lines = (self.turn_lines + new_pending)[-40:]
                         text = "\n".join(self.turn_lines)
-                        turn_key = re.sub(r"\s+", "", "".join(self.turn_lines[-6:]))
+                        turn_key = self._canon("".join(self.turn_lines[-6:]))
                         self.latest_text = text
                         self.latest_incoming = " ".join(self.turn_lines[-3:])[:300]
                         self.last_lines_display = self.latest_incoming
@@ -724,16 +722,17 @@ class WindowReplyApp:
                         self.ui_queue.put(("latest", self.latest_incoming))
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue
-                new_lines = [ln for ln in lines if ln not in self.last_lines]
+                known = {self._canon(x) for x in self.turn_lines}
+                new_lines = [ln for ln in lines if self._canon(ln) not in known]
                 self.last_lines = lines[-120:]
                 if not self.turn_lines:
                     self.turn_lines = lines[-40:]
                 else:
                     for ln in new_lines:
-                        if ln not in self.turn_lines:
+                        if self._canon(ln) not in {self._canon(x) for x in self.turn_lines}:
                             self.turn_lines.append(ln)
                     self.turn_lines = self.turn_lines[-40:]
-                turn_key = re.sub(r"\s+", "", "".join(self.turn_lines[-6:]))
+                turn_key = self._canon("".join(self.turn_lines[-6:]))
                 if new_lines and turn_key and turn_key != self.last_turn_key:
                     text = "\n".join(self.turn_lines)
                     self.latest_text = text
@@ -802,6 +801,10 @@ class WindowReplyApp:
             return stat.mean[0] >= DIFF_THRESHOLD or strong >= 4
         except Exception:
             return True
+
+    @staticmethod
+    def _canon(text: str) -> str:
+        return re.sub(r"[\s\W_]+", "", (text or "").lower(), flags=re.UNICODE)
 
     # ---------- analysis ----------
     def analyze_async(self, text: str) -> None:
