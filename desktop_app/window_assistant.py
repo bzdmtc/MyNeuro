@@ -592,13 +592,22 @@ class WindowReplyApp:
                         raise RuntimeError("窗口不可读（最小化/已关闭）")
                     img, _info = got
                 img = self.apply_roi(img)
-                if self.app_mode == "main" and not self.roi:
-                    if not self.layout_warned:
-                        self.layout_warned = True
-                        self.post("检测到主窗口：建议双击聊天开独立窗口，或先「框选聊天区」", "error")
-                    self.stop_event.wait(CAPTURE_INTERVAL)
-                    continue
-                img, self.layout_meta = prepare_chat_image(img, self.app, self.app_mode)
+                if self.roi:
+                    self.layout_meta = {"source": "roi", "app": self.app, "mode": self.app_mode}
+                else:
+                    if self.app_mode == "main":
+                        if not self.layout_warned:
+                            self.layout_warned = True
+                            self.post("检测到主窗口：建议双击聊天开独立窗口，或先「框选聊天区」", "error")
+                        self.stop_event.wait(CAPTURE_INTERVAL)
+                        continue
+                    img, self.layout_meta = prepare_chat_image(img, self.app, self.app_mode)
+                    if self.app in ("qq", "wechat") and self.layout_meta.get("source") != "anchors":
+                        if not self.layout_warned:
+                            self.layout_warned = True
+                            self.post("无法稳定定位输入框：请先「框选聊天区」，避免把工具栏识别进来", "error")
+                        self.stop_event.wait(CAPTURE_INTERVAL)
+                        continue
                 if self.last_image is not None and not self.image_changed(self.last_image, img):
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue

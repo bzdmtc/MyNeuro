@@ -74,7 +74,11 @@ def detect_viewport(image: Image.Image) -> ChatViewport | None:
         return None
     top = max(top_candidates)
     bottom = max(bottom_candidates)
-    # Skip the outer window border and require a real content band.
+    # Quality gate: in a chat window the input box is near the bottom. If the
+    # detected bottom line is in the middle, we found a message separator, not
+    # the input box. Refuse instead of returning a plausible-looking bad crop.
+    if bottom < h * 0.78 or top > h * 0.32:
+        return None
     if bottom - top < h * 0.25:
         return None
     return ChatViewport(0, top + 1, w, bottom - 1, confidence=0.8)
