@@ -2,6 +2,7 @@
     [switch]$NoBrowser,
     [switch]$NoPet,
     [switch]$Minimal,
+    [switch]$WebOnly,
     [switch]$Stop
 )
 $ErrorActionPreference = 'Stop'
@@ -36,6 +37,7 @@ if (-not (Test-Path $py)) {
 Write-Host "[1/4] 启动服务（ASR / TTS / emotion / web，跳过 dashboard）…" -ForegroundColor Cyan
 $startArgs = @($startAll, '--no-dashboard')
 if ($Minimal) { $startArgs += '--minimal'; $env:ZLR_MINIMAL = '1' }
+if ($WebOnly) { $startArgs += '--web-only'; $env:ZLR_MINIMAL = '1' }
 & $py @startArgs
 
 Write-Host "[2/4] 等待 Web 就绪…" -ForegroundColor Cyan

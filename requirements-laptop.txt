@@ -1,0 +1,3 @@
+-r web/requirements.txt
+-r desktop_app/requirements.txt
+rapidocr-onnxruntime

@@ -202,6 +202,7 @@ def main() -> None:
     ap.add_argument("--only", default="", help="start one service, e.g. web")
     ap.add_argument("--no-dashboard", action="store_true", help="skip dashboard (laptop launcher)")
     ap.add_argument("--minimal", action="store_true", help="light demo: ASR + edge TTS + emotion + web; skip Cosy/Qwen")
+    ap.add_argument("--web-only", action="store_true", help="laptop preview: edge TTS + emotion(rules) + web; no ASR/models")
     args = ap.parse_args()
     if args.stop:
         stop_all()
@@ -218,6 +219,7 @@ def main() -> None:
         k: v for k, v in SERVICES.items()
         if (not args.only or k == args.only) and not (args.no_dashboard and k == "dashboard")
         and not (args.minimal and k in {"tts-cosy", "local-llm", "dashboard"})
+        and not (args.web_only and k not in {"tts-edge", "emotion", "web"})
     }
     for name, svc in services.items():
         if not service_available(name):
@@ -233,7 +235,7 @@ def main() -> None:
         err = open(LOGS / f"{name}.err.log", "ab")
         env = os.environ.copy()
         env.update({k: str(v) for k, v in svc["env"].items()})
-        if args.minimal:
+        if args.minimal or args.web_only:
             env["ZLR_MINIMAL"] = "1"
 
         if name == "emotion" and not ROBERTA4_MODEL.is_file():

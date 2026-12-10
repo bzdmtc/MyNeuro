@@ -15,6 +15,7 @@ import json
 import logging
 import os
 import re
+import shutil
 import subprocess
 import time
 
@@ -32,6 +33,11 @@ ROOT = Path(__file__).resolve().parents[3]
 CACHE = Path(os.environ.get("TTS_CACHE", ROOT / "course" / "cache" / "tts"))
 CACHE.mkdir(parents=True, exist_ok=True)
 FFMPEG = Path(os.environ.get("FFMPEG", ROOT / "tools" / "ffmpeg.exe"))
+if not FFMPEG.is_file():
+    # Laptop install can use a system ffmpeg instead of the bundled tools/.
+    found = shutil.which("ffmpeg")
+    if found:
+        FFMPEG = Path(found)
 COSY_URL = os.environ.get("COSY_URL", "http://127.0.0.1:11005/tts/predict")
 VOICE = os.environ.get("TTS_VOICE", "zh-CN-XiaoxiaoNeural")
 
