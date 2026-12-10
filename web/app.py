@@ -521,7 +521,7 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
     if mode == "chat":
         say = (f"{contact}说：{incoming.strip().rstrip('。.!！?？')}，"
                f"建议回复：{reply.strip().rstrip('。.!！?？')}，"
-               f"确认回复按下快捷键：{hotkey}。")
+               f"确认回复，按下快捷键。")
     elif mode == "decision":
         say = (f"{contact}说：{incoming.strip().rstrip('。.!！?？')}，"
                f"这件事需要你自己决定，我先不替你回复。")

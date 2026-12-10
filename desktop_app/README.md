@@ -84,7 +84,7 @@ course/logs/desktop-ocr.log
 ```text
 （对方称呼）说：（识别到的新消息）。
 建议回复：（AI 生成的一条回复）。
-确认回复，按下 Ctrl+Alt+Enter。
+确认回复，按下快捷键。
 ```
 
 decision/special 时会改成：
