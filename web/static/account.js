@@ -1,5 +1,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
+  let mustChange = false;
+  let isAdmin = false;
 
   function csrf() {
     const row = document.cookie.split("; ").find((x) => x.startsWith("zlr_csrf="));
@@ -32,7 +34,9 @@
     $("displayName").value = u.display_name || "";
     $("who").textContent = `${u.display_name || u.username} · ${u.role}`;
     if (u.permissions.includes("admin.users")) $("adminLink").classList.remove("hidden");
-    if (u.must_change_password || new URLSearchParams(location.search).get("change") === "1") {
+    isAdmin = (u.permissions || []).some((p) => p.startsWith("admin."));
+    mustChange = Boolean(u.must_change_password || new URLSearchParams(location.search).get("change") === "1");
+    if (mustChange) {
       $("forceBox").style.display = "block";
     }
     return u;
@@ -95,6 +99,10 @@
     err.textContent = "密码已更新";
     $("oldPassword").value = $("newPassword").value = $("newPassword2").value = "";
     $("forceBox").style.display = "none";
+    if (mustChange) {
+      mustChange = false;
+      setTimeout(() => location.replace(isAdmin ? "/admin" : "/console"), 900);
+    }
   };
 
   $("logoutBtn").onclick = async () => {
