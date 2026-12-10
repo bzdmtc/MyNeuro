@@ -95,6 +95,7 @@ class WindowReplyApp:
         self.use_wgc = False
         self.roi = None
         self.roi_path = ROOT / "desktop_app" / "roi.json"
+        self.source_state_path = ROOT / "desktop_app" / "source.json"
         self.analysis_busy = False
         self.pending_analysis: str | None = None
         self.last_image = None
@@ -424,16 +425,30 @@ class WindowReplyApp:
             return
         self.sources = [w for w in data if "小零 · 窗口回复" not in (w.get("title") or "")]
         self.source_box["values"] = [f"{w['title']}  ·  {w.get('process','')}" for w in self.sources]
+        choice = None
         want = os.environ.get("ZLR_SOURCE_TITLE", "").strip().lower()
         if want:
-            for i, w in enumerate(self.sources):
-                if want in (w.get("title") or "").lower():
-                    self.source_box.current(i)
-                    self.selected = w
-                    break
-        if self.sources and not self.selected and not self.source_var.get():
-            self.source_box.current(0)
-            self.selected = self.sources[0]
+            choice = next((w for w in self.sources if want in (w.get("title") or "").lower()), None)
+        if not choice:
+            try:
+                saved = json.loads(self.source_state_path.read_text(encoding="utf-8"))
+                choice = next((w for w in self.sources
+                               if w.get("title") == saved.get("title")
+                               and w.get("process") == saved.get("process")), None)
+            except Exception:
+                choice = None
+        if not choice:
+            # Prefer the two apps this product targets over arbitrary windows.
+            choice = next((w for w in self.sources
+                           if any(x in (w.get("process") or "").lower()
+                                  for x in ("qq.exe", "weixin.exe", "wechat.exe"))), None)
+        if not choice and self.sources:
+            choice = self.sources[0]
+        if choice:
+            idx = self.sources.index(choice)
+            self.source_box.current(idx)
+            self.selected = choice
+            self.save_source_choice()
         if self.selected:
             self.roi = self.load_roi()
             if ROI_ENV:
@@ -444,6 +459,17 @@ class WindowReplyApp:
                 except Exception:
                     pass
             self.refresh_app_profile()
+
+    def save_source_choice(self) -> None:
+        if not self.selected:
+            return
+        try:
+            self.source_state_path.write_text(json.dumps({
+                "title": self.selected.get("title", ""),
+                "process": self.selected.get("process", ""),
+            }, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:
+            pass
 
     def refresh_app_profile(self) -> None:
         if not self.selected:
@@ -459,6 +485,7 @@ class WindowReplyApp:
             self.stop_grabber()
             self.selected = self.sources[idx]
             self.roi = self.load_roi()
+            self.save_source_choice()
             if ROI_ENV:
                 try:
                     vals = [float(x) for x in ROI_ENV.split(",")]
@@ -752,7 +779,12 @@ class WindowReplyApp:
             aa = a.convert("L").resize((96, 96))
             bb = b.convert("L").resize((96, 96))
             diff = ImageChops.difference(aa, bb)
-            return ImageStat.Stat(diff).mean[0] >= DIFF_THRESHOLD
+            stat = ImageStat.Stat(diff)
+            # A short new message can be diluted by the whole-window mean.
+            # Also detect a small cluster of strong pixels, but ignore a
+            # blinking text cursor (1-2 pixels).
+            strong = sum(diff.histogram()[32:])
+            return stat.mean[0] >= DIFF_THRESHOLD or strong >= 4
         except Exception:
             return True
 
