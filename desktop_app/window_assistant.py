@@ -58,6 +58,7 @@ HANDOFF_FILE = Path(os.environ.get("ZLR_HANDOFF_FILE", str(ROOT / ".cache" / "de
 HANDOFF_TOKEN = os.environ.get("ZLR_HANDOFF_TOKEN", "").strip()
 CAPTURE_INTERVAL = float(os.environ.get("ZLR_CAPTURE_INTERVAL", "2.0"))
 DIFF_THRESHOLD = float(os.environ.get("ZLR_DIFF_THRESHOLD", "2.0"))
+ALWAYS_OCR = os.environ.get("ZLR_ALWAYS_OCR", "1") == "1"
 BG = "#f4f4f1"
 PANEL = "#ffffff"
 PANEL_2 = "#f7f7f4"
@@ -642,7 +643,7 @@ class WindowReplyApp:
                             self.post("无法稳定定位输入框：请先「框选聊天区」，避免把工具栏识别进来", "error")
                         self.stop_event.wait(CAPTURE_INTERVAL)
                         continue
-                if self.last_image is not None and not self.image_changed(self.last_image, img):
+                if self.last_image is not None and not self.image_changed(self.last_image, img) and not ALWAYS_OCR:
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue
                 self.last_image = img
