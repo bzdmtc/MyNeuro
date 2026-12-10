@@ -95,6 +95,7 @@ class WindowReplyApp:
         self.roi = None
         self.roi_path = ROOT / "desktop_app" / "roi.json"
         self.analysis_busy = False
+        self.pending_analysis: str | None = None
         self.last_image = None
         self.last_lines: list[str] = []
         self.baseline_done = False
@@ -112,6 +113,7 @@ class WindowReplyApp:
         self.last_turn_key = ""
         self.last_uncertain_key = ""
         self.last_lines_display = ""
+        self.turn_lines: list[str] = []
         self.contact_var = tk.StringVar(value=CONTACT)
         self.voice_var = tk.BooleanVar(value=True)
         self.user_name = ""
@@ -402,6 +404,8 @@ class WindowReplyApp:
         self.suggestions = []
         self.mode = "chat"
         self.prompt = ""
+        self.awaiting_user = False
+        self.turn_lines = []
         self.reply_title.config(text="建议回复")
         self.reply_label.config(text="等待新消息…", fg=TEXT)
         self.style_label.config(text="")
@@ -470,6 +474,7 @@ class WindowReplyApp:
             self.last_turn_key = ""
             self.last_uncertain_key = ""
             self.last_lines_display = ""
+            self.turn_lines = []
             self.layout_warned = False
             app_label = {"qq": "QQ", "wechat": "微信"}.get(self.app, "未知应用")
             mode_label = {"standalone": "独立窗口", "main": "主窗口"}.get(self.app_mode, "未知布局")
@@ -575,6 +580,7 @@ class WindowReplyApp:
         self.last_turn_key = ""
         self.last_uncertain_key = ""
         self.last_lines_display = ""
+        self.turn_lines = []
         self.layout_warned = False
         self.capture_thread = threading.Thread(target=self.capture_loop, daemon=True, name="window-follow")
         self.capture_thread.start()
@@ -617,6 +623,8 @@ class WindowReplyApp:
                 if self.awaiting_user and cur_self_y > self.seen_self_y + 2:
                     self.awaiting_user = False
                     self.last_turn_key = ""
+                    self.turn_lines = []
+                    self.pending_analysis = None
                     self.post("检测到你已经回复，等待对方的新消息", "muted")
                 self.seen_self_y = max(self.seen_self_y, cur_self_y)
                 # pending_lines is already cut at the last self bubble. Do not
@@ -630,6 +638,7 @@ class WindowReplyApp:
                         self.stop_event.wait(CAPTURE_INTERVAL)
                         continue
                     self.post(f"发现当前待回复的对方消息 {len(lines)} 条，开始合成回复", "muted")
+                    self.turn_lines = lines[-40:]
                 # OCR that looks like toolbar fragments is never sent to the LLM.
                 if parsed.get("garbled_lines") and not lines:
                     key = "|".join(parsed["garbled_lines"][-3:])
@@ -643,21 +652,24 @@ class WindowReplyApp:
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue
                 # A new incoming message is a new turn signal, even while the
-                # previous advice is still unconfirmed. Update the advice once
-                # for the new pending text; never re-speak the identical turn.
+                # previous advice is still unconfirmed. Keep an accumulated
+                # turn buffer so messages that scroll out of the screenshot are
+                # not lost; regenerate one reply for the whole turn.
                 if self.awaiting_user:
-                    turn_key = re.sub(r"\s+", "", "".join(lines[-6:]))
-                    if lines and turn_key and turn_key != self.last_turn_key:
-                        text = "\n".join(lines[-40:])
+                    new_pending = [ln for ln in lines if ln not in self.turn_lines]
+                    if new_pending:
+                        self.turn_lines = (self.turn_lines + new_pending)[-40:]
+                        text = "\n".join(self.turn_lines)
+                        turn_key = re.sub(r"\s+", "", "".join(self.turn_lines[-6:]))
                         self.latest_text = text
-                        self.latest_incoming = " ".join(lines[-3:])[:300]
+                        self.latest_incoming = " ".join(self.turn_lines[-3:])[:300]
                         self.last_lines = lines[-120:]
                         self.last_lines_display = self.latest_incoming
                         self.last_turn_key = turn_key
                         self.awaiting_user = True
-                        self.debug_ocr(parsed, [])
+                        self.debug_ocr(parsed, new_pending)
                         self.ui_queue.put(("latest", self.latest_incoming))
-                        self.post("对方又发来新消息，正在更新建议…", "muted")
+                        self.post("对方又发来新消息，合并后重新生成建议…", "muted")
                         self.analyze_async(text)
                     elif lines and " ".join(lines[-3:]) != self.last_lines_display:
                         # OCR punctuation/noise only: show it, but do not call
@@ -669,11 +681,18 @@ class WindowReplyApp:
                     continue
                 new_lines = [ln for ln in lines if ln not in self.last_lines]
                 self.last_lines = lines[-120:]
-                turn_key = re.sub(r"\s+", "", "".join(lines[-6:]))
+                if not self.turn_lines:
+                    self.turn_lines = lines[-40:]
+                else:
+                    for ln in new_lines:
+                        if ln not in self.turn_lines:
+                            self.turn_lines.append(ln)
+                    self.turn_lines = self.turn_lines[-40:]
+                turn_key = re.sub(r"\s+", "", "".join(self.turn_lines[-6:]))
                 if new_lines and turn_key and turn_key != self.last_turn_key:
-                    text = "\n".join(lines[-40:])
+                    text = "\n".join(self.turn_lines)
                     self.latest_text = text
-                    self.latest_incoming = " ".join(lines[-3:])[:300]
+                    self.latest_incoming = " ".join(self.turn_lines[-3:])[:300]
                     self.last_lines_display = self.latest_incoming
                     self.debug_ocr(parsed, new_lines)
                     self.ui_queue.put(("latest", self.latest_incoming))
@@ -737,6 +756,8 @@ class WindowReplyApp:
     # ---------- analysis ----------
     def analyze_async(self, text: str) -> None:
         if self.analysis_busy:
+            # Rapid multi-message bursts must not lose the later message.
+            self.pending_analysis = text
             return
         self.analysis_busy = True
         threading.Thread(target=self.analyze, args=(text,), daemon=True, name="window-analyze").start()
@@ -790,6 +811,10 @@ class WindowReplyApp:
             self.post(f"请求失败：{exc}", "error")
         finally:
             self.analysis_busy = False
+            pending = self.pending_analysis
+            self.pending_analysis = None
+            if pending:
+                self.analyze_async(pending)
 
     def copy_index(self, i: int, speak: bool = True) -> None:
         if i >= len(self.suggestions):
@@ -904,6 +929,8 @@ class WindowReplyApp:
             self.last_action = "已发送"
             self.awaiting_user = False
             self.last_turn_key = ""
+            self.turn_lines = []
+            self.pending_analysis = None
         except Exception as exc:  # noqa: BLE001
             self.post(f"发送失败：{exc}", "error")
 
