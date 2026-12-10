@@ -51,7 +51,6 @@ ASSISTANT = ROOT / "assistant"
 ASR_URL = "http://127.0.0.1:11001/asr/predict"
 EMO_URL = "http://127.0.0.1:11020/emotion/predict"
 TTS_URL = "http://127.0.0.1:11004/tts/predict"
-TTS_PROVIDER = os.environ.get("ZLR_TTS_PROVIDER", "qwen").strip().lower()
 TTS_LAST_BACKEND = "none"
 QWEN_TTS_MODEL = os.environ.get("QWEN_TTS_MODEL", "qwen-audio-3.0-tts-flash")
 QWEN_TTS_VOICE = os.environ.get("QWEN_TTS_VOICE", "longanxiaoxin")
@@ -60,6 +59,12 @@ try:
     import qwen_tts
 except Exception:  # optional provider; edge remains available
     qwen_tts = None
+# 没有百炼 Key 时不要默认尝试 Qwen，避免每次 TTS 都多一次失败/401；
+# 配好 .secrets/dashscope.key 并重启后会自动切到 Qwen。
+TTS_PROVIDER = os.environ.get(
+    "ZLR_TTS_PROVIDER",
+    "qwen" if qwen_tts is not None and qwen_tts.available() else "edge",
+).strip().lower()
 MODEL = "deepseek-chat"
 
 SYSTEM = (
