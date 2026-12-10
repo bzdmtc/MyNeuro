@@ -21,6 +21,7 @@ import time
 import tkinter as tk
 import json
 import webbrowser
+from collections import Counter
 from pathlib import Path
 from tkinter import ttk
 
@@ -656,14 +657,16 @@ class WindowReplyApp:
                 # turn buffer so messages that scroll out of the screenshot are
                 # not lost; regenerate one reply for the whole turn.
                 if self.awaiting_user:
-                    new_pending = [ln for ln in lines if ln not in self.turn_lines]
+                    # Counter diff catches a repeated identical line too; a
+                    # plain set difference would silently drop "在吗" twice.
+                    new_pending = list((Counter(lines) - Counter(self.last_lines)).elements())
+                    self.last_lines = lines[-120:]
                     if new_pending:
                         self.turn_lines = (self.turn_lines + new_pending)[-40:]
                         text = "\n".join(self.turn_lines)
                         turn_key = re.sub(r"\s+", "", "".join(self.turn_lines[-6:]))
                         self.latest_text = text
                         self.latest_incoming = " ".join(self.turn_lines[-3:])[:300]
-                        self.last_lines = lines[-120:]
                         self.last_lines_display = self.latest_incoming
                         self.last_turn_key = turn_key
                         self.awaiting_user = True
