@@ -50,7 +50,12 @@
     (d.sessions || []).forEach((s) => {
       const tr = document.createElement("tr");
       const ua = (s.user_agent || "未知设备").slice(0, 48);
-      tr.innerHTML = `<td title="${s.user_agent}">${ua}</td><td>${s.ip || "-"}</td><td>${s.created_at}</td><td>${s.expires_at}</td><td></td><td></td>`;
+      [ua, s.ip || "-", s.created_at, s.expires_at, "", ""].forEach((value, idx) => {
+        const td = document.createElement("td");
+        if (idx === 0) td.title = s.user_agent || "";
+        if (idx !== 4 && idx !== 5) td.textContent = value;
+        tr.appendChild(td);
+      });
       const state = tr.children[4];
       state.appendChild(tag(s.revoked ? "已失效" : (s.current ? "当前" : "有效"), s.revoked ? "off" : ""));
       const action = tr.children[5];
