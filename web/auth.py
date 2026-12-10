@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session as OrmSession
 
 from cache import CACHE
-from db import AuthSession, User, get_db, utcnow
+from db import AuthSession, DesktopHandoff, SessionLocal, User, get_db, utcnow
 from security import (
     CSRF_COOKIE,
     RENEW_BEFORE_SECONDS,
@@ -42,9 +42,19 @@ def client_ip(request: Request) -> str:
 
 
 def issue_handoff(user_id: int, ttl: int = 120) -> str:
-    """One-time token for the local desktop HUD. Never log or persist it."""
+    """One-time token for the local desktop HUD, persisted so a Web restart
+    between launch and HUD login does not strand the user."""
     token = new_token()
-    CACHE.set_json(f"handoff:{token}", {"user_id": user_id}, ttl)
+    db = SessionLocal()
+    try:
+        db.add(DesktopHandoff(
+            token_hash=token_hash(token),
+            user_id=user_id,
+            expires_at=utcnow() + timedelta(seconds=ttl),
+        ))
+        db.commit()
+    finally:
+        db.close()
     return token
 
 

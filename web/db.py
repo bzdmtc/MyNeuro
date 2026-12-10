@@ -1,4 +1,4 @@
-﻿"""数据库模型与会话工厂（SQLite 开发 / PostgreSQL 生产）。"""
+"""数据库模型与会话工厂（SQLite 开发 / PostgreSQL 生产）。"""
 from __future__ import annotations
 
 import os
@@ -185,6 +185,17 @@ class ReplyEvent(Base):
     reply: Mapped[str] = mapped_column(Text, default="")
     action: Mapped[str] = mapped_column(String(24), default="generated")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
+class DesktopHandoff(Base):
+    __tablename__ = "desktop_handoffs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    used_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 DEFAULT_PERMISSIONS = {

@@ -22,7 +22,7 @@ from auth import (
     user_public,
 )
 from cache import CACHE
-from db import AuthSession, Role, User, audit, get_db, utcnow
+from db import AuthSession, DesktopHandoff, Role, User, audit, get_db, utcnow
 from security import (
     CSRF_COOKIE,
     SESSION_COOKIE,
@@ -185,15 +185,14 @@ def handoff(body: HandoffIn, request: Request, db: OrmSession = Depends(get_db))
     a separate desktop session and deliberately do not revoke the Web session.
     """
     token = body.token.strip()
-    data = CACHE.get_json(f"handoff:{token}") if token else None
-    if not data:
+    now = utcnow()
+    handoff = db.scalar(select(DesktopHandoff).where(DesktopHandoff.token_hash == token_hash(token))) if token else None
+    if not handoff or handoff.used_at is not None or handoff.expires_at <= now:
         raise HTTPException(status_code=401, detail="handoff expired or invalid")
-    CACHE.delete(f"handoff:{token}")
-    user = db.get(User, int(data.get("user_id", 0)))
+    user = db.get(User, handoff.user_id)
     if not user or user.status != "active":
         raise HTTPException(status_code=401, detail="account unavailable")
-
-    now = utcnow()
+    handoff.used_at = now
     session_token = new_token()
     csrf = new_csrf()
     db.add(AuthSession(
