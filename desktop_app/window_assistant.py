@@ -51,7 +51,7 @@ AUTO_COPY = os.environ.get("ZLR_AUTO_COPY", "1") == "1"
 CONFIRM_SEND = os.environ.get("ZLR_CONFIRM_SEND", "1") == "1"
 CONFIRM_HOTKEY = os.environ.get("ZLR_CONFIRM_HOTKEY", "Ctrl+Alt+Enter")
 CONTACT = os.environ.get("ZLR_CONTACT_NAME", "对方")
-VOICE = os.environ.get("ZLR_TTS_VOICE", "zh-CN-YunxiNeural")
+VOICE = os.environ.get("ZLR_TTS_VOICE", "").strip()
 ROI_ENV = os.environ.get("ZLR_ROI", "").strip()
 HANDOFF_FILE = Path(os.environ.get("ZLR_HANDOFF_FILE", str(ROOT / ".cache" / "desktop_handoff.json")))
 HANDOFF_TOKEN = os.environ.get("ZLR_HANDOFF_TOKEN", "").strip()

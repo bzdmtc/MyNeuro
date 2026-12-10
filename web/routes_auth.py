@@ -7,7 +7,7 @@ import re
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select, update
+from sqlalchemy import or_, select, update
 from sqlalchemy.orm import Session as OrmSession
 
 from auth import (
@@ -105,10 +105,15 @@ def login(body: LoginIn, request: Request, db: OrmSession = Depends(get_db)):
 
     clear_login_failures(ip)
     now = utcnow()
-    # 单会话：新登录撤销该用户所有旧会话
+    # 单 Web 会话：新登录撤销该用户的旧 Web 会话，但保留桌面 HUD 的
+    # handoff 会话，否则在网页里登录一次就会让 HUD 心跳/生成变成 401。
     db.execute(
         update(AuthSession)
-        .where(AuthSession.user_id == user.id, AuthSession.revoked_at.is_(None))
+        .where(
+            AuthSession.user_id == user.id,
+            AuthSession.revoked_at.is_(None),
+            or_(AuthSession.user_agent.is_(None), AuthSession.user_agent != "desktop-handoff"),
+        )
         .values(revoked_at=now)
     )
     token = new_token()

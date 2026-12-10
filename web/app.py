@@ -51,6 +51,15 @@ ASSISTANT = ROOT / "assistant"
 ASR_URL = "http://127.0.0.1:11001/asr/predict"
 EMO_URL = "http://127.0.0.1:11020/emotion/predict"
 TTS_URL = "http://127.0.0.1:11004/tts/predict"
+TTS_PROVIDER = os.environ.get("ZLR_TTS_PROVIDER", "qwen").strip().lower()
+TTS_LAST_BACKEND = "none"
+QWEN_TTS_MODEL = os.environ.get("QWEN_TTS_MODEL", "qwen-audio-3.0-tts-flash")
+QWEN_TTS_VOICE = os.environ.get("QWEN_TTS_VOICE", "longanxiaoxin")
+EDGE_TTS_VOICE = os.environ.get("EDGE_TTS_VOICE", "zh-CN-YunxiNeural")
+try:
+    import qwen_tts
+except Exception:  # optional provider; edge remains available
+    qwen_tts = None
 MODEL = "deepseek-chat"
 
 SYSTEM = (
@@ -194,8 +203,32 @@ def llm(history: list[dict], text: str, system: str = SYSTEM) -> tuple[str, str]
 
 
 def tts(text: str, sentiment: str, backend: str | None = None, voice: str | None = None) -> str | None:
+    """Synthesize to /audio and return its URL.
+
+    Provider order: configured Qwen-Audio-TTS, then local edge-tts. A missing
+    DashScope key (401) must never leave the assistant silent.
+    """
     tag = sentiment if sentiment in ("开心", "平静", "生气", "惊讶", "难过") else "平静"
     ref = PROMPTS / f"[zh][{tag}]测试参考音频.wav"
+    provider = (backend or TTS_PROVIDER or "edge").lower()
+    global TTS_LAST_BACKEND
+    TTS_LAST_BACKEND = provider
+    if provider == "qwen" and qwen_tts is not None:
+        try:
+            audio = qwen_tts.synthesize(
+                text,
+                voice=voice or QWEN_TTS_VOICE,
+                model=QWEN_TTS_MODEL,
+            )
+            if audio and len(audio) > 100:
+                name = f"{uuid.uuid4().hex}.wav"
+                (AUDIO / name).write_bytes(audio)
+                TTS_LAST_BACKEND = "qwen"
+                return f"/audio/{name}"
+        except Exception as exc:  # noqa: BLE001
+            print(f"qwen tts failed, falling back to edge: {str(exc)[:160]}", flush=True)
+    # Edge fallback (also the explicit edge path).
+    TTS_LAST_BACKEND = "edge"
     try:
         payload = {
             "text": text,
@@ -204,11 +237,9 @@ def tts(text: str, sentiment: str, backend: str | None = None, voice: str | None
             "prompt_text": "测试参考音频",
             "prompt_language": "zh",
             "audio_type": "wav",
+            "backend": "edge",
+            "voice": voice if provider == "edge" and voice else EDGE_TTS_VOICE,
         }
-        if backend:
-            payload["backend"] = backend
-        if voice:
-            payload["voice"] = voice
         r = requests.post(
             TTS_URL,
             json=payload,
@@ -576,9 +607,10 @@ def assistant_speak(body: AssistantSpeakIn, user=Depends(require_perm("chat.use"
     if not text:
         return {"audio_url": None, "backend": "none"}
     t0 = time.perf_counter()
-    voice = (body.voice or os.environ.get("ASSISTANT_TTS_VOICE", "zh-CN-YunxiNeural")).strip()
-    url = tts(text, body.sentiment, "edge", voice)
-    return {"audio_url": url, "backend": "edge" if url else "none", "voice": voice,
+    default_voice = QWEN_TTS_VOICE if TTS_PROVIDER == "qwen" else EDGE_TTS_VOICE
+    voice = (body.voice or default_voice).strip()
+    url = tts(text, body.sentiment, TTS_PROVIDER, voice)
+    return {"audio_url": url, "backend": TTS_LAST_BACKEND if url else "none", "voice": voice,
             "latency_ms": round((time.perf_counter() - t0) * 1000)}
 
 
