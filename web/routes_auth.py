@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+import re
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
@@ -21,7 +22,7 @@ from auth import (
     user_public,
 )
 from cache import CACHE
-from db import AuthSession, User, audit, get_db, utcnow
+from db import AuthSession, Role, User, audit, get_db, utcnow
 from security import (
     CSRF_COOKIE,
     SESSION_COOKIE,
@@ -44,6 +45,12 @@ class LoginIn(BaseModel):
 
 class HandoffIn(BaseModel):
     token: str
+
+
+class RegisterIn(BaseModel):
+    username: str
+    password: str = Field(min_length=8, max_length=128)
+    display_name: str = Field(default="", max_length=64)
 
 
 class PasswordIn(BaseModel):
@@ -120,6 +127,53 @@ def login(body: LoginIn, request: Request, db: OrmSession = Depends(get_db)):
     payload = {"ok": True, "user": user_public(user), "csrf": new_csrf()}
     response = JSONResponse(payload)
     _set_auth_cookies(response, token, payload["csrf"], request)
+    return response
+
+
+@router.post("/register")
+def register(body: RegisterIn, request: Request, db: OrmSession = Depends(get_db)):
+    import os
+    if os.environ.get("ZLR_ALLOW_REGISTRATION", "1") != "1":
+        raise HTTPException(status_code=403, detail="registration is closed")
+    ip = client_ip(request)
+    if int(CACHE.get(f"rl:register:{ip}", 0) or 0) >= 8:
+        raise HTTPException(status_code=429, detail="too many registration attempts")
+    CACHE.incr(f"rl:register:{ip}", 3600)
+
+    username = body.username.strip()
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{3,32}", username):
+        raise HTTPException(status_code=400, detail="用户名需为 3–32 位字母/数字/_.-")
+    if db.scalar(select(User).where(User.username == username)):
+        raise HTTPException(status_code=409, detail="用户名已被占用")
+    role = db.scalar(select(Role).where(Role.code == "user"))
+    if not role:
+        raise HTTPException(status_code=500, detail="user role missing")
+
+    now = utcnow()
+    user = User(
+        username=username,
+        password_hash=hash_password(body.password),
+        display_name=(body.display_name or "").strip()[:64] or username,
+        role_id=role.id,
+        status="active",
+        must_change_password=False,
+    )
+    db.add(user)
+    db.flush()
+    token = new_token()
+    csrf = new_csrf()
+    db.add(AuthSession(
+        user_id=user.id,
+        token_hash=token_hash(token),
+        ip=ip,
+        user_agent=(request.headers.get("User-Agent") or "registration")[:255],
+        expires_at=now + timedelta(seconds=SESSION_SECONDS),
+    ))
+    user.last_login_at = now
+    db.commit()
+    audit(db, user.id, "register", user.username, ip)
+    response = JSONResponse({"ok": True, "user": user_public(user), "csrf": csrf})
+    _set_auth_cookies(response, token, csrf, request)
     return response
 
 

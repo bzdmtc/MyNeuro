@@ -90,7 +90,7 @@ app = FastAPI(title="小零 Web", version="1.0")
 app.include_router(auth_router)
 app.include_router(admin_router)
 
-CSRF_EXEMPT = {"/api/auth/login", "/api/auth/handoff", "/api/auth/csrf", "/api/pet/say", "/api/pet/command/ack"}
+CSRF_EXEMPT = {"/api/auth/login", "/api/auth/register", "/api/auth/handoff", "/api/auth/csrf", "/api/pet/say", "/api/pet/command/ack"}
 
 
 @app.middleware("http")
@@ -1383,6 +1383,11 @@ def health():
 @app.get("/login")
 def login_page():
     return FileResponse(WEB / "static" / "login.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/register")
+def register_page():
+    return FileResponse(WEB / "static" / "register.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/")

@@ -72,7 +72,7 @@ def create_user(
         password_hash=hash_password(body.password),
         display_name=body.display_name.strip() or username,
         role_id=role.id,
-        must_change_password=True,
+        must_change_password=False,
     )
     db.add(user)
     db.commit()
@@ -123,7 +123,7 @@ def reset_password(
     if not user:
         raise HTTPException(status_code=404, detail="user not found")
     user.password_hash = hash_password(body.password)
-    user.must_change_password = True
+    user.must_change_password = False
     from db import AuthSession, utcnow
 
     for s in user.sessions:

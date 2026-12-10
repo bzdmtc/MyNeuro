@@ -28,7 +28,7 @@ powershell -ExecutionPolicy Bypass -File .\stop.ps1
 
 ## 窗口回复助手（新主链路）
 
-首次启动会显示登录页：`admin / admin123`（首次登录后请修改）。
+首次启动会显示登录页；用户可自助注册，管理员账号为 `admin / admin123`（请及时修改）。
 
 ```powershell
 # 1. 启动服务（不启桌宠）

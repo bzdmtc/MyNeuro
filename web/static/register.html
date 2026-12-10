@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>注册 · 小零</title>
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("zlr-theme")||"light";}catch(e){}</script>
+  <link rel="stylesheet" href="/static/auth.css?v=2">
+  <link rel="stylesheet" href="/static/login.css?v=4">
+</head>
+<body class="auth-body">
+  <button class="auth-theme" id="themeToggle" type="button">夜间模式</button>
+  <div class="auth-shell">
+    <aside class="auth-aside">
+      <div class="auth-brand"><span class="logo">零</span><div><b>小零</b><small>AI COMPANION</small></div></div>
+      <p class="eyebrow">START HERE</p>
+      <h1>先有一个<br><em>自己的账号。</em></h1>
+      <p class="auth-lead">注册后登录网页，再从网页启动桌面助手。截图只在本机处理。</p>
+      <ul class="auth-features">
+        <li><span>01</span><div><b>自己设密码</b><small>不经过管理员，不强迫下次改密</small></div></li>
+        <li><span>02</span><div><b>普通用户权限</b><small>没有管理员功能，也不会看到别人的记录</small></div></li>
+        <li><span>03</span><div><b>一次登录</b><small>网页登录后，桌面窗口不用再输密码</small></div></li>
+      </ul>
+      <p class="auth-foot">Private beta · 本地部署</p>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-mobile-brand"><span class="logo">零</span><div><b>小零</b><small>AI COMPANION</small></div></div>
+        <p class="eyebrow">CREATE ACCOUNT</p>
+        <h2>注册</h2>
+        <p class="auth-sub">注册后直接进入用户端。</p>
+        <form id="registerForm" class="register-form">
+          <label for="username">用户名</label>
+          <input id="username" type="text" autocomplete="username" placeholder="3–32 位字母/数字/_.-" required autofocus>
+          <label for="displayName">昵称（可选）</label>
+          <input id="displayName" type="text" autocomplete="nickname" placeholder="显示给别人看的名字">
+          <label for="password">密码</label>
+          <input id="password" type="password" autocomplete="new-password" placeholder="至少 8 位" required>
+          <label for="password2">确认密码</label>
+          <input id="password2" type="password" autocomplete="new-password" placeholder="再输一次" required>
+          <div class="error" id="err"></div>
+          <button class="full" id="submit" type="submit">创建账号 <span>→</span></button>
+        </form>
+        <div class="auth-note">已有账号？<a href="/login" id="loginLink">去登录</a><br>截图仅在本机处理，原始截图默认不长期保存。</div>
+      </div>
+    </main>
+  </div>
+  <script src="/static/register.js?v=1"></script>
+</body>
+</html>

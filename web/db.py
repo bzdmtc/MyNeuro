@@ -1,4 +1,4 @@
-"""数据库模型与会话工厂（SQLite 开发 / PostgreSQL 生产）。"""
+﻿"""数据库模型与会话工厂（SQLite 开发 / PostgreSQL 生产）。"""
 from __future__ import annotations
 
 import os
@@ -255,7 +255,7 @@ def init_db() -> None:
                     password_hash=hash_password(password),
                     display_name="管理员",
                     role_id=role.id,
-                    must_change_password=True,
+                    must_change_password=False,
                 )
             )
             db.commit()

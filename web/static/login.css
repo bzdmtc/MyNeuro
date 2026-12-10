@@ -79,3 +79,18 @@ html[data-theme="dark"] {
 }
 .auth-theme { position: fixed; right: 18px; top: 16px; z-index: 3; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted); padding: 7px 10px; font-size: 10px; cursor: pointer; }
 .auth-theme:hover { color: var(--paper); }
+
+/* registration form shares the login surface */
+.register-form label { display: block; color: var(--muted); font-size: 9px; margin: 15px 0 7px; }
+.register-form input {
+  width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+  color: var(--paper); padding: 12px; outline: none; font-size: 12px;
+}
+.register-form input:focus { border-color: rgba(37,99,235,.45); box-shadow: 0 0 0 3px rgba(37,99,235,.06); }
+.register-form .error { min-height: 18px; color: #b42318; font-size: 10px; margin-top: 7px; }
+.register-form .full {
+  width: 100%; border: 0; border-radius: 6px; background: var(--signal); color: #fff;
+  padding: 12px; font-weight: 700; font-size: 11px; cursor: pointer; margin-top: 6px;
+}
+.register-form .full:disabled { opacity: .5; cursor: wait; }
+.auth-note a { color: var(--signal); }

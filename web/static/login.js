@@ -14,7 +14,11 @@
   });
 
   const desktopRequested = new URLSearchParams(location.search).get("desktop") === "1";
-  if (desktopRequested) sessionStorage.setItem("zlr-start-desktop", "1");
+  if (desktopRequested) {
+    sessionStorage.setItem("zlr-start-desktop", "1");
+    const reg = document.getElementById("registerLink");
+    if (reg) reg.href = "/register?desktop=1";
+  }
   const targetFor = (user) => {
     let target = "/console";
     if (user?.must_change_password) target = "/account?change=1";

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -6,7 +6,7 @@
   <title>登录 · 小零</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("zlr-theme")||"light";}catch(e){}</script>
   <link rel="stylesheet" href="/static/auth.css?v=2">
-  <link rel="stylesheet" href="/static/login.css?v=3">
+  <link rel="stylesheet" href="/static/login.css?v=4">
 </head>
 <body class="auth-body">
   <button class="auth-theme" id="themeToggle" type="button">夜间模式</button>
@@ -24,7 +24,7 @@
         <li><span>02</span><div><b>只做草稿，不替你发送</b><small>所有回法都可以先改再发</small></div></li>
         <li><span>03</span><div><b>桌面端运行，记录留在这里</b><small>对话与设置保存在你的账户里</small></div></li>
       </ul>
-      <p class="auth-foot">Private beta · 仅限受邀用户</p>
+      <p class="auth-foot">Private beta · 开放自助注册</p>
     </aside>
 
     <main class="auth-main">
@@ -46,7 +46,7 @@
           <button class="full" id="submit" type="submit">登录 <span>→</span></button>
         </form>
 
-        <div class="auth-note">注册已关闭，账号由管理员创建。<br>截图仅在本机处理，原始截图默认不长期保存。</div>
+        <div class="auth-note">还没有账号？<a href="/register" id="registerLink">注册</a><br>截图仅在本机处理，原始截图默认不长期保存。</div>
       </div>
     </main>
   </div>
