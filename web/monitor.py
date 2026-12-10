@@ -5,6 +5,7 @@ short-timeout HTTP check and measures latency.
 """
 from __future__ import annotations
 
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -49,6 +50,10 @@ def check_service(key: str, label: str, url: str, port: int) -> dict:
 
 
 def snapshot() -> dict:
-    with ThreadPoolExecutor(max_workers=len(SERVICES)) as pool:
-        services = list(pool.map(lambda item: check_service(*item), SERVICES))
-    return {"services": services, "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+    services = SERVICES
+    if os.environ.get("ZLR_MINIMAL") == "1":
+        # Optional heavy services are not part of the light demo profile.
+        services = [s for s in SERVICES if s[0] not in {"tts_cosy", "local_llm"}]
+    with ThreadPoolExecutor(max_workers=len(services)) as pool:
+        rows = list(pool.map(lambda item: check_service(*item), services))
+    return {"services": rows, "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}

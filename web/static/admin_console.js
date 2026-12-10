@@ -78,6 +78,11 @@
     $("#desktopSource").textContent = (a.info && a.info.source) || "—";
     $("#desktopMode").textContent = (a.info && a.info.state) || "—";
     $("#desktopReply").textContent = (a.info && a.info.reply) || "—";
+    const modelList = $("#modelList");
+    if (modelList) {
+      const models = (m.models || []).map((x) => `${x.name}: ${x.exists ? `${x.mb} MB` : "缺失"}`).join(" · ");
+      modelList.textContent = `${models || "无模型信息"} · LLM ${m.llm?.has_key ? "Key 已配置" : "Key 缺失"} (${m.llm?.model || "—"})`;
+    }
   };
 
   const loadMonitor = async () => {

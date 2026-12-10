@@ -52,6 +52,7 @@ powershell -ExecutionPolicy Bypass -File .\launch.ps1 -NoBrowser -NoPet
 - 部署依赖：`deploy/docker-compose.yml`；
 - 一键启动/分发方案：[部署与一键启动](docs/部署与一键启动.md)；
 - 新用户流程：[新用户使用手册](docs/新用户使用手册.md)；
+- 轻量部署/性能：[轻量部署与性能](docs/轻量部署与性能.md)；
 - 管理后台：`/admin`（仅管理员，真实服务监控 + 一键启动 + 用户/反馈/审计）；
 - 完整手册：[上线架构与运行手册](docs/上线架构与运行手册.md)。
 

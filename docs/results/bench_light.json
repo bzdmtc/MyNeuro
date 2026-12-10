@@ -1,0 +1,32 @@
+{
+  "web_health": {
+    "p50_ms": 14.5,
+    "min_ms": 2.3,
+    "max_ms": 26.3
+  },
+  "asr_health": {
+    "p50_ms": 13.0,
+    "min_ms": 1.9,
+    "max_ms": 15.1
+  },
+  "tts_health": {
+    "p50_ms": 12.6,
+    "min_ms": 1.1,
+    "max_ms": 16.0
+  },
+  "emotion_health": {
+    "p50_ms": 13.0,
+    "min_ms": 1.5,
+    "max_ms": 15.6
+  },
+  "suggest": {
+    "p50_ms": 816.9,
+    "min_ms": 816.9,
+    "max_ms": 816.9
+  },
+  "chat": {
+    "p50_ms": 2707.6,
+    "min_ms": 2707.6,
+    "max_ms": 2707.6
+  }
+}

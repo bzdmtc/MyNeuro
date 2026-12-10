@@ -87,6 +87,10 @@
       <section class="admin-view" data-panel="monitor">
         <div class="view-head"><div><span class="kicker">RUNTIME</span><h2>服务监控</h2><p>真实 HTTP 检查，不是静态演示。每 5 秒刷新一次。</p></div></div>
         <div id="monitorGrid" class="service-grid large"><div class="muted">正在检查…</div></div>
+        <div class="admin-panel monitor-explain" id="modelPanel">
+          <b>模型文件与 LLM</b>
+          <div id="modelList" class="muted">检查中…</div>
+        </div>
         <div class="admin-panel monitor-explain">
           <b>如果服务没起来</b>
           <p>先确认模型目录和依赖已安装；点击“一键启动”会调用本机 launch.ps1。首次启动可能 30–90 秒，期间状态会从红色变成绿色。</p>

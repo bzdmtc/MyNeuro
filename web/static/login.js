@@ -13,6 +13,24 @@
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
 
+  const forgotModal = document.getElementById("forgotModal");
+  const forgotBtn = document.getElementById("forgotBtn");
+  const openForgot = () => {
+    if (!forgotModal) return;
+    forgotModal.hidden = false;
+    document.getElementById("forgotAccount")?.focus();
+  };
+  const closeForgot = () => { if (forgotModal) forgotModal.hidden = true; };
+  forgotBtn?.addEventListener("click", openForgot);
+  document.getElementById("forgotClose")?.addEventListener("click", closeForgot);
+  forgotModal?.addEventListener("click", (event) => { if (event.target === forgotModal) closeForgot(); });
+  document.getElementById("forgotSubmit")?.addEventListener("click", () => {
+    const account = document.getElementById("forgotAccount")?.value.trim() || "";
+    document.getElementById("forgotErr").textContent = account
+      ? "演示功能：验证码服务尚未接入，请联系管理员重置密码。"
+      : "请先填写邮箱或手机号（演示用）。";
+  });
+
   const desktopRequested = new URLSearchParams(location.search).get("desktop") === "1";
   if (desktopRequested) {
     sessionStorage.setItem("zlr-start-desktop", "1");

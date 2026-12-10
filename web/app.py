@@ -699,12 +699,34 @@ def admin_monitor(user=Depends(require_perm("admin.settings")), db=Depends(get_d
     users = db.scalar(select(func.count()).select_from(User)) or 0
     feedback_open = db.scalar(select(func.count()).select_from(Feedback).where(Feedback.status == "open")) or 0
     conversations = db.scalar(select(func.count()).select_from(Conversation)) or 0
+    model_paths = {
+        "sensevoice": ROOT / "course" / "models" / "sensevoice" / "model.int8.onnx",
+        "roberta4": ROOT / "course" / "models" / "roberta4_affect.onnx",
+        "cosyvoice2": ROOT / "course" / "third_party" / "CosyVoice" / "pretrained_models" / "CosyVoice2-0.5B",
+        "qwen": ROOT / "course" / "models" / "Qwen2.5-3B-Instruct",
+    }
+    models = []
+    for name, path in model_paths.items():
+        size = 0
+        if path.is_file():
+            size = path.stat().st_size
+        elif path.is_dir():
+            size = sum(p.stat().st_size for p in path.rglob("*") if p.is_file())
+        models.append({"name": name, "exists": path.exists(), "mb": round(size / 1024 / 1024, 1)})
+    try:
+        cfg = load_api_config()
+        has_llm_key = bool(cfg.get("has_key"))
+        llm_model = cfg.get("model") or MODEL
+    except Exception:
+        has_llm_key, llm_model = False, MODEL
     return {
         "services": snap["services"], "checked_at": snap["checked_at"],
         "db": "ok" if db_ok else "down",
         "cache": CACHE.__class__.__name__,
         "assistant": assistant,
         "counts": {"users": users, "feedback_open": feedback_open, "conversations": conversations},
+        "models": models,
+        "llm": {"has_key": has_llm_key, "model": llm_model, "minimal": os.environ.get("ZLR_MINIMAL") == "1"},
         "stack": {"command": str(ROOT / "launch.ps1"), "can_start": True},
     }
 

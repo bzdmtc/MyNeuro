@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -6,7 +6,7 @@
   <title>登录 · 小零</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("zlr-theme")||"light";}catch(e){}</script>
   <link rel="stylesheet" href="/static/auth.css?v=2">
-  <link rel="stylesheet" href="/static/login.css?v=4">
+  <link rel="stylesheet" href="/static/login.css?v=5">
 </head>
 <body class="auth-body">
   <button class="auth-theme" id="themeToggle" type="button">夜间模式</button>
@@ -46,10 +46,23 @@
           <button class="full" id="submit" type="submit">登录 <span>→</span></button>
         </form>
 
-        <div class="auth-note">还没有账号？<a href="/register" id="registerLink">注册</a><br>截图仅在本机处理，原始截图默认不长期保存。</div>
+        <div class="auth-note">还没有账号？<a href="/register" id="registerLink">注册</a> · <button class="link-button" id="forgotBtn" type="button">忘记密码？</button><br>截图仅在本机处理，原始截图默认不长期保存。</div>
       </div>
     </main>
   </div>
-  <script src="/static/login.js?v=3"></script>
+  <div class="modal-mask" id="forgotModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
+      <button class="modal-close" id="forgotClose" type="button" aria-label="关闭">×</button>
+      <p class="eyebrow">ACCOUNT RECOVERY</p>
+      <h2 id="forgotTitle">找回密码</h2>
+      <p class="auth-sub">演示页面：正式版将支持邮箱/短信验证。</p>
+      <label for="forgotAccount">邮箱或手机号</label>
+      <input id="forgotAccount" type="text" placeholder="用于演示，不会发送验证码">
+      <div class="error" id="forgotErr"></div>
+      <button class="full" id="forgotSubmit" type="button">发送验证码</button>
+      <p class="auth-note">当前版本尚未接入邮件/短信服务；如需重置，请联系管理员。此窗口仅用于展示入口与流程。</p>
+    </div>
+  </div>
+  <script src="/static/login.js?v=4"></script>
 </body>
 </html>
