@@ -107,7 +107,8 @@ def _run(jid: str, handoff_token: str = "", web: str = "http://127.0.0.1:11040")
             _fail(job, "launch.ps1 not found")
             return
         proc = subprocess.Popen(
-            ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), "-NoBrowser", "-NoPet"],
+            ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), "-NoBrowser", "-NoPet"]
+            + (["-Minimal"] if os.environ.get("ZLR_MINIMAL") == "1" else []),
             cwd=str(ROOT), stdout=log, stderr=log, creationflags=0x08000000,
         )
         job["pid"] = proc.pid
