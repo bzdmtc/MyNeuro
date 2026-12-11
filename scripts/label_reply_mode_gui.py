@@ -45,6 +45,8 @@ class App:
         self.root = root
         self.path = path
         self.rows = rows
+        for row in self.rows:
+            row.setdefault("reviewed", "")
         self.selected = 0
         self._syncing = False
         self.show_unreviewed_only = tk.BooleanVar(value=False)
@@ -90,14 +92,15 @@ class App:
 
         table_frame = tk.Frame(self.root, bg="#f6f6f2")
         table_frame.pack(fill="both", expand=True, padx=14, pady=6)
-        columns = ("no", "id", "text", "ai", "label")
+        columns = ("no", "id", "text", "ai", "label", "reviewed")
         self.tree = ttk.Treeview(table_frame, columns=columns, show="headings", selectmode="browse")
         for col, title, width, anchor in (
             ("no", "#", 50, "center"),
             ("id", "ID", 70, "center"),
-            ("text", "文本", 640, "w"),
-            ("ai", "AI 建议", 100, "center"),
-            ("label", "人工最终", 100, "center"),
+            ("text", "文本", 600, "w"),
+            ("ai", "AI 建议", 90, "center"),
+            ("label", "人工最终", 90, "center"),
+            ("reviewed", "审核", 60, "center"),
         ):
             self.tree.heading(col, text=title)
             self.tree.column(col, width=width, anchor=anchor, stretch=col == "text")
@@ -132,6 +135,7 @@ class App:
             ttk.Button(bottom, text=f"{key} {NICE[label]}",
                        command=lambda lab=label: self.apply(lab)).pack(side="left", padx=4)
         ttk.Button(bottom, text="跳过", command=self.skip).pack(side="left", padx=(12, 4))
+        ttk.Button(bottom, text="标记已审核（r）", command=self.mark_reviewed).pack(side="left", padx=4)
         ttk.Button(bottom, text="保存并退出", command=self.quit).pack(side="right", padx=4)
         self.status = tk.Label(bottom, text="", bg="#f6f6f2", fg="#2456a6",
                                 font=("Microsoft YaHei", 10))
@@ -142,13 +146,15 @@ class App:
         self.root.bind("3", lambda _e: self.apply("special"))
         self.root.bind("<Return>", lambda _e: self.accept_current())
         self.root.bind("s", lambda _e: self.skip())
+        self.root.bind("r", lambda _e: self.mark_reviewed())
         self.root.bind("q", lambda _e: self.quit())
         self.root.bind("<Control-s>", lambda _e: self.persist("已保存"))
         self.root.protocol("WM_DELETE_WINDOW", self.quit)
 
     def visible_indices(self) -> list[int]:
         if self.show_unreviewed_only.get():
-            return [i for i, r in enumerate(self.rows) if not (r.get("label") or "").strip()]
+            return [i for i, r in enumerate(self.rows)
+                    if str(r.get("reviewed") or "").strip() not in ("1", "true", "yes", "✓")]
         return list(range(len(self.rows)))
 
     def refresh(self, keep: int | None = None) -> None:
@@ -159,10 +165,11 @@ class App:
             r = self.rows[idx]
             human = (r.get("label") or "").strip()
             ai = (r.get("label_llm") or "").strip()
-            if not ai:
-                tag = "noai"
-            elif not human:
+            reviewed = str(r.get("reviewed") or "").strip() in ("1", "true", "yes", "✓")
+            if not reviewed:
                 tag = "unreviewed"
+            elif not human:
+                tag = "noai"
             elif human == ai:
                 tag = "agreed"
             else:
@@ -170,6 +177,7 @@ class App:
             text = " ".join((r.get("text") or "").split())
             iid = self.tree.insert("", "end", values=(
                 pos + 1, r.get("id", ""), text[:90], ai or "—", human or "未标",
+                "✓" if reviewed else "—",
             ), tags=(tag,))
             self.iid_to_index[iid] = idx
         self.update_stats()
@@ -192,12 +200,14 @@ class App:
     def update_stats(self) -> None:
         from collections import Counter
         c = Counter((r.get("label") or "未标") for r in self.rows)
-        reviewed = sum(1 for r in self.rows if (r.get("label") or "").strip())
+        reviewed = sum(1 for r in self.rows
+                       if str(r.get("reviewed") or "").strip() in ("1", "true", "yes", "✓"))
         ai_count = sum(1 for r in self.rows if (r.get("label_llm") or "").strip())
-        both = [r for r in self.rows if (r.get("label") or "").strip() and (r.get("label_llm") or "").strip()]
+        both = [r for r in self.rows if str(r.get("reviewed") or "").strip() in ("1", "true", "yes", "✓")
+                and (r.get("label_llm") or "").strip()]
         agree = sum(1 for r in both if r["label"] == r["label_llm"])
         self.stats.config(
-            text=f"总 {len(self.rows)}  已确认 {reviewed}  "
+            text=f"总 {len(self.rows)}  已审核 {reviewed}  "
                  f"chat {c.get('chat',0)} / decision {c.get('decision',0)} / special {c.get('special',0)} / 未标 {c.get('未标',0)}  "
                  f"AI建议 {ai_count}  一致率 {agree}/{len(both)}"
         )
@@ -224,8 +234,10 @@ class App:
         ai = r.get("label_llm") or ""
         reason = r.get("label_llm_reason") or ""
         human = r.get("label") or ""
+        reviewed = str(r.get("reviewed") or "").strip() in ("1", "true", "yes", "✓")
         self.detail_reason.config(
-            text=f"AI 建议：{ai or '无'}    {reason}    ｜    人工最终：{human or '未标'}"
+            text=f"AI 建议：{ai or '无'}    {reason}    ｜    人工最终：{human or '未标'}    ｜    "
+                 f"审核：{'已审核' if reviewed else '未审核'}"
         )
         self.jump.delete(0, "end")
         pos = self.filtered.index(idx) + 1 if idx in self.filtered else 0
@@ -248,9 +260,11 @@ class App:
         old_ai = r.get("label_llm") or ""
         old_human = r.get("label") or ""
         r["label"] = label
+        r["reviewed"] = "1"
         self.persist()
         self.status.config(
-            text=f"已把 {self._pos_label()} 设为 {label}（{NICE[label]}）；原 AI={old_ai or '无'}，原人工={old_human or '未标'}"
+            text=f"已把 {self._pos_label()} 设为 {label}（{NICE[label]}）并标记已审核；"
+                 f"原 AI={old_ai or '无'}，原人工={old_human or '未标'}"
         )
         self.advance()
         self.update_stats()
@@ -293,15 +307,15 @@ class App:
             pos = self.filtered.index(self.selected)
         except ValueError:
             pos = 0
-        # Prefer the next unconfirmed row; otherwise next row.
+        # Prefer the next unreviewed row; otherwise next row.
         for j in range(pos + 1, len(self.filtered)):
             idx = self.filtered[j]
-            if not (self.rows[idx].get("label") or "").strip():
+            if str(self.rows[idx].get("reviewed") or "").strip() not in ("1", "true", "yes", "✓"):
                 self.selected = idx
                 return
         for j in range(0, pos + 1):
             idx = self.filtered[j]
-            if not (self.rows[idx].get("label") or "").strip():
+            if str(self.rows[idx].get("reviewed") or "").strip() not in ("1", "true", "yes", "✓"):
                 self.selected = idx
                 return
         self.selected = self.filtered[min(pos + 1, len(self.filtered) - 1)]
@@ -317,6 +331,19 @@ class App:
         self.advance()
         self.select_row(self.selected)
         self.status.config(text=f"已跳过，当前 {self._pos_label()}")
+
+    def mark_reviewed(self) -> None:
+        if not self.rows:
+            return
+        r = self.rows[self.selected]
+        if not (r.get("label") or "").strip():
+            self.status.config(text=f"{self._pos_label()} 还没有人工标签，不能标记已审核")
+            return
+        r["reviewed"] = "1"
+        self.persist()
+        self.update_stats()
+        self.refresh(keep=self.selected)
+        self.status.config(text=f"已标记 {self._pos_label()} 为已审核")
 
     def jump_to(self) -> None:
         try:
