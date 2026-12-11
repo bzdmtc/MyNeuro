@@ -342,8 +342,9 @@ class App:
         r["reviewed"] = "1"
         self.persist()
         self.update_stats()
-        self.refresh(keep=self.selected)
-        self.status.config(text=f"已标记 {self._pos_label()} 为已审核")
+        self.advance()
+        self.select_row(self.selected)
+        self.status.config(text=f"已标记 {self._pos_label()} 为已审核；继续下一条")
 
     def jump_to(self) -> None:
         try:
