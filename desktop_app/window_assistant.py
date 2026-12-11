@@ -104,6 +104,8 @@ class WindowReplyApp:
         self.last_fallback = 0.0
         self.last_ocr = 0.0
         self.last_change = 0.0
+        self.last_window_scan = 0.0
+        self.last_missing_notice = 0.0
         self.last_lines: list[str] = []
         self.baseline_done = False
         self.suggestions: list[dict] = []
@@ -625,6 +627,37 @@ class WindowReplyApp:
         while not self.stop_event.is_set():
             started = time.time()
             try:
+                # Re-resolve the selected window every few seconds. QQ may
+                # recreate/move its top-level window; keeping the old HWND
+                # yields a frozen WGC frame until the user clicks 刷新.
+                if self.selected and time.time() - self.last_window_scan > 5:
+                    self.last_window_scan = time.time()
+                    try:
+                        windows = window_capture.list_windows()
+                        match = next(
+                            (w for w in windows
+                             if w.title == self.selected.get("title")
+                             and w.process == self.selected.get("process")),
+                            None,
+                        )
+                        if match and int(match.hwnd) != int(self.selected.get("id", 0)):
+                            self.selected = {
+                                **self.selected,
+                                "id": int(match.hwnd),
+                                "title": match.title,
+                                "process": match.process,
+                            }
+                            self.stop_grabber()
+                            self.grabber = WindowGrabber(int(match.hwnd))
+                            self.grabber.start()
+                            self.use_wgc = True
+                            self.last_image = None
+                            self.post(f"窗口已重新绑定：{match.title}", "muted")
+                        elif not match and time.time() - self.last_missing_notice > 10:
+                            self.last_missing_notice = time.time()
+                            self.post("未找到已选窗口：请确认 QQ/微信未最小化，或点刷新重选", "error")
+                    except Exception:
+                        pass
                 img = self.grabber.grab() if self.grabber else None
                 if img is None:
                     got = window_capture.capture_window(int(self.selected["id"]))
@@ -722,7 +755,13 @@ class WindowReplyApp:
                     new_pending = [ln for ln in lines if self._canon(ln) not in known]
                     self.last_lines = lines[-120:]
                     if new_pending:
-                        self.turn_lines = (self.turn_lines + new_pending)[-40:]
+                        if self.mode in ("decision", "special"):
+                            # The previous decision/special was already shown to
+                            # the user. Do not feed the old sentence into the
+                            # next analysis as if it were new evidence.
+                            self.turn_lines = new_pending[-40:]
+                        else:
+                            self.turn_lines = (self.turn_lines + new_pending)[-40:]
                         text = "\n".join(self.turn_lines)
                         turn_key = self._canon("".join(self.turn_lines[-6:]))
                         self.latest_text = text
