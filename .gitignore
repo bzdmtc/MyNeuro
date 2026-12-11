@@ -38,6 +38,8 @@ docs/*.log
 pip-*/
 /data/
 course/data/*.jsonl
+course/eval/reply_mode_pool.csv
+my_chat*.txt
 tmp*
 logs/
 course/third_party/
