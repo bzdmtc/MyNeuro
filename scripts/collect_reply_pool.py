@@ -48,6 +48,8 @@ def collect_ocr(path: Path) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--input", default="", help="one message per line")
+    ap.add_argument("--source", default="", help="override source for imported lines")
+    ap.add_argument("--note", default="", help="note for imported lines")
     ap.add_argument("--ocr-log", default=str(DEFAULT_OCR))
     ap.add_argument("--out", default=str(DEFAULT_OUT))
     args = ap.parse_args()
@@ -86,13 +88,14 @@ def main() -> int:
             fields.append(col)
     next_id = len(existing) + 1
     added = 0
-    base_source = "manual" if args.input else "ocr-log"
+    base_source = args.source or ("manual" if args.input else "ocr-log")
+    base_note = args.note
     for text in unique:
         if text in existing_text:
             continue
         row = {key: "" for key in fields}
         row.update({"id": f"m{next_id:04d}", "text": text, "label": "",
-                    "source": base_source, "note": ""})
+                    "source": base_source, "note": base_note})
         existing.append(row)
         existing_text.add(text)
         next_id += 1
