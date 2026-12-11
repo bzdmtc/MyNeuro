@@ -680,34 +680,16 @@ class WindowReplyApp:
                     except Exception:
                         pass
                 img = self.grabber.grab() if self.grabber else None
+                # WGC is the primary path and captures an occluded (but not
+                # minimized) window correctly. Do NOT replace a good WGC frame
+                # with PrintWindow: when QQ is covered, PrintWindow often
+                # returns the covering app or a black/stale surface, which was
+                # exactly why HUD only worked after bringing QQ to the front.
                 if img is None:
                     got = window_capture.capture_window(int(self.selected["id"]))
                     if not got:
                         raise RuntimeError("窗口不可读（最小化/已关闭）")
                     img, _info = got
-                # WGC can return a stale frame when the chat window is fully
-                # occluded by the always-on-top HUD. Periodically compare with
-                # PrintWindow and switch to it if it contains newer pixels.
-                if self.grabber and self.selected and time.time() - self.last_fallback > 2:
-                    now = time.time()
-                    # Only pay for PrintWindow when the window is not foreground
-                    # or when WGC has produced no changed frame for several
-                    # seconds; otherwise WGC is already fresh.
-                    try:
-                        import ctypes
-                        foreground = ctypes.windll.user32.GetForegroundWindow() == int(self.selected["id"])
-                    except Exception:
-                        foreground = False
-                    if (not foreground) or (now - self.last_change > 4):
-                        self.last_fallback = now
-                        try:
-                            fresh = window_capture.capture_window(int(self.selected["id"]))
-                            if fresh and fresh[0] is not None:
-                                candidate = fresh[0]
-                                if img is None or self.image_changed(img, candidate):
-                                    img = candidate
-                        except Exception:
-                            pass
                 img = self.apply_roi(img)
                 if self.roi:
                     self.layout_meta = {"source": "roi", "app": self.app, "mode": self.app_mode}
