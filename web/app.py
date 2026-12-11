@@ -35,7 +35,7 @@ from monitor import snapshot as monitor_snapshot
 from stack_manager import get_job as get_stack_job, start_stack
 from desktop_launcher import start_desktop
 from event_detector import decision_prompt, rule_mode
-from db import AuthSession, Conversation, Feedback, Message, PetSetting, ReplyEvent, SessionLocal, User, get_db, init_db, utcnow
+from db import AuthSession, Conversation, Feedback, ImportantEvent, Message, PetSetting, ReplyEvent, SessionLocal, User, get_db, init_db, utcnow
 from routes_admin import router as admin_router
 from security import SESSION_COOKIE, token_hash
 from routes_auth import router as auth_router
@@ -453,6 +453,15 @@ MEDIA_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif", ".mp4", ".mov", 
 VIDEO_EXTS = {".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v"}
 SENTIMENTS = ("开心", "平静", "生气", "惊讶", "难过")
 ACTIONS = ("nod", "smile", "surprise", "serious", "sad")
+IMPORTANT_WORDS = (
+    "喜欢你", "爱你", "想你", "想和你在", "一直这样", "在一起", "依赖你", "吃醋",
+    "牵手", "抱抱", "亲亲", "情侣", "情话", "约定", "变好", "遇见你", "幸运",
+    "站你这边", "新鲜感", "真诚", "一夜", "晚安", "想见你", "第一次注意到",
+)
+SPECIAL_WORDS = (
+    "借钱", "转账", "分手", "告诉我", "别告诉", "隐私", "自杀", "不想活", "威胁",
+    "举报", "违法", "生病", "丧事", "家暴", "打我", "安全",
+)
 
 
 class AssistantSuggestIn(BaseModel):
@@ -462,6 +471,40 @@ class AssistantSuggestIn(BaseModel):
     hotkey: str = "Ctrl+Alt+Enter"
     history: str = ""
     persona: str = ""
+
+
+def importance_of(text: str, mode: str, llm_value: str = "") -> str:
+    if llm_value in ("normal", "high"):
+        return llm_value
+    if mode in ("decision", "special"):
+        return "high"
+    if any(w in text for w in SPECIAL_WORDS):
+        return "high"
+    if any(w in text for w in IMPORTANT_WORDS):
+        return "high"
+    return "normal"
+
+
+def remember_important(user_id: int, source: str, incoming: str, reply: str, prompt: str = "") -> None:
+    """Persist only high-importance moments; local DB, user can delete later."""
+    if not incoming:
+        return
+    db = SessionLocal()
+    try:
+        latest = db.scalar(
+            select(ImportantEvent).where(ImportantEvent.user_id == user_id)
+            .order_by(ImportantEvent.id.desc()).limit(1)
+        )
+        text = reply or prompt
+        if latest and latest.incoming == incoming and latest.reply == text:
+            return
+        db.add(ImportantEvent(user_id=user_id, source=source[:120],
+                              incoming=incoming[:1000], reply=text[:1000]))
+        db.commit()
+    except Exception:
+        db.rollback()
+    finally:
+        db.close()
 
 
 ASSISTANT_PROMPT = (
@@ -476,9 +519,12 @@ ASSISTANT_PROMPT = (
     "3) special：疾病、丧事、冲突、借钱、转账、紧急、敏感事件。不要自动生成回复，reply 必须为空，"
     "只给 prompt 和 say，提醒用户自己处理。\n"
     "只依据聊天内容，不编造事实；不要 PUA、操控、贬低。\n"
-    "只输出 JSON：{\"mode\":\"chat|decision|special\",\"sentiment\":\"开心|平静|生气|惊讶|难过\","
+    "只输出 JSON：{\"mode\":\"chat|decision|special\",\"importance\":\"normal|high\","
+    "\"sentiment\":\"开心|平静|生气|惊讶|难过\","
     "\"summary\":\"不超过50字\",\"reply\":\"只有 chat 才填写\",\"prompt\":\"decision/special 时给用户看的一句话\","
-    "\"say\":\"给用户听的提示，可选\"}"
+    "\"say\":\"给用户听的提示，可选\"}\n"
+    "importance=high 表示这条消息有明显情感指向/关系推进，建议用户亲自看一眼，但仍然可以是 chat；"
+    "不要因为 high 就把 mode 改成 special。special 只用于借钱、分手、隐私、危险、违法等风险。"
 )
 
 
@@ -499,7 +545,10 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
     if cached:
         cached["mode"] = cached.get("mode", "chat")
         cached["requires_user"] = bool(cached.get("requires_user", False))
+        cached["importance"] = cached.get("importance") or importance_of(incoming, cached["mode"])
         cached["cached"] = True
+        if cached["importance"] == "high":
+            remember_important(user.id, contact, incoming, cached.get("reply") or "", cached.get("prompt") or "")
         return cached
     system = ASSISTANT_PROMPT + (f"\n用户人设：{persona}" if persona else "")
     content = text[-2500:]
@@ -510,6 +559,7 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
     sentiment = "平静"
     summary = ""
     prompt = ""
+    importance = "normal"
     mode = rule_mode(incoming)
     backend = "rules"
     if client is not None:
@@ -536,6 +586,7 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
             summary = (data.get("summary") or "").strip()
             prompt = (data.get("prompt") or "").strip()[:220]
             reply = (data.get("reply") or "").strip()[:120]
+            importance = importance_of(incoming, mode, str(data.get("importance") or ""))
             backend = "deepseek"
         except Exception as exc:  # noqa: BLE001
             print(f"assistant suggest fallback: {str(exc)[:160]}", flush=True)
@@ -560,8 +611,10 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
     else:
         say = (f"{contact}说：{incoming.strip().rstrip('。.!！?？')}，"
                f"这条消息比较特殊，我不自动回复，请你自己处理。")
+    importance = importance_of(incoming, mode, importance)
     result = {
         "mode": mode,
+        "importance": importance,
         "requires_user": mode != "chat",
         "sentiment": sentiment,
         "summary": summary,
@@ -575,6 +628,8 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
         "cached": False,
     }
     CACHE.set_json(cache_key, result, 120)
+    if importance == "high":
+        remember_important(user.id, contact, incoming, reply, prompt)
     return result
 
 
@@ -673,6 +728,55 @@ def reply_events(user=Depends(require_perm("chat.use")), db=Depends(get_db)):
             for r in rows
         ]
     }
+
+
+@app.get("/api/important-events")
+def important_events(user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    rows = db.scalars(
+        select(ImportantEvent).where(ImportantEvent.user_id == user.id)
+        .order_by(ImportantEvent.favorite.desc(), ImportantEvent.id.desc()).limit(120)
+    ).all()
+    return {
+        "events": [
+            {
+                "id": r.id, "source": r.source, "incoming": r.incoming,
+                "reply": r.reply, "note": r.note, "favorite": bool(r.favorite),
+                "created_at": r.created_at.isoformat(timespec="seconds") if r.created_at else "",
+            }
+            for r in rows
+        ]
+    }
+
+
+class ImportantPatch(BaseModel):
+    note: str | None = None
+    favorite: bool | None = None
+
+
+@app.patch("/api/important-events/{eid}")
+def important_patch(eid: int, body: ImportantPatch,
+                    user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    row = db.scalar(select(ImportantEvent).where(ImportantEvent.id == eid,
+                                                 ImportantEvent.user_id == user.id))
+    if not row:
+        raise HTTPException(status_code=404, detail="event not found")
+    if body.note is not None:
+        row.note = body.note.strip()[:1000]
+    if body.favorite is not None:
+        row.favorite = bool(body.favorite)
+    db.commit()
+    return {"ok": True}
+
+
+@app.delete("/api/important-events/{eid}")
+def important_delete(eid: int, user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    row = db.scalar(select(ImportantEvent).where(ImportantEvent.id == eid,
+                                                 ImportantEvent.user_id == user.id))
+    if not row:
+        raise HTTPException(status_code=404, detail="event not found")
+    db.delete(row)
+    db.commit()
+    return {"ok": True}
 
 
 @app.get("/api/health/services")
@@ -1469,6 +1573,19 @@ def console_page(request: Request, db=Depends(get_db)):
     if any(code.startswith("admin.") for code in codes):
         return RedirectResponse("/admin", status_code=302)
     return FileResponse(WEB / "static" / "console.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/important")
+def important_page(request: Request, db=Depends(get_db)):
+    user = optional_user(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=302)
+    if user.must_change_password:
+        return RedirectResponse("/account?change=1", status_code=302)
+    codes = {p.code for p in (user.role.permissions if user.role else [])}
+    if any(code.startswith("admin.") for code in codes):
+        return RedirectResponse("/admin", status_code=302)
+    return FileResponse(WEB / "static" / "important.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/chat")

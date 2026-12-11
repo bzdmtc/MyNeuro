@@ -95,14 +95,15 @@ class App:
 
         table_frame = tk.Frame(self.root, bg="#f6f6f2")
         table_frame.pack(fill="both", expand=True, padx=14, pady=6)
-        columns = ("no", "id", "text", "ai", "label", "reviewed")
+        columns = ("no", "id", "text", "ai", "label", "importance", "reviewed")
         self.tree = ttk.Treeview(table_frame, columns=columns, show="headings", selectmode="browse")
         for col, title, width, anchor in (
             ("no", "#", 50, "center"),
             ("id", "ID", 70, "center"),
-            ("text", "文本", 600, "w"),
-            ("ai", "AI 建议", 90, "center"),
-            ("label", "人工最终", 90, "center"),
+            ("text", "文本", 560, "w"),
+            ("ai", "AI 建议", 85, "center"),
+            ("label", "人工最终", 85, "center"),
+            ("importance", "重要", 60, "center"),
             ("reviewed", "审核", 60, "center"),
         ):
             self.tree.heading(col, text=title)
@@ -138,6 +139,7 @@ class App:
             ttk.Button(bottom, text=f"{key} {NICE[label]}",
                        command=lambda lab=label: self.apply(lab)).pack(side="left", padx=4)
         ttk.Button(bottom, text="跳过", command=self.skip).pack(side="left", padx=(12, 4))
+        ttk.Button(bottom, text="重要 high（h）", command=self.toggle_importance).pack(side="left", padx=4)
         ttk.Button(bottom, text="标记已审核（r）", command=self.mark_reviewed).pack(side="left", padx=4)
         ttk.Button(bottom, text="保存并退出", command=self.quit).pack(side="right", padx=4)
         self.status = tk.Label(bottom, text="", bg="#f6f6f2", fg="#2456a6",
@@ -149,6 +151,7 @@ class App:
         self.root.bind("3", lambda _e: self.apply("special"))
         self.root.bind("<Return>", lambda _e: self.accept_current())
         self.root.bind("s", lambda _e: self.skip())
+        self.root.bind("h", lambda _e: self.toggle_importance())
         self.root.bind("r", lambda _e: self.mark_reviewed())
         self.root.bind("q", lambda _e: self.quit())
         self.root.bind("<Control-s>", lambda _e: self.persist("已保存"))
@@ -183,8 +186,10 @@ class App:
             else:
                 tag = "disagree"
             text = " ".join((r.get("text") or "").split())
+            imp = (r.get("importance") or "normal").strip()
             iid = self.tree.insert("", "end", values=(
                 pos + 1, r.get("id", ""), text[:90], ai or "—", human or "未标",
+                "high" if imp == "high" else "",
                 "✓" if reviewed else "—",
             ), tags=(tag,))
             self.iid_to_index[iid] = idx
@@ -210,6 +215,7 @@ class App:
         c = Counter((r.get("label") or "未标") for r in self.rows)
         reviewed = sum(1 for r in self.rows
                        if str(r.get("reviewed") or "").strip() in ("1", "true", "yes", "✓"))
+        high = sum(1 for r in self.rows if (r.get("importance") or "") == "high")
         ai_count = sum(1 for r in self.rows if (r.get("label_llm") or "").strip())
         both = [r for r in self.rows if str(r.get("reviewed") or "").strip() in ("1", "true", "yes", "✓")
                 and (r.get("label_llm") or "").strip()]
@@ -217,7 +223,7 @@ class App:
         self.stats.config(
             text=f"总 {len(self.rows)}  已审核 {reviewed}  "
                  f"chat {c.get('chat',0)} / decision {c.get('decision',0)} / special {c.get('special',0)} / 未标 {c.get('未标',0)}  "
-                 f"AI建议 {ai_count}  一致率 {agree}/{len(both)}"
+                 f"high {high}  AI建议 {ai_count}  一致率 {agree}/{len(both)}"
         )
 
     def select_row(self, idx: int) -> None:
@@ -243,8 +249,10 @@ class App:
         reason = r.get("label_llm_reason") or ""
         human = r.get("label") or ""
         reviewed = str(r.get("reviewed") or "").strip() in ("1", "true", "yes", "✓")
+        imp = (r.get("importance") or "normal").strip()
         self.detail_reason.config(
             text=f"AI 建议：{ai or '无'}    {reason}    ｜    人工最终：{human or '未标'}    ｜    "
+                 f"重要：{'high' if imp == 'high' else 'normal'}    ｜    "
                  f"审核：{'已审核' if reviewed else '未审核'}"
         )
         self.jump.delete(0, "end")
@@ -353,6 +361,18 @@ class App:
         self.advance()
         self.select_row(self.selected)
         self.status.config(text=f"已标记 {self._pos_label()} 为已审核；继续下一条")
+
+    def toggle_importance(self) -> None:
+        if not self.rows:
+            return
+        r = self.rows[self.selected]
+        old = (r.get("importance") or "normal").strip()
+        new = "normal" if old == "high" else "high"
+        r["importance"] = new
+        self.persist()
+        self.update_stats()
+        self.select_row(self.selected)
+        self.status.config(text=f"{self._pos_label()} 重要度：{old} → {new}")
 
     def jump_to(self) -> None:
         try:

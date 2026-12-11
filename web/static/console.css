@@ -280,3 +280,5 @@ button { color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+.nav-item { text-decoration: none; }

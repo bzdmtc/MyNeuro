@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>重要消息 · 小零</title>
+  <style>
+    :root{--bg:#f4f3ee;--panel:#fff;--text:#181816;--muted:#77746c;--line:#e2dfd7;--gold:#9a5b21;--red:#b42318}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei",system-ui,sans-serif}
+    .top{max-width:920px;margin:0 auto;padding:38px 20px 10px;display:flex;align-items:end;justify-content:space-between;gap:16px}
+    h1{font-size:30px;margin:0}.sub{color:var(--muted);font-size:13px;margin-top:6px}
+    .back{color:var(--muted);text-decoration:none;font-size:13px}.back:hover{color:var(--text)}
+    .wrap{max-width:920px;margin:0 auto;padding:10px 20px 60px}
+    .empty{padding:40px;text-align:center;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:14px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:12px 0;box-shadow:0 4px 16px rgba(0,0,0,.03)}
+    .card.fav{border-color:#e4c9a8;background:#fffaf2}
+    .meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px}
+    blockquote{margin:14px 0 10px;font-size:17px;line-height:1.7;padding-left:12px;border-left:3px solid var(--gold)}
+    .reply{color:#3d3a34;font-size:14px;line-height:1.7;margin:0 0 10px}
+    .note{color:var(--muted);font-size:13px;border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 11px;font:inherit;font-size:12px;cursor:pointer;color:var(--text)}
+    button:hover{border-color:#bbb5a8}button.danger{color:var(--red)}
+    .toast{position:fixed;right:20px;bottom:20px;background:#181816;color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;opacity:0;transition:.2s}
+    .toast.show{opacity:1}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>重要消息</h1>
+      <div class="sub">只保存 importance = high 的对话；仍然可以正常生成建议，不打断回复。</div>
+    </div>
+    <a class="back" href="/console">← 返回工作台</a>
+  </header>
+  <main class="wrap" id="list"><div class="empty">正在读取…</div></main>
+  <div class="toast" id="toast"></div>
+  <script src="/static/important.js?v=1"></script>
+</body>
+</html>
