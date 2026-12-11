@@ -50,6 +50,7 @@ class App:
         self.selected = 0
         self._syncing = False
         self.show_unreviewed_only = tk.BooleanVar(value=False)
+        self.high_risk_only = tk.BooleanVar(value=False)
         self.only_fill_unlabeled = tk.BooleanVar(value=True)
         self.filtered: list[int] = []
         self.iid_to_index: dict[str, int] = {}
@@ -86,6 +87,8 @@ class App:
         ttk.Button(bar, text="接受当前 AI（Enter）", command=self.accept_current).pack(side="left", padx=(12, 4))
         ttk.Button(bar, text="接受全部 AI", command=self.accept_all).pack(side="left", padx=4)
         ttk.Checkbutton(bar, text="只填未标", variable=self.only_fill_unlabeled).pack(side="left", padx=6)
+        ttk.Checkbutton(bar, text="只看高风险", variable=self.high_risk_only,
+                        command=self.refresh).pack(side="left", padx=4)
         ttk.Checkbutton(bar, text="只看未确认", variable=self.show_unreviewed_only,
                         command=self.refresh).pack(side="left", padx=10)
         ttk.Button(bar, text="刷新", command=self.refresh).pack(side="left")
@@ -152,10 +155,15 @@ class App:
         self.root.protocol("WM_DELETE_WINDOW", self.quit)
 
     def visible_indices(self) -> list[int]:
+        rows = list(range(len(self.rows)))
+        if self.high_risk_only.get():
+            rows = [i for i in rows
+                    if (self.rows[i].get("label_llm") or self.rows[i].get("label") or "")
+                    in ("decision", "special")]
         if self.show_unreviewed_only.get():
-            return [i for i, r in enumerate(self.rows)
-                    if str(r.get("reviewed") or "").strip() not in ("1", "true", "yes", "✓")]
-        return list(range(len(self.rows)))
+            rows = [i for i in rows
+                    if str(self.rows[i].get("reviewed") or "").strip() not in ("1", "true", "yes", "✓")]
+        return rows
 
     def refresh(self, keep: int | None = None) -> None:
         self.filtered = self.visible_indices()
