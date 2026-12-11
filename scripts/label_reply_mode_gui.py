@@ -47,7 +47,13 @@ class App:
         self.rows = rows
         for row in self.rows:
             row.setdefault("reviewed", "")
-        self.selected = 0
+        # Resume at the first row that has not been human-reviewed, not row 1.
+        self.selected = next(
+            (i for i, r in enumerate(self.rows)
+             if str(r.get("reviewed") or "").strip() not in ("1", "true", "yes", "✓")),
+            0,
+        )
+        self._resume = self.selected
         self._syncing = False
         self.show_unreviewed_only = tk.BooleanVar(value=False)
         self.high_risk_only = tk.BooleanVar(value=False)
@@ -55,7 +61,7 @@ class App:
         self.filtered: list[int] = []
         self.iid_to_index: dict[str, int] = {}
         self._build()
-        self.refresh()
+        self.refresh(keep=self._resume)
 
     def _build(self) -> None:
         self.root.title("小零 · 回复模式标注")
