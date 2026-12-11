@@ -643,6 +643,8 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
         say = (f"{contact}说：{incoming.strip().rstrip('。.!！?？')}，"
                f"这条消息比较特殊，我不自动回复，请你自己处理。")
     importance = importance_of(incoming, mode, importance)
+    if mode in ("decision", "special"):
+        importance = "high"
     result = {
         "mode": mode,
         "importance": importance,
