@@ -555,6 +555,39 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
     importance = "normal"
     mode = rule_mode(incoming)
     backend = "rules"
+    # Clear decision/special paths do not need an LLM round-trip. The user
+    # asked for low latency here: read the text and tell them to handle it.
+    if mode in ("decision", "special"):
+        reply = ""
+        importance = "high"
+        if mode == "decision":
+            prompt = decision_prompt(incoming, contact)
+            summary = "对方需要你本人决定，系统不替你答应。"
+            say = (f"{contact}说：{incoming.strip().rstrip('。.!！?？')}，"
+                   f"这件事需要你自己决定，我先不替你回复。")
+        else:
+            prompt = "这条消息涉及风险/敏感内容，先别自动回复；确认对方的状态和你的边界，再自己处理。"
+            summary = "特殊/敏感消息，建议用户自己处理。"
+            say = (f"{contact}说：{incoming.strip().rstrip('。.!！?？')}，"
+                   f"这条消息比较特殊，我不自动回复，请你自己处理。")
+        result = {
+            "mode": mode,
+            "importance": importance,
+            "requires_user": True,
+            "sentiment": sentiment,
+            "summary": summary,
+            "prompt": prompt,
+            "reply": "",
+            "suggestions": [],
+            "say": say,
+            "audio_url": None,
+            "backend": "rules",
+            "latency_ms": round((time.perf_counter() - t0) * 1000),
+            "cached": False,
+        }
+        CACHE.set_json(cache_key, result, 120)
+        remember_important(user.id, contact, incoming, "", prompt)
+        return result
     if client is not None:
         try:
             resp = client.chat.completions.create(
