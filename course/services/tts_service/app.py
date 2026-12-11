@@ -77,8 +77,21 @@ async def _edge_to_wav(text: str, sentiment: str, voice: str | None = None) -> b
         return wav_path.read_bytes()
 
     mp3_path = CACHE / f"{key}.mp3"
-    communicate = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, volume=volume)
-    await communicate.save(str(mp3_path))
+    last_exc = None
+    for attempt in range(2):
+        try:
+            communicate = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch, volume=volume)
+            await communicate.save(str(mp3_path))
+            if mp3_path.is_file() and mp3_path.stat().st_size > 1000:
+                break
+            raise RuntimeError("empty edge-tts output")
+        except Exception as exc:  # noqa: BLE001
+            last_exc = exc
+            mp3_path.unlink(missing_ok=True)
+            if attempt == 0:
+                await asyncio.sleep(0.6)
+    else:
+        raise RuntimeError(f"edge-tts failed twice: {str(last_exc)[:200]}")
     if not FFMPEG.is_file():
         raise RuntimeError(f"ffmpeg not found: {FFMPEG}")
     proc = subprocess.run(

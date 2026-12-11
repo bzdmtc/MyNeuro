@@ -634,7 +634,7 @@ class WindowReplyApp:
                 # WGC can return a stale frame when the chat window is fully
                 # occluded by the always-on-top HUD. Periodically compare with
                 # PrintWindow and switch to it if it contains newer pixels.
-                if self.grabber and self.selected and time.time() - self.last_fallback > 5:
+                if self.grabber and self.selected and time.time() - self.last_fallback > 2:
                     now = time.time()
                     # Only pay for PrintWindow when the window is not foreground
                     # or when WGC has produced no changed frame for several
@@ -920,20 +920,26 @@ class WindowReplyApp:
         threading.Thread(target=self.speak, daemon=True, name="window-speak").start()
 
     def speak(self) -> None:
-        try:
-            r = self.session.post(
-                WEB + "/api/assistant/speak",
-                json={"text": self.say, "sentiment": self.sentiment, "voice": VOICE},
-                headers={"X-CSRF-Token": self.csrf},
-                timeout=45,
-            )
-            if r.status_code == 200:
-                url = (r.json() or {}).get("audio_url")
-                if url:
-                    self.audio_url = url
-                    self.play_audio(url)
-        except Exception:
-            pass
+        for attempt in range(2):
+            try:
+                r = self.session.post(
+                    WEB + "/api/assistant/speak",
+                    json={"text": self.say, "sentiment": self.sentiment, "voice": VOICE},
+                    headers={"X-CSRF-Token": self.csrf},
+                    timeout=60,
+                )
+                if r.status_code == 200:
+                    url = (r.json() or {}).get("audio_url")
+                    if url:
+                        self.audio_url = url
+                        self.play_audio(url)
+                        return
+                if attempt == 0:
+                    time.sleep(0.8)
+            except Exception:
+                if attempt == 0:
+                    time.sleep(0.8)
+        self.post("语音生成失败；文字建议仍可用，可稍后重试", "error")
 
     def play_audio(self, url: str) -> None:
         def worker():
