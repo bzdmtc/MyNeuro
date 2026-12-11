@@ -39,6 +39,7 @@ pip-*/
 /data/
 course/data/*.jsonl
 course/eval/reply_mode_pool.csv
+course/eval/reply_mode_pool.before_importance.csv
 my_chat*.txt
 tmp*
 logs/

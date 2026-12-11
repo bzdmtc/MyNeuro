@@ -410,6 +410,7 @@ class WindowReplyApp:
         self.selected = None
         self.suggestions = []
         self.mode = "chat"
+        self.importance = "normal"
         self.prompt = ""
         self.awaiting_user = False
         self.turn_lines = []
@@ -860,6 +861,7 @@ class WindowReplyApp:
                 return
             data = r.json()
             self.mode = data.get("mode", "chat")
+            self.importance = data.get("importance") or "normal"
             self.say = data.get("say") or ""
             self.sentiment = data.get("sentiment") or "平静"
             self.audio_url = data.get("audio_url") or ""
@@ -881,6 +883,8 @@ class WindowReplyApp:
             if not self.suggestions and data.get("reply"):
                 self.suggestions = [{"style": "建议", "text": data["reply"]}]
             self.post(f"{self.sentiment} · 建议已复制，按 {CONFIRM_HOTKEY} 确认发送", "ok")
+            if self.importance == "high":
+                self.post("重要情感信息：建议本人看一眼，已记录到「重要消息」", "muted")
             self.ui_queue.put(("suggestions", self.suggestions))
             if AUTO_COPY and self.suggestions:
                 self.copy_index(0, speak=False)
@@ -1069,7 +1073,7 @@ class WindowReplyApp:
                     self.style_label.config(text="不自动回复")
                     self.send_btn.config(state="disabled")
                 elif kind == "suggestions":
-                    self.reply_title.config(text="建议回复")
+                    self.reply_title.config(text="重要情感 · 建议本人确认" if self.importance == "high" else "建议回复")
                     if self.suggestions:
                         self.reply_label.config(text=self.suggestions[0].get("text", "（空）"), fg=TEXT)
                         self.style_label.config(text=self.suggestions[0].get("style", "建议"))
