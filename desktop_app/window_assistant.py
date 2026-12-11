@@ -123,6 +123,8 @@ class WindowReplyApp:
         self.last_uncertain_key = ""
         self.last_lines_display = ""
         self.turn_lines: list[str] = []
+        self.known_self: set[str] = set()
+        self.auto_follow_scheduled = False
         self.contact_var = tk.StringVar(value=CONTACT)
         self.voice_var = tk.BooleanVar(value=True)
         self.user_name = ""
@@ -478,6 +480,11 @@ class WindowReplyApp:
             except Exception:
                 pass
         self.refresh_app_profile()
+        if (os.environ.get("ZLR_AUTO_FOLLOW", "1") == "1"
+                and not self.capture_thread and not self.auto_follow_scheduled):
+            self.auto_follow_scheduled = True
+            self.status.config(text="已选中聊天窗口，2 秒后自动开始跟随…", fg=GREEN)
+            self.root.after(1800, self.toggle_follow)
 
     def save_source_choice(self) -> None:
         if not self.selected:
@@ -737,8 +744,19 @@ class WindowReplyApp:
                 # fall back to all other lines, or old messages return forever.
                 lines = parsed["pending_lines"]
                 if not self.baseline_done:
+                    wgc_lines = lines
+                    # The WGC surface may omit the user's right-side bubbles;
+                    # take one foreground sample before choosing the baseline.
+                    sampled = self.screen_sample()
+                    if sampled:
+                        self.known_self.update(self._canon(x) for x in sampled.get("self_lines", []))
+                        self.seen_self_y = max(self.seen_self_y, float(sampled.get("last_self_y", -1)))
+                        if sampled.get("self_lines"):
+                            lines = sampled.get("pending_lines") or []
                     self.baseline_done = True
-                    self.last_lines = []
+                    # Remember the full WGC line set, otherwise the next frame
+                    # re-adds all old lines as "new".
+                    self.last_lines = wgc_lines[-120:]
                     if not lines:
                         self.post("已建立基线（暂未发现对方的新消息；自己的消息已忽略）", "muted")
                         self.stop_event.wait(CAPTURE_INTERVAL)
@@ -762,9 +780,31 @@ class WindowReplyApp:
                 # turn buffer so messages that scroll out of the screenshot are
                 # not lost; regenerate one reply for the whole turn.
                 if self.awaiting_user:
+                    wgc_lines = lines
                     known = {self._canon(x) for x in self.turn_lines}
                     new_pending = [ln for ln in lines if self._canon(ln) not in known]
-                    self.last_lines = lines[-120:]
+                    # Chromium/QQ can render the user's own right-side bubbles
+                    # outside the WGC/PrintWindow surface. Take one screen
+                    # sample when a new message arrives so the self-reply
+                    # boundary is not lost; otherwise old sentences accumulate.
+                    if new_pending and os.environ.get("ZLR_SCREEN_SAMPLE", "1") == "1":
+                        sampled = self.screen_sample()
+                        if sampled:
+                            new_self = [x for x in sampled.get("self_lines", [])
+                                        if self._canon(x) not in self.known_self]
+                            new_y = float(sampled.get("last_self_y", -1)) > self.seen_self_y + 2
+                            if new_self or new_y:
+                                self.known_self.update(self._canon(x) for x in sampled.get("self_lines", []))
+                                lines = sampled.get("pending_lines") or []
+                                self.turn_lines = []
+                                self.last_turn_key = ""
+                                self.last_lines_display = ""
+                                self.awaiting_user = False
+                                self.seen_self_y = max(self.seen_self_y, float(sampled.get("last_self_y", -1)))
+                                self.post("检测到你的回复，开始新的一轮", "muted")
+                                known = set()
+                                new_pending = [ln for ln in lines if self._canon(ln) not in known]
+                    self.last_lines = wgc_lines[-120:]
                     if new_pending:
                         if self.mode in ("decision", "special"):
                             # The previous decision/special was already shown to
@@ -818,6 +858,51 @@ class WindowReplyApp:
                 self.post(f"捕获失败：{exc}", "error")
                 self.stop_event.wait(2)
             time.sleep(max(0.1, CAPTURE_INTERVAL - (time.time() - started)))
+
+    def screen_sample(self):
+        """Foreground screen grab including Chromium overlay bubbles.
+
+        This briefly brings the selected chat to the foreground and restores
+        focus. It is used only when a new incoming message arrives while the
+        prior advice is unconfirmed, so the self-reply cut is reliable.
+        """
+        if not self.selected or os.environ.get("ZLR_SCREEN_SAMPLE", "1") != "1":
+            return None
+        try:
+            import ctypes
+            u = ctypes.windll.user32
+            hwnd = int(self.selected["id"])
+            prev = u.GetForegroundWindow()
+            fg_thread = u.GetWindowThreadProcessId(prev, None) if prev else 0
+            cur_thread = ctypes.windll.kernel32.GetCurrentThreadId()
+            attached = False
+            try:
+                if fg_thread and fg_thread != cur_thread:
+                    attached = bool(u.AttachThreadInput(cur_thread, fg_thread, True))
+                u.ShowWindow(hwnd, 9)
+                u.SetWindowPos(hwnd, 0, 0, 0, 0, 0,
+                               0x0001 | 0x0002 | 0x0004 | 0x0040)  # NOSIZE|NOMOVE|NOZORDER? SHOW
+                u.SetForegroundWindow(hwnd)
+            finally:
+                if attached:
+                    u.AttachThreadInput(cur_thread, fg_thread, False)
+            time.sleep(0.18)
+            got = window_capture.capture_window_screen(hwnd)
+            if prev:
+                try:
+                    u.SetForegroundWindow(prev)
+                except Exception:
+                    pass
+            if not got:
+                return None
+            img = got[0]
+            if self.roi:
+                img = self.apply_roi(img)
+            else:
+                img, _meta = prepare_chat_image(img, self.app, self.app_mode)
+            return self.parse_with_retry(img)
+        except Exception:
+            return None
 
     def parse_with_retry(self, img: Image.Image) -> dict:
         parsed = parse_chat(img)
