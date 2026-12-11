@@ -80,6 +80,7 @@ class WindowReplyApp:
         self.root.configure(bg=BG)
         self.root.attributes("-topmost", True)
         self.root.protocol("WM_DELETE_WINDOW", self.close)
+        self.root.after(1500, self._reassert_topmost)
 
         self.session = requests.Session()
         self.logged_in = False
@@ -1204,6 +1205,23 @@ class WindowReplyApp:
 
         self._hotkey_thread_id = thread_id
         threading.Thread(target=run, daemon=True, name="window-hotkeys").start()
+
+    def _reassert_topmost(self) -> None:
+        """Keep the HUD above borderless-fullscreen players (B站/F11)."""
+        try:
+            import ctypes
+            frame = self.root.wm_frame()
+            hwnd = int(frame, 16) if isinstance(frame, str) else int(frame)
+            ctypes.windll.user32.SetWindowPos(
+                hwnd, -1, 0, 0, 0, 0,
+                0x0001 | 0x0002 | 0x0010,  # NOSIZE | NOMOVE | NOACTIVATE
+            )
+        except Exception:
+            pass
+        try:
+            self.root.after(2500, self._reassert_topmost)
+        except Exception:
+            pass
 
     def post(self, message: str, kind: str = "muted") -> None:
         self.ui_queue.put(("status", message, kind))
