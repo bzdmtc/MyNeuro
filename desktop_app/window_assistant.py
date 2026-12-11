@@ -433,6 +433,11 @@ class WindowReplyApp:
             return
         self.sources = [w for w in data if "小零 · 窗口回复" not in (w.get("title") or "")]
         self.source_box["values"] = [f"{w['title']}  ·  {w.get('process','')}" for w in self.sources]
+        target = [w for w in self.sources
+                  if any(x in (w.get("process") or "").lower()
+                         for x in ("qq.exe", "weixin.exe", "wechat.exe"))
+                  and (w.get("title") or "").strip().lower() not in
+                  ("qq", "wechat", "weixin", "微信", "qq.exe")]
         choice = None
         want = os.environ.get("ZLR_SOURCE_TITLE", "").strip().lower()
         if want:
@@ -440,33 +445,39 @@ class WindowReplyApp:
         if not choice:
             try:
                 saved = json.loads(self.source_state_path.read_text(encoding="utf-8"))
-                choice = next((w for w in self.sources
-                               if w.get("title") == saved.get("title")
-                               and w.get("process") == saved.get("process")), None)
+                # Never restore a non-target window (e.g. the HUD's own DSH
+                # desktop) and then persist it as the user's QQ choice.
+                if any(x in (saved.get("process") or "").lower()
+                       for x in ("qq.exe", "weixin.exe", "wechat.exe")):
+                    choice = next((w for w in target
+                                   if w.get("title") == saved.get("title")
+                                   and w.get("process") == saved.get("process")), None)
             except Exception:
                 choice = None
+        if not choice and target:
+            choice = target[0]
+        self.selected = None
         if not choice:
-            # Prefer the two apps this product targets over arbitrary windows.
-            choice = next((w for w in self.sources
-                           if any(x in (w.get("process") or "").lower()
-                                  for x in ("qq.exe", "weixin.exe", "wechat.exe"))), None)
-        if not choice and self.sources:
-            choice = self.sources[0]
-        if choice:
-            idx = self.sources.index(choice)
-            self.source_box.current(idx)
-            self.selected = choice
-            self.save_source_choice()
-        if self.selected:
-            self.roi = self.load_roi()
-            if ROI_ENV:
-                try:
-                    vals = [float(x) for x in ROI_ENV.split(",")]
-                    if len(vals) == 4:
-                        self.roi = tuple(vals)
-                except Exception:
-                    pass
-            self.refresh_app_profile()
+            self.status.config(
+                text="未找到 QQ/微信窗口：请恢复聊天窗口（不能最小化），正在自动重试…",
+                fg=ACCENT,
+            )
+            # QQ may be minimized/restored after login; retry without making
+            # the user press 刷新.
+            self.root.after(3000, self.load_sources)
+            return
+        idx = self.sources.index(choice)
+        self.source_box.current(idx)
+        self.selected = choice
+        self.roi = self.load_roi()
+        if ROI_ENV:
+            try:
+                vals = [float(x) for x in ROI_ENV.split(",")]
+                if len(vals) == 4:
+                    self.roi = tuple(vals)
+            except Exception:
+                pass
+        self.refresh_app_profile()
 
     def save_source_choice(self) -> None:
         if not self.selected:
