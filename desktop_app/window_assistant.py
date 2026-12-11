@@ -120,6 +120,7 @@ class WindowReplyApp:
         self.awaiting_user = False
         self.seen_self_y = -1.0
         self.last_turn_key = ""
+        self.last_analyzed_key = ""
         self.last_uncertain_key = ""
         self.last_lines_display = ""
         self.turn_lines: list[str] = []
@@ -632,6 +633,7 @@ class WindowReplyApp:
         self.awaiting_user = False
         self.seen_self_y = -1.0
         self.last_turn_key = ""
+        self.last_analyzed_key = ""
         self.last_uncertain_key = ""
         self.last_lines_display = ""
         self.turn_lines = []
@@ -735,6 +737,7 @@ class WindowReplyApp:
                 if self.awaiting_user and cur_self_y > self.seen_self_y + 2:
                     self.awaiting_user = False
                     self.last_turn_key = ""
+                    self.last_analyzed_key = ""
                     self.turn_lines = []
                     self.pending_analysis = None
                     self.analysis_seq += 1
@@ -798,6 +801,7 @@ class WindowReplyApp:
                                 lines = sampled.get("pending_lines") or []
                                 self.turn_lines = []
                                 self.last_turn_key = ""
+                                self.last_analyzed_key = ""
                                 self.last_lines_display = ""
                                 self.awaiting_user = False
                                 self.seen_self_y = max(self.seen_self_y, float(sampled.get("last_self_y", -1)))
@@ -963,6 +967,11 @@ class WindowReplyApp:
 
     # ---------- analysis ----------
     def analyze_async(self, text: str) -> None:
+        text_key = self._canon(text)
+        if text_key and text_key == self.last_analyzed_key:
+            self.post("同一段消息，不重复生成/播报", "muted")
+            return
+        self.last_analyzed_key = text_key
         self.analysis_seq += 1
         seq = self.analysis_seq
         if self.analysis_busy:
@@ -1153,6 +1162,7 @@ class WindowReplyApp:
             self.last_action = "已发送"
             self.awaiting_user = False
             self.last_turn_key = ""
+            self.last_analyzed_key = ""
             self.turn_lines = []
             self.pending_analysis = None
             self.analysis_seq += 1
