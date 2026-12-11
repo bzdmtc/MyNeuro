@@ -118,6 +118,12 @@ def parse_chat(image: Any) -> dict:
             side = "other"
         elif cx >= 0.56:
             side = "self"
+        elif (it["x2"] / max(1, w)) >= 0.68 and (it["x1"] / max(1, w)) >= 0.28:
+            # QQ's own bubbles are often gray, not green/blue. A long bubble
+            # can pull the center left; the right edge is the stable signal.
+            side = "self"
+        elif (it["x2"] / max(1, w)) <= 0.55:
+            side = "other"
         else:
             side = "unknown"
         if _looks_garbled(text):
