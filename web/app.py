@@ -40,6 +40,7 @@ from routes_admin import router as admin_router
 from security import SESSION_COOKIE, token_hash
 from routes_auth import router as auth_router
 from ocr_engine import ocr_lines
+from importance import importance_of as rule_importance
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = Path(__file__).resolve().parent
@@ -474,15 +475,7 @@ class AssistantSuggestIn(BaseModel):
 
 
 def importance_of(text: str, mode: str, llm_value: str = "") -> str:
-    if llm_value in ("normal", "high"):
-        return llm_value
-    if mode in ("decision", "special"):
-        return "high"
-    if any(w in text for w in SPECIAL_WORDS):
-        return "high"
-    if any(w in text for w in IMPORTANT_WORDS):
-        return "high"
-    return "normal"
+    return rule_importance(text, mode, llm_value)
 
 
 def remember_important(user_id: int, source: str, incoming: str, reply: str, prompt: str = "") -> None:
