@@ -245,14 +245,16 @@ def tts(text: str, sentiment: str, backend: str | None = None, voice: str | None
         r = requests.post(
             TTS_URL,
             json=payload,
-            timeout=90,
+            timeout=25,
         )
         if not r.ok or len(r.content) < 1000:
+            print(f"edge tts failed: status={r.status_code} bytes={len(r.content)}", flush=True)
             return None
         name = f"{uuid.uuid4().hex}.wav"
         (AUDIO / name).write_bytes(r.content)
         return f"/audio/{name}"
-    except Exception:
+    except Exception as exc:  # noqa: BLE001
+        print(f"edge tts exception: {str(exc)[:160]}", flush=True)
         return None
 
 
@@ -484,12 +486,15 @@ def remember_important(user_id: int, source: str, incoming: str, reply: str, pro
         return
     db = SessionLocal()
     try:
-        latest = db.scalar(
-            select(ImportantEvent).where(ImportantEvent.user_id == user_id)
-            .order_by(ImportantEvent.id.desc()).limit(1)
-        )
         text = reply or prompt
-        if latest and latest.incoming == incoming and latest.reply == text:
+        latest = db.scalar(
+            select(ImportantEvent).where(
+                ImportantEvent.user_id == user_id,
+                ImportantEvent.incoming == incoming[:1000],
+                ImportantEvent.reply == text[:1000],
+            ).order_by(ImportantEvent.id.desc()).limit(1)
+        )
+        if latest:
             return
         db.add(ImportantEvent(user_id=user_id, source=source[:120],
                               incoming=incoming[:1000], reply=text[:1000]))
@@ -530,9 +535,9 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
     history = (body.history or "").strip()[-2500:]
     contact = (body.contact or "对方").strip()[:40] or "对方"
     hotkey = (body.hotkey or "Ctrl+Alt+Enter").strip()[:40] or "Ctrl+Alt+Enter"
-    incoming = (body.incoming or body.text or "").strip()[-500:]
+    incoming = (body.text or body.incoming or "").strip()[-800:]
     cache_key = "suggest:" + hashlib.sha1(
-        f"{text}|{incoming}|{contact}|{body.persona}".encode("utf-8")
+        f"{user.id}|{text}|{incoming}|{contact}|{body.persona}|{history}".encode("utf-8")
     ).hexdigest()
     cached = CACHE.get_json(cache_key)
     if cached:
@@ -692,7 +697,9 @@ def assistant_speak(body: AssistantSpeakIn, user=Depends(require_perm("chat.use"
     default_voice = QWEN_TTS_VOICE if TTS_PROVIDER == "qwen" else EDGE_TTS_VOICE
     voice = (body.voice or default_voice).strip()
     url = tts(text, body.sentiment, TTS_PROVIDER, voice)
-    return {"audio_url": url, "backend": TTS_LAST_BACKEND if url else "none", "voice": voice,
+    if not url:
+        raise HTTPException(status_code=503, detail="tts_failed")
+    return {"audio_url": url, "backend": TTS_LAST_BACKEND, "voice": voice,
             "latency_ms": round((time.perf_counter() - t0) * 1000)}
 
 

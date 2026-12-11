@@ -26,7 +26,7 @@ def rule_mode(text: str) -> str:
         return "chat"
     if any(w in t for w in SPECIAL_WORDS):
         return "special"
-    if re.search(r"(转账|转.*(?:钱|账|多少|百|千|万)|发.*红包|借.*钱|帮我.*(?:买|付|转|带))", t):
+    if re.search(r"(转账|转.*(?:钱|账|多少|百|千|万)|发.*红包|借.*钱|借.{0,8}(?:百|千|万|块|元)|帮我.*(?:买|付|转|带))", t):
         return "special"
     # A time/place/choice + an invitation/decision word is a decision.
     time_or_choice = any(w in t for w in ("明天", "今晚", "晚上", "今天", "周末", "下周", "几点", "哪里", "哪儿"))

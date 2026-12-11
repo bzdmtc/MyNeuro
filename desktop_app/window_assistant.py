@@ -40,6 +40,7 @@ try:
     import window_capture
     from chat_parser import parse_chat
     from chat_layout import detect_app, prepare_chat_image
+    from event_detector import rule_mode
 except Exception as exc:  # noqa: BLE001
     raise SystemExit(f"无法加载 web 模块：{exc}")
 
@@ -126,6 +127,7 @@ class WindowReplyApp:
         self.last_lines_display = ""
         self.turn_lines: list[str] = []
         self.known_self: set[str] = set()
+        self.seen_other_keys: set[str] = set()
         self.auto_follow_scheduled = False
         self.contact_var = tk.StringVar(value=CONTACT)
         self.voice_var = tk.BooleanVar(value=True)
@@ -717,11 +719,15 @@ class WindowReplyApp:
                 self.last_image = img
                 parsed = self.parse_with_retry(img)
                 cur_self_y = float(parsed.get("last_self_y", -1))
-                if self.awaiting_user and cur_self_y > self.seen_self_y + 2:
+                new_self_lines = [x for x in parsed.get("self_lines", [])
+                                  if self._canon(x) not in self.known_self]
+                if self.awaiting_user and (cur_self_y > self.seen_self_y + 2 or new_self_lines):
                     self.awaiting_user = False
                     self.last_turn_key = ""
                     self.last_analyzed_key = ""
+                    self.seen_other_keys.clear()
                     self.turn_lines = []
+                    self.known_self.update(self._canon(x) for x in parsed.get("self_lines", []))
                     self.pending_analysis = None
                     self.analysis_seq += 1
                     self.post("检测到你已经回复，等待对方的新消息", "muted")
@@ -749,6 +755,7 @@ class WindowReplyApp:
                         continue
                     self.post(f"发现当前待回复的对方消息 {len(lines)} 条，开始合成回复", "muted")
                     self.turn_lines = lines[-40:]
+                    self.seen_other_keys.update(self._canon(x) for x in lines)
                 # OCR that looks like toolbar fragments is never sent to the LLM.
                 if parsed.get("garbled_lines") and not lines:
                     key = "|".join(parsed["garbled_lines"][-3:])
@@ -768,12 +775,14 @@ class WindowReplyApp:
                 if self.awaiting_user:
                     wgc_lines = lines
                     known = {self._canon(x) for x in self.turn_lines}
-                    new_pending = [ln for ln in lines if self._canon(ln) not in known]
+                    new_pending = [ln for ln in lines
+                                   if self._canon(ln) not in known
+                                   and self._canon(ln) not in self.seen_other_keys]
                     # Chromium/QQ can render the user's own right-side bubbles
                     # outside the WGC/PrintWindow surface. Take one screen
                     # sample when a new message arrives so the self-reply
                     # boundary is not lost; otherwise old sentences accumulate.
-                    if new_pending and os.environ.get("ZLR_SCREEN_SAMPLE", "1") == "1":
+                    if new_pending and os.environ.get("ZLR_SCREEN_SAMPLE", "0") == "1":
                         sampled = self.screen_sample()
                         if sampled:
                             new_self = [x for x in sampled.get("self_lines", [])
@@ -781,7 +790,14 @@ class WindowReplyApp:
                             new_y = float(sampled.get("last_self_y", -1)) > self.seen_self_y + 2
                             if new_self or new_y:
                                 self.known_self.update(self._canon(x) for x in sampled.get("self_lines", []))
-                                lines = sampled.get("pending_lines") or []
+                                prior = {self._canon(x) for x in self.turn_lines}
+                                sampled_pending = sampled.get("pending_lines") or []
+                                # The screen sample contains the whole visible
+                                # turn. Drop lines already analyzed before the
+                                # self boundary, otherwise "好的" would drag
+                                # the previous decision/special back in.
+                                lines = [x for x in sampled_pending
+                                         if self._canon(x) not in prior]
                                 self.turn_lines = []
                                 self.last_turn_key = ""
                                 self.last_analyzed_key = ""
@@ -792,6 +808,7 @@ class WindowReplyApp:
                                 known = set()
                                 new_pending = [ln for ln in lines if self._canon(ln) not in known]
                     self.last_lines = wgc_lines[-120:]
+                    self.seen_other_keys.update(self._canon(x) for x in wgc_lines)
                     if new_pending:
                         if self.mode in ("decision", "special"):
                             # The previous decision/special was already shown to
@@ -801,6 +818,11 @@ class WindowReplyApp:
                         else:
                             self.turn_lines = (self.turn_lines + new_pending)[-40:]
                         text = "\n".join(self.turn_lines)
+                        if rule_mode(text) in ("decision", "special"):
+                            # Do not let a previous chat/decision turn leak into
+                            # this safety turn before the async response arrives.
+                            self.turn_lines = new_pending[-40:]
+                            text = "\n".join(self.turn_lines)
                         turn_key = self._canon("".join(self.turn_lines[-6:]))
                         self.latest_text = text
                         self.latest_incoming = " ".join(self.turn_lines[-3:])[:300]
@@ -820,8 +842,10 @@ class WindowReplyApp:
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue
                 known = {self._canon(x) for x in self.turn_lines}
-                new_lines = [ln for ln in lines if self._canon(ln) not in known]
+                new_lines = [ln for ln in lines if self._canon(ln) not in known
+                             and self._canon(ln) not in self.seen_other_keys]
                 self.last_lines = lines[-120:]
+                self.seen_other_keys.update(self._canon(x) for x in lines)
                 if not self.turn_lines:
                     self.turn_lines = lines[-40:]
                 else:
@@ -832,6 +856,9 @@ class WindowReplyApp:
                 turn_key = self._canon("".join(self.turn_lines[-6:]))
                 if new_lines and turn_key and turn_key != self.last_turn_key:
                     text = "\n".join(self.turn_lines)
+                    if rule_mode(text) in ("decision", "special"):
+                        self.turn_lines = new_lines[-40:]
+                        text = "\n".join(self.turn_lines)
                     self.latest_text = text
                     self.latest_incoming = " ".join(self.turn_lines[-3:])[:300]
                     self.last_lines_display = self.latest_incoming
@@ -853,16 +880,24 @@ class WindowReplyApp:
         focus. It is used only when a new incoming message arrives while the
         prior advice is unconfirmed, so the self-reply cut is reliable.
         """
-        if not self.selected or os.environ.get("ZLR_SCREEN_SAMPLE", "1") != "1":
+        if not self.selected or os.environ.get("ZLR_SCREEN_SAMPLE", "0") != "1":
             return None
         try:
             import ctypes
             u = ctypes.windll.user32
             hwnd = int(self.selected["id"])
+            hud_hwnd = 0
+            try:
+                frame = self.root.wm_frame()
+                hud_hwnd = int(frame, 16) if isinstance(frame, str) else int(frame)
+            except Exception:
+                hud_hwnd = 0
             prev = u.GetForegroundWindow()
             fg_thread = u.GetWindowThreadProcessId(prev, None) if prev else 0
             cur_thread = ctypes.windll.kernel32.GetCurrentThreadId()
             attached = False
+            if hud_hwnd:
+                u.ShowWindow(hud_hwnd, 0)  # hide HUD so its prompt is not OCR'd
             try:
                 if fg_thread and fg_thread != cur_thread:
                     attached = bool(u.AttachThreadInput(cur_thread, fg_thread, True))
@@ -880,6 +915,8 @@ class WindowReplyApp:
                     u.SetForegroundWindow(prev)
                 except Exception:
                     pass
+            if hud_hwnd:
+                u.ShowWindow(hud_hwnd, 5)  # SW_SHOW
             if not got:
                 return None
             img = got[0]
@@ -949,9 +986,9 @@ class WindowReplyApp:
         return re.sub(r"[\s\W_]+", "", (text or "").lower(), flags=re.UNICODE)
 
     # ---------- analysis ----------
-    def analyze_async(self, text: str) -> None:
+    def analyze_async(self, text: str, force: bool = False) -> None:
         text_key = self._canon(text)
-        if text_key and text_key == self.last_analyzed_key:
+        if not force and text_key and text_key == self.last_analyzed_key:
             self.post("同一段消息，不重复生成/播报", "muted")
             return
         self.last_analyzed_key = text_key
@@ -966,9 +1003,9 @@ class WindowReplyApp:
         threading.Thread(target=self.analyze, args=(text, seq), daemon=True, name="window-analyze").start()
 
     def analyze(self, text: str, seq: int | None = None) -> None:
-        if seq is not None and seq != self.analysis_seq:
-            return
         try:
+            if seq is not None and seq != self.analysis_seq:
+                return
             r = self.session.post(
                 WEB + "/api/assistant/suggest",
                 json={
@@ -1024,7 +1061,7 @@ class WindowReplyApp:
             pending = self.pending_analysis
             self.pending_analysis = None
             if pending:
-                self.analyze_async(pending[0])
+                self.analyze_async(pending[0], force=True)
 
     def copy_index(self, i: int, speak: bool = True) -> None:
         if i >= len(self.suggestions):
@@ -1145,7 +1182,10 @@ class WindowReplyApp:
             self.last_action = "已发送"
             self.awaiting_user = False
             self.last_turn_key = ""
-            self.last_analyzed_key = ""
+            # Keep last_analyzed_key: the WGC frame may still contain the just
+            # sent bubble; clearing it would make the HUD analyze/TTS it again.
+            self.known_self.add(self._canon(value))
+            self.seen_other_keys.clear()
             self.turn_lines = []
             self.pending_analysis = None
             self.analysis_seq += 1
@@ -1258,3 +1298,4 @@ class WindowReplyApp:
 
 if __name__ == "__main__":
     WindowReplyApp().root.mainloop()
+

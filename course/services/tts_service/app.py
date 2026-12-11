@@ -76,7 +76,8 @@ async def _edge_to_wav(text: str, sentiment: str, voice: str | None = None) -> b
     if wav_path.is_file() and wav_path.stat().st_size > 1000:
         return wav_path.read_bytes()
 
-    mp3_path = CACHE / f"{key}.mp3"
+    mp3_path = CACHE / f"{key}.{os.getpid()}.{time.time_ns()}.mp3"
+    wav_tmp = CACHE / f"{key}.{os.getpid()}.{time.time_ns()}.tmp.wav"
     last_exc = None
     for attempt in range(2):
         try:
@@ -87,7 +88,8 @@ async def _edge_to_wav(text: str, sentiment: str, voice: str | None = None) -> b
             raise RuntimeError("empty edge-tts output")
         except Exception as exc:  # noqa: BLE001
             last_exc = exc
-            mp3_path.unlink(missing_ok=True)
+            # Leave the unique temp mp3 alone: Windows may still hold the
+            # edge-tts file handle; unlinking here caused WinError 32 races.
             if attempt == 0:
                 await asyncio.sleep(0.6)
     else:
@@ -95,12 +97,14 @@ async def _edge_to_wav(text: str, sentiment: str, voice: str | None = None) -> b
     if not FFMPEG.is_file():
         raise RuntimeError(f"ffmpeg not found: {FFMPEG}")
     proc = subprocess.run(
-        [str(FFMPEG), "-y", "-loglevel", "error", "-i", str(mp3_path), "-ar", "24000", "-ac", "1", str(wav_path)],
+        [str(FFMPEG), "-y", "-loglevel", "error", "-i", str(mp3_path), "-ar", "24000", "-ac", "1", str(wav_tmp)],
         capture_output=True,
     )
-    mp3_path.unlink(missing_ok=True)
-    if proc.returncode != 0 or not wav_path.is_file():
+    # Unique temp mp3 is intentionally left for the OS/cache cleaner.
+    if proc.returncode != 0 or not wav_tmp.is_file() or wav_tmp.stat().st_size <= 1000:
+        wav_tmp.unlink(missing_ok=True)
         raise RuntimeError(f"ffmpeg failed: {proc.stderr.decode('utf-8', 'ignore')[:300]}")
+    os.replace(wav_tmp, wav_path)
     return wav_path.read_bytes()
 
 
@@ -146,3 +150,4 @@ async def health():
         "ffmpeg": str(FFMPEG),
         "uptime_s": round(time.time() - started_at, 1),
     }
+

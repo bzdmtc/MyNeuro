@@ -25,11 +25,13 @@ DATE_RE = re.compile(
     r"\d{1,2}月\d{1,2}日\s+\d{1,2}[:：]\d{2}|"
     r"\d{4}年\d{1,2}月\d{1,2}日\s*\d{1,2}[:：]\d{2})$"
 )
+EXACT_IGNORE = {"QQ", "微信", "搜索", "发送", "聊天信息"}
 IGNORE = (
     "撤回了一条消息", "加入了群聊", "移出了群聊", "以下为新消息", "查看更多消息",
-    "搜索", "发送", "聊天信息", "微信", "QQ",
     "已登录", "停止跟随", "框选聊天区", "对方说", "建议回复",
     "等待识别到新的对方消息", "确认发送", "保存样本", "重要情感",
+    "状态和你的边界", "再自己处理", "这件事需要你自己决定",
+    "按下快捷键", "激活 Windows", "转到“设置”",
 )
 
 
@@ -66,7 +68,7 @@ def parse_chat(image: Any) -> dict:
     cleaned = []
     for it in items:
         t = it["text"].strip()
-        if not t or any(x in t for x in IGNORE):
+        if not t or t in EXACT_IGNORE or any(x in t for x in IGNORE):
             continue
         if t.startswith("搜索"):
             continue
