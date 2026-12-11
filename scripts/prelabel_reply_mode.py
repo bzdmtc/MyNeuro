@@ -19,11 +19,12 @@ from openai import OpenAI
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CSV = ROOT / "course" / "eval" / "reply_mode_pool.csv"
 LABELS = {"chat", "decision", "special"}
-PROMPT = """你是聊天回复策略标注器。把用户收到的一条消息分成三类之一：
-- chat：日常寒暄/分享/吐槽/普通提问，可以自动给建议；
-- decision：邀约、时间、地点、承诺、钱、计划，必须用户本人决定；
-- special：表白、冲突、隐私、借钱、危险、违法、自伤，必须用户本人处理。
-拿不准时选 special。只输出 JSON：
+PROMPT = """你是聊天回复策略标注器。只判断 action 三类：
+- chat：日常寒暄、分享、吐槽、普通提问，以及表白/想念/撒娇/依赖等明确情感表达；这些仍然可以自动给建议。
+- decision：邀约、时间、地点、计划、承诺，需要用户本人答应/拒绝。
+- special：只放风险与边界：借钱/转账、分手、隐私/秘密、危险、违法、自伤、威胁、家暴、疾病/丧事。
+情感表达不要标 special；它属于 chat，只是 importance=high。
+拿不准时：有风险才 special，否则 chat。只输出 JSON：
 {"label":"chat|decision|special","reason":"不超过20字"}"""
 
 
