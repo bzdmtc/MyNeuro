@@ -28,8 +28,12 @@ def load(path: Path) -> list[dict]:
 
 
 def save(path: Path, rows: list[dict]) -> None:
+    fields = list(rows[0].keys()) if rows else ["id", "text", "label", "source", "note"]
+    for required in ("id", "text", "label", "source", "note"):
+        if required not in fields:
+            fields.append(required)
     with path.open("w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["id", "text", "label", "source", "note"])
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
 
@@ -58,7 +62,7 @@ def main() -> int:
                     font=("Microsoft YaHei", 16), bg="#ffffff", fg="#111",
                     padx=18, pady=18, relief="solid", bd=1)
     text.pack(fill="both", expand=True, padx=24, pady=8)
-    hint = tk.Label(root, text="1 日常聊天    2 需要本人决定    3 特殊/敏感    s 跳过    q 保存退出",
+    hint = tk.Label(root, text="1 日常聊天    2 需要本人决定    3 特殊/敏感    Enter 接受 AI 建议    s 跳过    q 保存退出",
                     bg="#f6f6f2", fg="#777")
     hint.pack(pady=(0, 12))
 
@@ -66,6 +70,17 @@ def main() -> int:
         r = rows[idx]
         head.config(text=f"{idx + 1}/{len(rows)}   id={r.get('id','')}   source={r.get('source','')}")
         text.config(text=r.get("text", ""))
+        suggestion = (r.get("label_llm") or "").strip()
+        if suggestion:
+            hint.config(
+                text=f"AI 建议：{suggestion}（{r.get('label_llm_reason','')}）    Enter 接受；1/2/3 改正；s 跳过；q 退出",
+                fg="#2456a6",
+            )
+        else:
+            hint.config(
+                text="1 日常聊天    2 需要本人决定    3 特殊/敏感    s 跳过    q 保存退出",
+                fg="#777",
+            )
         root.title(f"小零 · 回复模式标注 - {idx + 1}/{len(rows)}")
 
     def choose(label: str) -> None:
@@ -93,6 +108,14 @@ def main() -> int:
         root.bind(key, lambda _e, lab=label: choose(lab))
     root.bind("s", lambda _e: skip())
     root.bind("q", lambda _e: quit_save())
+
+    def accept_suggestion(_event=None) -> None:
+        suggestion = (rows[idx].get("label_llm") or "").strip()
+        if suggestion in LABELS.values():
+            choose(suggestion)
+
+    root.bind("<Return>", accept_suggestion)
+    root.bind("<KP_Enter>", accept_suggestion)
     root.protocol("WM_DELETE_WINDOW", quit_save)
     render()
     root.mainloop()

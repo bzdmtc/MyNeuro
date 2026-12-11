@@ -66,13 +66,42 @@ def main() -> int:
             unique.append(t)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
+    existing: list[dict] = []
+    existing_text: set[str] = set()
+    fields = ["id", "text", "label", "source", "note"]
+    if out.is_file():
+        try:
+            with out.open("r", encoding="utf-8-sig", newline="") as f:
+                reader = csv.DictReader(f)
+                fields = list(reader.fieldnames or fields)
+                for row in reader:
+                    text = (row.get("text") or "").strip()
+                    if text:
+                        existing.append(row)
+                        existing_text.add(text)
+        except Exception:
+            existing = []
+    for col in ("label_llm", "label_llm_reason"):
+        if col not in fields:
+            fields.append(col)
+    next_id = len(existing) + 1
+    added = 0
+    base_source = "manual" if args.input else "ocr-log"
+    for text in unique:
+        if text in existing_text:
+            continue
+        row = {key: "" for key in fields}
+        row.update({"id": f"m{next_id:04d}", "text": text, "label": "",
+                    "source": base_source, "note": ""})
+        existing.append(row)
+        existing_text.add(text)
+        next_id += 1
+        added += 1
     with out.open("w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["id", "text", "label", "source", "note"])
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
         w.writeheader()
-        for i, text in enumerate(unique, 1):
-            w.writerow({"id": f"m{i:04d}", "text": text, "label": "",
-                        "source": "ocr-log", "note": ""})
-    print(f"wrote {len(unique)} unlabeled rows -> {out}")
+        w.writerows(existing)
+    print(f"added {added}, kept {len(existing) - added}, total {len(existing)} -> {out}")
     print("next: python scripts/label_reply_mode_gui.py")
     return 0
 
