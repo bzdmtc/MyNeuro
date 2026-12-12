@@ -1,4 +1,4 @@
-# PROJECT_STATE
+﻿# PROJECT_STATE
 
 > 唯一跨窗口状态文件。新窗口先读它，再读 `docs/窗口分工.md`。
 > 最后更新：2026-11-11 11:25
@@ -34,7 +34,7 @@ powershell -ExecutionPolicy Bypass -File D:\AI_Pri_Ass\stop.ps1
 - edge 缓存命中首句 **1.15 s**
 - TTS 网关：Cosy 正常返回 `X-Backend: cosyvoice2`；杀掉 Cosy 后自动回退 `edge`
 - **悬浮助手（assistant/）**：右下角小球可拖动/记忆位置；点击展开 420×640 面板；右键模型 / Esc / “—” 收起；iframe 隔离，宿主样式不受影响
-- **Live2D**：Hiyori 全身模型；情感驱动表情；TTS 音频 RMS 驱动口型（0.03–0.75）
+- **虚拟人/Live2D/桌宠已移除**：不再启动 Electron/Live2D，只保留文字建议、语音和 Web 控制台
 - **LLM 双路**：DeepSeek 优先；失败自动切本地 Qwen2.5-3B（11435）；`llm_backend` 返回 deepseek/local 已实测
 - 文字 3.0 s、语音 3.5 s；音频返回并可播放
 - 启动/停止脚本实测通过，服务在父进程退出后存活
@@ -73,7 +73,7 @@ D:\AI_Pri_Ass\.envs\zlr\python.exe D:\AI_Pri_Ass\course\eval\e2e_test.py
 | 主控 | 架构、验收、合并、最终打包 | `PROJECT_STATE.md`、`docs/` |
 | A 运行时 | 启动/兜底/浏览器录音/LLM 兜底 | `course/services/*`、`course/start_all.*`、`web/` |
 | B 模型 | 模型服务维护（已冻结，不做新训练） | `course/models/`、`course/services/emotion_service/` |
-| C 演示 | 悬浮助手 UI / 看板 / 录屏（UI 待后续定） | `assistant/`、`web/static/`、`course/services/dashboard/` |
+| C 演示 | Web 控制台 / 看板 / 录屏 | `web/static/`、`course/services/dashboard/` |
 
 **规则：** 一个文件一个 owner；改接口先改 `docs/01_接口契约.md`；每个窗口结束必须更新本文件 + git commit。
 
@@ -84,5 +84,7 @@ D:\AI_Pri_Ass\.envs\zlr\python.exe D:\AI_Pri_Ass\course\eval\e2e_test.py
 - TTS：CosyVoice2 本地优先，edge 兜底（网关 11004）
 - 模型：4 类情感 + 4 类意图 + 2 类攻击，hybrid4
 - 文档/报告：**暂缓**，先把系统跑稳（用户 11/11 指示）
+
+
 
 

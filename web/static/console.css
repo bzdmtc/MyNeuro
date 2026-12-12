@@ -282,3 +282,11 @@ button { color: inherit; }
 }
 
 .nav-item { text-decoration: none; }
+
+/* Shortcut preview */
+.shortcut-card { margin-top: 16px; }
+.shortcut-note { margin: 0 0 12px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.shortcut-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.shortcut-row label { color: var(--muted); font-size: 12px; min-width: 64px; }
+.shortcut-input { min-width: 210px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: 600 13px/1.2 ui-monospace, Consolas, monospace; }
+.shortcut-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }

@@ -131,7 +131,7 @@
               <li><span>02</span><div><b>选一个聊天窗口</b><small>进入单聊或群聊，最大化但不要最小化。</small></div></li>
               <li><span>03</span><div><b>只听，不催你发</b><small>建议会先复制并播报，确认键才会发送。</small></div></li>
             </ol>
-            <a class="quiet-link" href="/pet-settings">调整桌宠与语音 <span>↗</span></a>
+            <button class="quiet-link" type="button" data-view="settings">快捷键与桌面连接 <span>↗</span></button>
           </aside>
         </div>
 
@@ -231,10 +231,24 @@
             <div><span>语音</span><b id="settingVoice">—</b></div>
           </div>
           <div class="connection-actions">
-            <a class="primary-action" href="/pet-settings">编辑桌面助手设置</a>
+            <button class="primary-action" type="button" data-view="settings">查看快捷键设置</button>
             <button class="quiet-button" id="settingsCopyLaunch" type="button">复制启动命令</button>
             <a class="quiet-link" href="/account">账号与安全 <span>↗</span></a>
           </div>
+        </div>
+        <div class="connection-card panel shortcut-card" id="shortcutCard">
+          <div class="connection-head">
+            <div><span class="panel-kicker">SHORTCUT</span><h3>快捷键绑定</h3></div>
+            <span class="state-chip">界面演示</span>
+          </div>
+          <p class="shortcut-note">点击输入框后按下组合键。默认 Alt+Ctrl+Enter；这里只保存你的偏好，方便展示可自定义能力。</p>
+          <div class="shortcut-row">
+            <label for="hotkeyInput">确认发送</label>
+            <input id="hotkeyInput" class="shortcut-input" value="Alt+Ctrl+Enter" readonly aria-label="确认发送快捷键">
+            <button class="primary-action" id="hotkeySave" type="button">保存偏好</button>
+            <button class="quiet-button" id="hotkeyReset" type="button">恢复默认</button>
+          </div>
+          <p class="form-message" id="hotkeyMessage" role="status"></p>
         </div>
         <div class="settings-note">
           <span class="panel-kicker">SERVICE HEALTH</span>
@@ -252,4 +266,5 @@
   <script src="/static/console.js?v=9"></script>
 </body>
 </html>
+
 

@@ -312,8 +312,32 @@
     const info = a.info || {};
     $("#settingDesktop").textContent = a.online ? "已连接" : "未启动";
     $("#settingSource").textContent = info.source || "未选择";
-    $("#settingHotkey").textContent = info.hotkey || "Ctrl+Alt+Enter";
+    const preferred = readHotkey();
+    $("#settingHotkey").textContent = preferred;
+    const box = $("#hotkeyInput");
+    if (box && document.activeElement !== box) box.value = preferred;
     $("#settingVoice").textContent = voiceName(info.voice);
+  };
+
+  /* Shortcut binding is UI-only (demo); the desktop HUD keeps its real hotkey. */
+  const HOTKEY_KEY = "zlr-hotkey";
+  const DEFAULT_HOTKEY = "Alt+Ctrl+Enter";
+  const readHotkey = () => {
+    try { return localStorage.getItem(HOTKEY_KEY) || DEFAULT_HOTKEY; } catch (_) { return DEFAULT_HOTKEY; }
+  };
+  const keyLabel = (e) => {
+    const mods = [];
+    if (e.altKey) mods.push("Alt");
+    if (e.ctrlKey) mods.push("Ctrl");
+    if (e.shiftKey) mods.push("Shift");
+    if (e.metaKey) mods.push("Win");
+    const key = e.key && e.key.length === 1 ? e.key.toUpperCase() : e.key;
+    if (["Control", "Alt", "Shift", "Meta"].includes(e.key)) return "";
+    return mods.concat([key]).join("+");
+  };
+  const setHotkeyMessage = (text) => {
+    const el = $("#hotkeyMessage");
+    if (el) el.textContent = text;
   };
 
   const render = () => {
@@ -565,6 +589,30 @@
     } catch (_) {
       message.textContent = "提交失败，请稍后再试。";
     }
+  });
+
+  const hotkeyBox = $("#hotkeyInput");
+  if (hotkeyBox) {
+    hotkeyBox.addEventListener("keydown", (e) => {
+      if (e.key === "Tab") return;
+      e.preventDefault();
+      if (e.key === "Escape") { hotkeyBox.blur(); return; }
+      const value = keyLabel(e);
+      if (!value) return;
+      hotkeyBox.value = value;
+      setHotkeyMessage("已记录，点“保存偏好”后生效（界面演示）。");
+    });
+  }
+  $("#hotkeySave")?.addEventListener("click", () => {
+    try { localStorage.setItem(HOTKEY_KEY, $("#hotkeyInput").value || DEFAULT_HOTKEY); } catch (_) {}
+    setHotkeyMessage("偏好已保存到本机浏览器；桌面端实际热键仍是 Alt+Ctrl+Enter。");
+    renderSettings();
+  });
+  $("#hotkeyReset")?.addEventListener("click", () => {
+    try { localStorage.removeItem(HOTKEY_KEY); } catch (_) {}
+    $("#hotkeyInput").value = DEFAULT_HOTKEY;
+    setHotkeyMessage("已恢复默认 Alt+Ctrl+Enter。");
+    renderSettings();
   });
 
   const hash = location.hash.replace("#", "");

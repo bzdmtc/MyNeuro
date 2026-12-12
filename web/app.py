@@ -48,7 +48,6 @@ AUDIO = WEB / "audio"
 AUDIO.mkdir(parents=True, exist_ok=True)
 FFMPEG = ROOT / "tools" / "ffmpeg.exe"
 PROMPTS = ROOT / "ZerolanLiveRobot" / "resources" / "static" / "prompts" / "tts" / "zh"
-ASSISTANT = ROOT / "assistant"
 ASR_URL = "http://127.0.0.1:11001/asr/predict"
 EMO_URL = "http://127.0.0.1:11020/emotion/predict"
 TTS_URL = "http://127.0.0.1:11004/tts/predict"
@@ -101,7 +100,7 @@ app = FastAPI(title="小零 Web", version="1.0")
 app.include_router(auth_router)
 app.include_router(admin_router)
 
-CSRF_EXEMPT = {"/api/auth/login", "/api/auth/register", "/api/auth/handoff", "/api/auth/csrf", "/api/pet/say", "/api/pet/command/ack"}
+CSRF_EXEMPT = {"/api/auth/login", "/api/auth/register", "/api/auth/handoff", "/api/auth/csrf"}
 
 
 @app.middleware("http")
@@ -1640,11 +1639,6 @@ def account_page(request: Request, db=Depends(get_db)):
     return FileResponse(WEB / "static" / "account.html", headers={"Cache-Control": "no-store"})
 
 
-@app.get("/pet-settings")
-def pet_settings_page():
-    return FileResponse(WEB / "static" / "pet_settings.html", headers={"Cache-Control": "no-store"})
-
-
 @app.get("/admin")
 def admin_page(request: Request, db=Depends(get_db)):
     user = optional_user(request, db)
@@ -1660,4 +1654,3 @@ def admin_page(request: Request, db=Depends(get_db)):
 
 app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
 app.mount("/audio", StaticFiles(directory=AUDIO), name="audio")
-app.mount("/assistant", StaticFiles(directory=ASSISTANT, html=True), name="assistant")

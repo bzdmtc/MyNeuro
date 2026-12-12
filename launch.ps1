@@ -1,6 +1,5 @@
 ﻿param(
     [switch]$NoBrowser,
-    [switch]$NoPet,
     [switch]$Minimal,
     [switch]$WebOnly,
     [switch]$Stop
@@ -10,9 +9,6 @@ $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $py = Join-Path $root '.venv\Scripts\python.exe'
 if (-not (Test-Path $py)) { $py = Join-Path $root '.envs\zlr\python.exe' }
 $startAll = Join-Path $root 'course\start_all.py'
-$desktop = Join-Path $root 'desktop'
-$electron = Join-Path $desktop 'node_modules\electron\dist\electron.exe'
-$petLauncher = Join-Path $desktop 'launch.cmd'
 
 function Test-Url([string]$url, [int]$timeout = 2) {
     try {
@@ -24,8 +20,7 @@ function Test-Url([string]$url, [int]$timeout = 2) {
 if ($Stop) {
     Write-Host "停止小零…" -ForegroundColor Yellow
     if (Test-Path $startAll) { & $py $startAll --stop }
-    Get-Process electron -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-    Write-Host "已停止服务与桌宠。" -ForegroundColor Green
+    Write-Host "已停止服务。" -ForegroundColor Green
     exit 0
 }
 
@@ -34,13 +29,13 @@ if (-not (Test-Path $py)) {
     exit 1
 }
 
-Write-Host "[1/4] 启动服务（ASR / TTS / emotion / web，跳过 dashboard）…" -ForegroundColor Cyan
+Write-Host "[1/3] 启动服务（ASR / TTS / emotion / web，跳过 dashboard）…" -ForegroundColor Cyan
 $startArgs = @($startAll, '--no-dashboard')
 if ($Minimal) { $startArgs += '--minimal'; $env:ZLR_MINIMAL = '1' }
 if ($WebOnly) { $startArgs += '--web-only'; $env:ZLR_MINIMAL = '1' }
 & $py @startArgs
 
-Write-Host "[2/4] 等待 Web 就绪…" -ForegroundColor Cyan
+Write-Host "[2/3] 等待 Web 就绪…" -ForegroundColor Cyan
 $ok = $false
 for ($i = 0; $i -lt 30; $i++) {
     if (Test-Url 'http://127.0.0.1:11040/health') { $ok = $true; break }
@@ -51,18 +46,7 @@ if (-not $ok) {
     exit 1
 }
 
-Write-Host "[3/4] 启动桌宠（SafeGpu）…" -ForegroundColor Cyan
-if (-not $NoPet) {
-    $startPet = Join-Path $root 'start_pet.ps1'
-    if (Test-Path $startPet) {
-        Start-Process -FilePath 'powershell.exe' -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$startPet`"", '-SafeGpu' -WindowStyle Hidden
-        Write-Host '桌宠已用 SafeGpu 模式启动（当前 N 卡兼容模式）。' -ForegroundColor Green
-    } else {
-        Write-Host '缺少 start_pet.ps1，跳过桌宠。' -ForegroundColor Yellow
-    }
-}
-
-Write-Host "[4/4] 地址" -ForegroundColor Cyan
+Write-Host "[3/3] 地址" -ForegroundColor Cyan
 $lan = ''
 try {
     # 取默认路由所在网卡的 IPv4，避免拿到 VPN/虚拟网卡地址

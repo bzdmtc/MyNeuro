@@ -1,4 +1,4 @@
-/* 小零 Web 聊天（豆包式布局）+ 桌宠联动 */
+﻿/* 小零 Web 聊天（豆包式布局，无虚拟人/桌宠依赖） */
 const $ = (id) => document.getElementById(id);
 const CFG = window.ZLR_CONFIG || {};
 const API = CFG.api || {};
@@ -8,7 +8,7 @@ const input = $("text"), sendBtn = $("send"), micBtn = $("micBtn");
 const chatList = $("chatList"), chatTitle = $("chatTitle"), newChatBtn = $("newChat");
 const sidebar = $("sidebar"), sideToggle = $("sideToggle");
 const plusBtn = $("plusBtn"), plusMenu = $("plusMenu"), menuWar = $("menuWar"), menuAudio = $("menuAudio");
-const fileInput = $("file"), hint = $("hint"), petBadge = $("petBadge");
+const fileInput = $("file"), hint = $("hint");
 
 // 所有同源 /api 写请求自动带 CSRF（登录页除外）
 const _fetch = window.fetch.bind(window);
@@ -170,17 +170,12 @@ function addMessage(role, text, meta) {
   return m;
 }
 
-/* ---------------- 桌宠联动 ---------------- */
-let petOnline = false;
+/* ---------------- 语音播放（不再依赖虚拟人/桌宠） ---------------- */
 const ACTIONS = CFG.actions || { 开心: "smile", 惊讶: "surprise", 生气: "serious", 难过: "sad", 平静: "nod" };
 
 function tellPet(sentiment, action, audioUrl, text) {
-  fetch(API.petSay || "/api/pet/say", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sentiment, action: action || ACTIONS[sentiment] || "nod", audio_url: audioUrl, text }),
-  }).catch(() => {});
-  if (!petOnline && audioUrl) {
+  // 保留调用点，只播 Web 返回的音频；Live2D/桌宠已解耦。
+  if (audioUrl) {
     const a = new Audio(audioUrl);
     a.play().catch(() => {});
   }
@@ -452,15 +447,8 @@ async function refreshStatus() {
       if (ok) up++;
     });
     $("statusText").textContent = up === 4 ? "服务正常" : `${up}/4 在线`;
-    petOnline = !!(d.pet && d.pet.status === "ok");
-    const petText = $("petBadgeText") || petBadge;
-    petText.textContent = petOnline ? "桌宠在线" : "桌宠离线";
-    petBadge.classList.toggle("on", petOnline);
   } catch (_) {
     $("statusText").textContent = "连接失败";
-    const petText = $("petBadgeText") || petBadge;
-    petText.textContent = "桌宠离线";
-    petBadge.classList.remove("on");
   }
 }
 refreshStatus();
@@ -741,13 +729,12 @@ function coachRender(d) {
   const watching = coachWatchStop && !coachWatchStop.hidden;
   coachState.textContent = watching ? "监视中 · 有更新" : (d.audio_url ? "分析完成 · 语音已发送" : "分析完成");
   coachAudio = d.audio_url || null;
-  if (coachAudio && !petOnline) {
-    // If the desktop pet is unavailable, at least let the page speak.
+  if (coachAudio) {
     const a = new Audio(coachAudio);
     a.play().catch(() => {});
   }
   if (!coachOpen) coachBtn.classList.add("on");
-  toast(d.audio_url ? "分析完成，语音已发送到桌宠" : "分析完成，可以复制建议了");
+  toast(d.audio_url ? "分析完成，语音已播放" : "分析完成，可以复制建议了");
 }
 
 function connectCoach() {
@@ -939,3 +926,4 @@ window.ZLR = {
   openCoach,
   closeCoach,
 };
+
