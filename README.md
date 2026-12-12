@@ -1,4 +1,4 @@
-﻿# 小零 · 会“读空气”的聊天回复助手（期末大作业）
+# 小零 · 会“读空气”的聊天回复助手（期末大作业）
 
 **Windows Graphics Capture + RapidOCR + DeepSeek + CosyVoice2 / edge-tts + Web 控制台**。
 
@@ -70,7 +70,13 @@ special   钱/安全/隐私/威胁等风险，不自动回复
 high      重要度，不等于阻断
 ```
 
-工具：`scripts/label_reply_mode_gui.py`（AI 预标 + 人工复核，快捷键 `1/2/3`、`h`、`r`）。\n\n候选池：`course/eval/reply_mode_candidates.csv`，共 1,000 条；其中 281 条已复核，719 条待人工审批。审批命令：\n\n```powershell\n.\\.envs\\zlr\\python.exe scripts\\label_reply_mode_gui.py --csv course\\eval\\reply_mode_candidates.csv\n```
+工具：`scripts/label_reply_mode_gui.py`（AI 预标 + 人工复核，快捷键 `1/2/3`、`h`、`r`）。
+
+候选池：`course/eval/reply_mode_candidates.csv`，共 1,000 条，全部人工复核；正式训练/指标仍用 281 条主集，避免模板同源泄漏。查看命令：
+
+```powershell
+.\.envs\zlr\python.exe scripts\label_reply_mode_gui.py --csv course\eval\reply_mode_candidates.csv
+```
 
 ### 2. 训练与调参
 
@@ -102,6 +108,7 @@ Dropout
 | 规则基线 | 0.753 | 0.611 |
 | char TF-IDF + LR | 0.849 ± 0.023 | 0.809 ± 0.030 |
 | char TextCNN（神经） | 0.812 ± 0.022 | 0.745 ± 0.037 |
+| RoBERTa 编码器 + 3 类头 fine-tune | 0.860（57 test） | 0.841（57 test） |
 
 神经模型没有超过轻量 TF-IDF，这是小数据（281 条、special 仅 50 条）下的真实结果；保留两条路线是为了说明“不是只跑了一个模型”，而不是把神经网络结果包装成更高。
 
@@ -153,6 +160,10 @@ GitHub 仓库只放代码和网页资源；以下大文件/私密文件未上传
 - `tools/ffmpeg.exe`（本地工具）
 
 本项目当前依赖与运行说明见 [部署手册](docs/部署手册.md)。
+
+
+
+
 
 
 

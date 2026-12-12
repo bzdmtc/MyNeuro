@@ -1,0 +1,32 @@
+{
+  "n": 281,
+  "n_train": 190,
+  "n_val": 34,
+  "n_test": 57,
+  "base_encoder": "D:\\AI_Pri_Ass\\course\\models\\roberta4",
+  "model": "RoBERTa encoder + 3-class head, fine-tuned",
+  "device": "cuda",
+  "epochs": 3,
+  "best_val_macro_f1": 0.8998,
+  "accuracy": 0.8596,
+  "macro_f1": 0.8407,
+  "report": "              precision    recall  f1-score   support\n\n        chat      0.886     0.886     0.886        35\n    decision      0.800     0.667     0.727        12\n     special      0.833     1.000     0.909        10\n\n    accuracy                          0.860        57\n   macro avg      0.840     0.851     0.841        57\nweighted avg      0.858     0.860     0.856        57\n",
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 9.5426,
+      "val_macro_f1": 0.6774
+    },
+    {
+      "epoch": 2,
+      "loss": 3.5303,
+      "val_macro_f1": 0.7212
+    },
+    {
+      "epoch": 3,
+      "loss": 1.2434,
+      "val_macro_f1": 0.8998
+    }
+  ],
+  "note": "real fine-tune on 281 reviewed reply-mode rows; base encoder is a historical asset"
+}

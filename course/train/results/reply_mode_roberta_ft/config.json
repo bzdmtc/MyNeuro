@@ -1,0 +1,9 @@
+{
+  "base_encoder": "D:\\AI_Pri_Ass\\course\\models\\roberta4",
+  "labels": [
+    "chat",
+    "decision",
+    "special"
+  ],
+  "max_len": 64
+}

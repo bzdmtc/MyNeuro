@@ -241,7 +241,7 @@ rows = [
 ]
 table(s, 0.7, 1.8, 6.7, 2.4, rows, [1.8, 1.3, 3.6], 12)
 picture(s, "label-review-ui.png", 7.65, 1.8, 4.9, 2.9)
-text(s, 0.8, 4.55, 11.6, 0.6, "候选池：1,000 条；281 条已复核，719 条待人工审批。候选不冒充人工标注。", 13, WARN)
+text(s, 0.8, 4.55, 11.6, 0.6, "候选池：1,000 条，全部人工复核；正式训练/指标仍用 281 条主集，避免模板同源泄漏。", 13, WARN)
 bullets(s, 0.8, 5.2, 11.6, 1.3, [
     "标签：chat 174 / decision 57 / special 50；high 66",
     "AI 预标 label_llm → 人工确认 label → reviewed=1；GUI 支持 1/2/3、h、r",
@@ -256,6 +256,7 @@ rows = [
     ["规则基线", "0.753", "0.611"],
     ["TF-IDF + LR", "0.849 ± 0.023", "0.809 ± 0.030"],
     ["TextCNN", "0.812 ± 0.022", "0.745 ± 0.037"],
+    ["RoBERTa fine-tune*", "0.860", "0.841"],
 ]
 table(s, 0.7, 1.85, 7.0, 2.4, rows, [2.6, 2.2, 2.2], 13)
 panel(s, 8.0, 1.85, 4.5, 2.4, "结论", [
@@ -266,7 +267,7 @@ panel(s, 8.0, 1.85, 4.5, 2.4, "结论", [
 bullets(s, 0.9, 4.65, 11.6, 1.6, [
     "TextCNN：字符 embedding + 2/3/4 卷积 + Dropout + 类别权重",
     "分层 train/val/test；special 只有 50 条，macro-F1 更能暴露问题",
-    "测试 85 条含合成难例，special recall 仍有限",
+    "测试 85 条含合成难例；* fine-tune test 仅 57 条，不可直接横向比较",
 ], 13)
 
 # 9 training/deploy
@@ -342,5 +343,7 @@ text(s, 0.9, 6.15, 11.5, 0.5, "谢谢老师，欢迎提问", 16, TEXT)
 out = ROOT / "docs" / "final" / "答辩PPT.pptx"
 prs.save(str(out))
 print(f"saved {out}, slides={len(prs.slides)}")
+
+
 
 
