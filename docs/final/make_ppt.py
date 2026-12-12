@@ -111,8 +111,8 @@ def table(slide, x, y, w, h, rows, col_widths=None, size=12, header_color=ACCENT
 s = prs.slides.add_slide(BLANK)
 bg(s)
 text(s, 0.9, 1.5, 11.5, 0.5, "《人工智能原理与实践》期末大作业", 18, ACCENT, True)
-text(s, 0.9, 2.15, 11.5, 1.6, "会“读空气”的 AI 虚拟主播", 46, TEXT, True)
-text(s, 0.9, 3.6, 11.5, 0.8, "基于弹幕多任务语义理解的实时互动系统", 22, MUTED)
+text(s, 0.9, 2.15, 11.5, 1.6, "会“读空气”的聊天回复助手", 46, TEXT, True)
+text(s, 0.9, 3.6, 11.5, 0.8, "面向早期关系的窗口消息理解与回复决策系统", 22, MUTED)
 text(s, 0.9, 5.4, 11.5, 0.5, "姓名：________　　学号：________　　2026-11", 14, MUTED)
 text(s, 0.9, 6.3, 11.5, 0.4, "ZerolanLiveRobot v2.3.0 + SenseVoice + DeepSeek + RoBERTa + ONNX", 12, MUTED)
 
@@ -213,9 +213,34 @@ bullets(s, 0.9, 5.3, 11.5, 1.4, [
     "切分：随机分层 8:1:1，2,001 条测试集",
 ], 14)
 
-# 7 model
+# 7 reply-mode labeling
 s = prs.slides.add_slide(BLANK)
-header(s, "06 / 模型", "DanmakuAffect：一个编码器，三个任务")
+header(s, "06 / 人工标注", "281 条回复决策数据：AI 预标 + 人工复核")
+rows = [
+    ["来源", "条数", "用途"],
+    ["人工整理", "189", "真实聊天场景，人工给标签"],
+    ["定向合成", "79", "难例/边界，仅训练与验证"],
+    ["OCR 日志", "13", "桌面真实识别样本"],
+    ["合计 / 已复核", "281 / 281", "reviewed=1，CSV 为唯一真源"],
+]
+table(s, 0.7, 1.85, 7.2, 2.15, rows, [1.8, 1.8, 3.6], 12)
+panel(s, 8.2, 1.85, 4.3, 2.15, "标签口径", [
+    "chat：日常闲聊/情绪",
+    "decision：需要本人决定",
+    "special：钱/安全/隐私等风险",
+    "high 是重要度，不等于阻断",
+], OK)
+bullets(s, 0.9, 4.35, 11.6, 1.5, [
+    "流程：DeepSeek 预标 label_llm → 人工确认 label → reviewed=1；GUI 支持 1/2/3、h、r 快捷键",
+    "分布：chat 174 / decision 57 / special 50；high 66 条",
+    "模型：char TF-IDF + 类别加权 LogisticRegression，5 seeds；accuracy 0.849±0.023，macro-F1 0.809±0.030",
+    "规则基线：accuracy 0.753，macro-F1 0.611；测试 85 条含合成难例，special recall 仍有限",
+], 13)
+text(s, 0.9, 6.45, 11.5, 0.4, "诚实口径：281 条全部人工复核，但不是 281 条全人工原创；79 条为定向合成难例。", 10.5, WARN)
+
+# 8 model
+s = prs.slides.add_slide(BLANK)
+header(s, "07 / 模型", "DanmakuAffect：一个编码器，三个任务")
 rows = [
     ["任务", "类别", "用途"],
     ["情感", "开心 / 平静 / 生气 / 惊讶", "TTS 情感语音"],
@@ -231,7 +256,7 @@ bullets(s, 0.9, 4.7, 11.5, 1.8, [
 
 # 8 training/optimization
 s = prs.slides.add_slide(BLANK)
-header(s, "07 / 优化", "从 4.7k 到 20k：指标怎么涨的")
+header(s, "08 / 优化", "从 4.7k 到 20k：指标怎么涨的")
 rows = [
     ["版本", "数据", "sentiment F1", "intent F1", "toxic F1"],
     ["RoBERTa 4.7k", "4.7k 银标", "0.647", "0.673", "0.720"],
@@ -247,7 +272,7 @@ bullets(s, 0.9, 4.9, 11.5, 1.8, [
 
 # 9 deployment
 s = prs.slides.add_slide(BLANK)
-header(s, "08 / 部署", "ONNX + FastAPI：CPU 15–21 ms")
+header(s, "09 / 部署", "ONNX + FastAPI：CPU 15–21 ms")
 panel(s, 0.7, 1.9, 3.8, 3.6, "模型", [
     "RoBERTa 4 类 → ONNX",
     "407 MB（FP32）",
@@ -269,7 +294,7 @@ panel(s, 8.9, 1.9, 3.7, 3.6, "系统", [
 
 # 10 three hooks
 s = prs.slides.add_slide(BLANK)
-header(s, "09 / 接入", "模型不是挂件：三个决策点")
+header(s, "10 / 接入", "模型不是挂件：三个决策点")
 panel(s, 0.7, 1.9, 3.8, 3.9, "① 情感 → TTS", [
     "原：每次回复多调一次 LLM",
     "现：本地模型 15–21 ms",
@@ -288,7 +313,7 @@ panel(s, 8.9, 1.9, 3.7, 3.9, "③ 意图路由", [
 
 # 11 results
 s = prs.slides.add_slide(BLANK)
-header(s, "10 / 结果", "关键指标")
+header(s, "11 / 结果", "关键指标")
 rows = [
     ["指标", "结果", "对比"],
     ["ASR CER（50 条合成）", "2.11%", "P50 78.5 ms"],
@@ -302,7 +327,7 @@ text(s, 0.9, 5.7, 11.5, 0.6, "LLM 0.7–2.1 s；Cosy 首句 1.8 s；edge 缓存 
 
 # 12 demo
 s = prs.slides.add_slide(BLANK)
-header(s, "11 / 演示", "3 分钟脚本")
+header(s, "12 / 演示", "3 分钟脚本")
 rows = [
     ["时间", "动作", "看点"],
     ["0:00", "窗口助手待机", "系统活着"],
@@ -316,7 +341,7 @@ table(s, 0.7, 1.9, 11.9, 4.1, rows, [1.3, 5.5, 5.1], 13)
 
 # 13 difficulties
 s = prs.slides.add_slide(BLANK)
-header(s, "12 / 难点", "踩过的坑与解决")
+header(s, "13 / 难点", "踩过的坑与解决")
 bullets(s, 0.9, 2.0, 11.5, 4.5, [
     "System32 的 onnxruntime.dll（1.17.1）覆盖新版 → 显式预加载新 DLL",
     "netifaces / webrtcvad 无 cp311 Windows wheel → socket 替换 / webrtcvad-wheels",
@@ -327,7 +352,7 @@ bullets(s, 0.9, 2.0, 11.5, 4.5, [
 
 # 14 limitations
 s = prs.slides.add_slide(BLANK)
-header(s, "13 / 不足", "诚实地说：还没做完的")
+header(s, "14 / 不足", "诚实地说：还没做完的")
 panel(s, 0.7, 1.9, 5.8, 3.8, "不足", [
     "CosyVoice2 启动加载 15 s",
     "人工金标只有 50 条抽检",
@@ -345,10 +370,12 @@ panel(s, 6.9, 1.9, 5.7, 3.8, "下一步", [
 s = prs.slides.add_slide(BLANK)
 bg(s)
 text(s, 1.0, 2.6, 11.3, 1.0, "谢谢，请提问", 40, TEXT, True)
-text(s, 1.0, 3.8, 11.3, 0.6, "会“读空气”的 AI 虚拟主播 · DanmakuAffect", 18, ACCENT)
+text(s, 1.0, 3.8, 11.3, 0.6, "会“读空气”的聊天回复助手 · DanmakuAffect", 18, ACCENT)
 text(s, 1.0, 5.6, 11.3, 0.5, "代码：D:\\AI_Pri_Ass　|　报告/数据/实验记录见 docs/", 12, MUTED)
 
 out = r"D:\AI_Pri_Ass\docs\final\答辩PPT.pptx"
 prs.save(out)
 print(f"saved {out}, slides={len(prs.slides)}")
+
+
 
