@@ -1,9 +1,8 @@
 ﻿# 小零 · 会“读空气”的聊天回复助手（期末大作业）
 
-基于 [ZerolanLiveRobot](https://github.com/AkagawaTsurunaki/ZerolanLiveRobot) v2.3.0 的思路改造：
 **Windows Graphics Capture + RapidOCR + DeepSeek + CosyVoice2 / edge-tts + Web 控制台**。
 
-> 虚拟人 / Live2D / 桌宠 / Electron 动画已从主链路和仓库中移除；只保留文字建议、语音和对话能力。
+这是一个独立的桌面聊天回复助手：AI 只判断消息类型并给建议，不替用户做承诺。
 
 ## 功能
 
@@ -45,7 +44,7 @@ web/                 # 控制台 + API（11040）
 course/services/     # ASR / TTS / CosyVoice / emotion
 course/eval/         # 情感标注/评测、ASR、延迟
 course/train/        # 回复模式分类实验
-docs/                # 状态、排障、接口、答辩材料
+docs/                # 状态、排障、答辩材料
 scripts/             # 环境与数据工具
 ```
 
@@ -140,8 +139,8 @@ POST /predict  {"text":"明天能陪我去青城山吗？"}
 - [当前状态](PROJECT_STATE.md)
 - [窗口助手说明](desktop_app/README.md)
 - [运行排障](docs/运行排障.md)
-- [接口契约](docs/01_接口契约.md)
-- [最终答辩一页纸](docs/最终答辩一页纸.md)
+- [10 分钟答辩演讲稿](docs/defense/10分钟答辩演讲稿.md)
+- [答辩证据索引](docs/defense/答辩证据索引.md)
 - [部署手册](docs/部署手册.md)
 
 ## 模型/环境文件（不在 git 中）
@@ -153,6 +152,9 @@ GitHub 仓库只放代码和网页资源；以下大文件/私密文件未上传
 - `course/third_party/CosyVoice/`（模型 5.3 GB）
 - `tools/ffmpeg.exe`（本地工具）
 
-原 ZerolanLiveRobot 为 MIT；本项目已移除其 Live2D/虚拟人运行部分。
+本项目当前依赖与运行说明见 [部署手册](docs/部署手册.md)。
+
+
+
 
 

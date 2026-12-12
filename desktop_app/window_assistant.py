@@ -1,4 +1,4 @@
-"""小零 · 窗口源回复助手（PoC）
+﻿"""小零 · 窗口源回复助手（PoC）
 
 流程：
     选择窗口源 → 每隔 2s 捕获（窗口可被其他程序覆盖，但不能最小化）
@@ -1229,7 +1229,7 @@ class WindowReplyApp:
         threading.Thread(target=run, daemon=True, name="window-hotkeys").start()
 
     def _reassert_topmost(self) -> None:
-        """Keep the HUD above borderless-fullscreen players (B站/F11)."""
+        """Keep the HUD above borderless-fullscreen players."""
         try:
             import ctypes
             frame = self.root.wm_frame()
@@ -1298,4 +1298,5 @@ class WindowReplyApp:
 
 if __name__ == "__main__":
     WindowReplyApp().root.mainloop()
+
 

@@ -1,4 +1,4 @@
-# 桌面窗口回复助手（PoC）
+﻿# 桌面窗口回复助手（PoC）
 
 主链路：
 
@@ -172,16 +172,16 @@ D:\AI_Pri_Ass\.envs\zlr\python.exe D:\AI_Pri_Ass\desktop_app\window_assistant.py
 ## 数据闭环
 
 - HUD 的「保存样本」把当前聊天文本追加到 `course/data/window_samples.csv`（label 留空）；
-- 用 `scripts/label_emotion_gui.py` 标注 4 类情绪；
-- `course/train/train_textcnn.py` 是可跑通的训练 pipeline smoke（40 条 seed 不代表最终效果）；
-- 生产模型仍是 `roberta4_affect.onnx`（20k 银标训练），见 `docs/04_实验记录.md`。
+- 用 `scripts/label_reply_mode_gui.py` 标注 chat / decision / special；
+- 训练与部署见 `course/train/train_reply_mode_nn.py` 和 `course/services/reply_mode_service/`；
+- 回复模式指标见 `docs/神经网络流程_训练调参部署.md`。
 
 ## 必须掌握的基础
 
 - **WGC**：Windows Graphics Capture，按 HWND 抓窗口；被覆盖可抓，最小化不行。
 - **帧差异**：先比较画面，变化才 OCR，避免每帧都跑模型。
 - **OCR**：截图 → 文字；本项目用 RapidOCR。
-- **LLM**：把新文字发给 DeepSeek，返回 3 条候选回复。
+- **LLM**：把新文字发给 DeepSeek，返回 1 条可编辑建议。
 - **TTS**：edge-tts / CosyVoice 把摘要念出来；语音是旁路，不阻塞复制。
 - **剪贴板 + 热键**：不是坐标点击；`Ctrl+V` / `Enter` 发送。
 
@@ -193,3 +193,4 @@ D:\AI_Pri_Ass\.envs\zlr\python.exe D:\AI_Pri_Ass\desktop_app\window_assistant.py
 - 游戏独占全屏可能看不到 HUD，建议无边框窗口化；
 - 发送要求输入框有焦点，默认只复制；
 - 默认 OCR 是 RapidOCR；可在安装 PaddleOCR 后设置 `ZLR_OCR_ENGINE=paddle` 使用更强的中文识别，但包体和显存占用更大。
+

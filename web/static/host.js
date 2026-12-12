@@ -1,4 +1,4 @@
-﻿/* 小零 Web 聊天（豆包式布局，无虚拟人/桌宠依赖） */
+﻿/* 小零 Web 聊天 */
 const $ = (id) => document.getElementById(id);
 const CFG = window.ZLR_CONFIG || {};
 const API = CFG.api || {};
@@ -170,11 +170,11 @@ function addMessage(role, text, meta) {
   return m;
 }
 
-/* ---------------- 语音播放（不再依赖虚拟人/桌宠） ---------------- */
+/* ---------------- 语音播放 ---------------- */
 const ACTIONS = CFG.actions || { 开心: "smile", 惊讶: "surprise", 生气: "serious", 难过: "sad", 平静: "nod" };
 
 function tellPet(sentiment, action, audioUrl, text) {
-  // 保留调用点，只播 Web 返回的音频；Live2D/桌宠已解耦。
+  // 播放 Web 返回的音频。
   if (audioUrl) {
     const a = new Audio(audioUrl);
     a.play().catch(() => {});
@@ -926,4 +926,5 @@ window.ZLR = {
   openCoach,
   closeCoach,
 };
+
 

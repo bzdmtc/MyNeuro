@@ -1,4 +1,4 @@
-"""Generate 50 synthetic Chinese ASR test clips with known transcripts.
+﻿"""Generate 50 synthetic Chinese ASR test clips with known transcripts.
 
 Uses edge-tts (online) + ffmpeg -> 16 kHz mono wav. The transcripts are
 ground truth, so CER can be computed without manual transcription.
@@ -63,7 +63,7 @@ SENTENCES = [
     "你觉得我该买哪台电脑",
     "这台笔记本只有四 g 显存",
     "训练一个模型大概要多久",
-    "请总结一下今天的弹幕",
+    "请总结一下今天的聊天",
     "有人刷礼物了快谢谢他",
     "我想看看你的桌面上有什么",
     "今天吃了火锅",
@@ -116,3 +116,4 @@ async def main() -> None:
 
 if __name__ == "__main__":
     asyncio.run(main())
+

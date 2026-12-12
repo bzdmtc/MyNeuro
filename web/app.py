@@ -1,4 +1,4 @@
-"""小零 Web 对话页：文字/按住说话 → 情感/意图 → DeepSeek → TTS。
+﻿"""小零 Web 对话页：文字/按住说话 → 情感/意图 → DeepSeek → TTS。
 
 Run:
     D:\\AI_Pri_Ass\\.envs\\zlr\\python.exe -m uvicorn app:app --host 0.0.0.0 --port 11040 --app-dir D:\\AI_Pri_Ass\\web
@@ -47,7 +47,7 @@ WEB = Path(__file__).resolve().parent
 AUDIO = WEB / "audio"
 AUDIO.mkdir(parents=True, exist_ok=True)
 FFMPEG = ROOT / "tools" / "ffmpeg.exe"
-PROMPTS = ROOT / "ZerolanLiveRobot" / "resources" / "static" / "prompts" / "tts" / "zh"
+PROMPTS = ROOT / "course" / "assets" / "tts_prompts"
 ASR_URL = "http://127.0.0.1:11001/asr/predict"
 EMO_URL = "http://127.0.0.1:11020/emotion/predict"
 TTS_URL = "http://127.0.0.1:11004/tts/predict"
@@ -64,7 +64,7 @@ TTS_PROVIDER = os.environ.get("ZLR_TTS_PROVIDER", "edge").strip().lower()
 MODEL = "deepseek-chat"
 
 SYSTEM = (
-    "你是“小零”，一名虚拟主播，正在和观众聊天。"
+    "你是“小零”，一个聊天回复助手，正在帮用户理解对方消息。"
     "说话自然、简短，控制在 40 字以内；不要自称 AI 助手。"
     "根据对方情绪调整语气，但不要过度夸张。"
 )
@@ -1558,5 +1558,7 @@ def admin_page(request: Request, db=Depends(get_db)):
 
 app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
 app.mount("/audio", StaticFiles(directory=AUDIO), name="audio")
+
+
 
 

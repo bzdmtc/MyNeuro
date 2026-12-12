@@ -1,102 +1,48 @@
-# course/ —— 旁路增强层
+# course/：模型服务与实验
 
-这里放**不侵入原仓库**的代码：模型服务、训练/评估脚本、配置与演示工具。
-原仓库只改 5 个文件、约 150 行（见 `docs/changes.md`）。
+当前主链路：
 
-## 端口分配
-
-| 服务 | 端口 | 说明 |
-|---|---|---|
-| asr_service | 11001 | SenseVoice 本地 / 云端 API 兜底 |
-| tts_service（网关） | 11004 | CosyVoice2 优先，edge 兜底 |
-| tts_cosy_service | 11005 | CosyVoice2-0.5B |
-| emotion_service | 11020 | RoBERTa4 ONNX（CPU） |
-| dashboard | 11030 | 延迟/调用率/情感分布 |
-| web | 11040 | Web + 悬浮助手 API |
-| local-llm | 11435 | Qwen2.5-3B 本地兜底（Ollama 兼容） |
-| Ollama（可选） | 11434 | 装了 Ollama 时优先走它 |
-
-> 原 ZerolanCore 默认 11000；我们不再启动它，全部用 sidecar 替代。
-
-## 接口契约
-
-### ASR（对齐 ZerolanData）
-
-`POST /asr/predict`，`multipart/form-data`：
-
-- `json`: `{"audio_path": "...", "channels": 1, "sample_rate": 16000, ...}`
-- `audio`: wav 文件
-
-返回：
-
-```json
-{"id": "...", "transcript": "你好，小零"}
+```text
+ASR 11001
+TTS 网关 11004（edge 优先，Cosy 可选）
+emotion 11020
+reply-mode ONNX 11021（辅助分类器）
+Web 11040
 ```
-
-`POST /asr/stream-predict`：同上，`json` 里带 `is_final`，`audio` 为二进制。
-返回单行 JSON（不要 NDJSON，原 pipeline 按整块解析）。
-
-### TTS（对齐 ZerolanData）
-
-`POST /tts/predict`，`application/json`：
-
-```json
-{
-  "text": "今天也谢谢你来看我",
-  "text_language": "auto",
-  "refer_wav_path": ".../zh/[开心]ref.wav",
-  "prompt_text": "参考音频的转写",
-  "prompt_language": "zh",
-  "audio_type": "wav"
-}
-```
-
-返回：`audio/wav` 原始字节。
-
-**情感映射**：从 `refer_wav_path` 文件名解析 `[开心]`，转成 CosyVoice2 的 instruct 文本；
-参考音频可以用同一音色的 5 份拷贝，避免录 5 种情绪。
-
-### Emotion（自定义）
-
-`POST /emotion/predict`：
-
-```json
-{"text": "这操作也太菜了吧", "tasks": ["sentiment", "intent", "toxic"]}
-```
-
-返回：
-
-```json
-{
-  "sentiment": {"label": "生气", "score": 0.91},
-  "intent": {"label": "吐槽", "score": 0.84},
-  "toxic": {"label": "攻击", "score": 0.77}
-}
-```
-
-`GET /health` 返回模型版本、延迟、阈值。
 
 ## 目录
 
-```
-course/
-├─ services/
-│  ├─ asr_service/      # FastAPI + SenseVoice/云端
-│  ├─ tts_service/      # 网关：Cosy 优先、edge 兜底
-│  ├─ tts_cosy_service/ # CosyVoice2
-│  ├─ emotion_service/  # FastAPI + onnxruntime
-│  ├─ dashboard/        # 看板
-│  └─ mock_llm/         # 离线联调
-├─ eval/                # 基线测速、CER、端到端
-├─ config/              # 端口/阈值/开关
-└─ models/              # roberta4 + sensevoice（运行必需）
+```text
+services/asr_service       SenseVoice ASR
+services/tts_service       edge-tts / Cosy 网关
+services/emotion_service   RoBERTa4 ONNX 情感
+services/reply_mode_service TextCNN ONNX 回复模式
+train/                     TF-IDF / TextCNN 训练、调参、导出
+eval/                      评测与数据
+assets/tts_prompts         TTS 参考音频
 ```
 
-B 站/弹幕语料与训练脚本已删除，不再属于本项目；悬浮助手在根 `assistant/`。
+## 训练与部署
 
-## 原则
+```powershell
+# TF-IDF 基线
+.\.envs\zlr\python.exe course\train\train_reply_mode.py --seeds 5
 
-1. 能用 HTTP 旁路解决的，不改原仓库；
-2. 每个服务独立 venv，依赖隔离；
-3. 任何服务挂掉都要有降级，不允许演示中断；
-4. 所有指标可复现：固定 seed、记录版本、保存日志。
+# TextCNN + 调参 + ONNX
+.\.envs\cosy\Scripts\python.exe course\train\train_reply_mode_nn.py
+```
+
+结果：
+
+```text
+规则基线      acc 0.753  macro-F1 0.611
+TF-IDF + LR   acc 0.849±0.023  macro-F1 0.809±0.030
+TextCNN       acc 0.812±0.022  macro-F1 0.745±0.037
+```
+
+## 数据
+
+- 已复核：281 条（人工 189 / 合成 79 / OCR 13）
+- 候选池：1,000 条（281 已复核 + 719 待人工审批）
+
+详见根 [README](../README.md) 和 [神经网络流程](../docs/神经网络流程_训练调参部署.md)。

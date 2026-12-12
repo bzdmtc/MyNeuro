@@ -1,6 +1,6 @@
-# Web 控制台与 API（11040）
+﻿# Web 控制台与 API（11040）
 
-当前 Web 端是**窗口回复助手的控制台**，不再包含 Live2D / 悬浮球 / 桌宠。
+当前 Web 端是**窗口回复助手的控制台**：回复记录、重要消息、人设、反馈和桌面连接。
 
 ## 页面
 
@@ -36,3 +36,4 @@ powershell -ExecutionPolicy Bypass -File D:\AI_Pri_Ass\launch.ps1 -NoBrowser
 - Web 前端不再挂载 `/assistant`，也没有 `/pet-settings`；
 - 快捷键偏好目前只保存在浏览器 localStorage，用于界面演示；
 - 桌面 HUD 的真实热键仍由 `desktop_app/window_assistant.py` 读取默认配置。
+
