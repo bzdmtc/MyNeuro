@@ -1,4 +1,4 @@
-﻿"""Generate the 15-slide defense deck."""
+"""Generate the 15-slide defense deck."""
 from __future__ import annotations
 
 from pptx import Presentation
@@ -396,6 +396,46 @@ bg(s)
 text(s, 1.0, 2.6, 11.3, 1.0, "谢谢，请提问", 40, TEXT, True)
 text(s, 1.0, 3.8, 11.3, 0.6, "会“读空气”的聊天回复助手 · DanmakuAffect", 18, ACCENT)
 text(s, 1.0, 5.6, 11.3, 0.5, "代码：D:\\AI_Pri_Ass　|　报告/数据/实验记录见 docs/", 12, MUTED)
+
+# appendix A: labeling evidence
+s = prs.slides.add_slide(BLANK)
+header(s, "附录 A / 证据", "标注界面与数据口径")
+pic = r"D:\AI_Pri_Ass\docs\label-review-ui.png"
+try:
+    s.shapes.add_picture(pic, Inches(0.7), Inches(1.9), width=Inches(6.1))
+except Exception:
+    text(s, 0.7, 2.2, 6.0, 0.5, "[标注界面截图]", 14, MUTED)
+bullets(s, 7.1, 1.9, 5.5, 3.8, [
+    "281 条全部 reviewed=1",
+    "人工整理 189 / 合成难例 79 / OCR 13",
+    "chat 174 / decision 57 / special 50",
+    "AI 预标 label_llm；人工确认 label",
+    "GUI：1/2/3 选标签，h 标 high，r 确认",
+], 13)
+text(s, 0.9, 6.05, 11.5, 0.45, "证据：scripts/label_reply_mode_gui.py + course/eval/reply_mode_pool.csv", 10, MUTED)
+
+# appendix B: code + deployment evidence
+s = prs.slides.add_slide(BLANK)
+header(s, "附录 B / 证据", "训练、调参、部署的真实代码与指标")
+code = """class TextCNN(nn.Module):
+  emb = nn.Embedding(vocab, emb, padding_idx=0)
+  convs = [Conv1d(emb, filters, k) for k in (2,3,4)]
+  pooled = max(relu(conv(emb)), dim=2)
+  logits = fc(dropout(concat(pooled)))
+
+# tune: 6 configs x 2 seeds
+# best: emb64 / filters96 / dropout0.5
+# export: model.onnx -> 11021 /predict"""
+text(s, 0.7, 1.9, 6.3, 3.7, code, 11, MUTED)
+rows = [
+    ["模型", "acc", "macro-F1"],
+    ["TF-IDF", "0.849", "0.809"],
+    ["TextCNN", "0.812", "0.745"],
+    ["规则", "0.753", "0.611"],
+]
+table(s, 7.2, 1.9, 5.2, 2.3, rows, [1.7, 1.6, 1.9], 12)
+text(s, 7.3, 4.65, 5.2, 1.4, "ONNX Runtime 11021\n/health /predict 已实测\n生产仍由 LLM + 安全规则兜底", 12, OK)
+text(s, 0.9, 6.05, 11.5, 0.45, "证据：course/train/train_reply_mode_nn.py、tuning.json、reply_mode_service/app.py", 10, MUTED)
 
 out = r"D:\AI_Pri_Ass\docs\final\答辩PPT.pptx"
 prs.save(out)
