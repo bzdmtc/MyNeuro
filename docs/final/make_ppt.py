@@ -492,9 +492,49 @@ text(s, 0.8, 4.55, 11.8, 0.5, "小零 · 会读空气的聊天回复助手", 14,
 text(s, 0.8, 6.25, 11.8, 0.5, "谢谢老师，欢迎提问", 17, INK, True)
 footer(s, 14)
 
+# overview: the four-step process the teacher should follow
+s = prs.slides.add_slide(BLANK)
+header(s, "06 / 全流程", "按这个顺序讲：标注 → TextCNN → 调参 → 部署", BLUE)
+steps = [
+    ("01", "标注", "281 条主集\n3 类标签\n人工复核", GREEN),
+    ("02", "训练", "字符级 TextCNN\n前向 / 反向 / 更新\n测试 0.812", BLUE),
+    ("03", "调参", "6 组 × 2 seeds\n验证集 macro-F1\n最佳 0.838", ORANGE),
+    ("04", "部署", "ONNX\n11021 /predict\nWeb 调用", BLUE_DARK),
+]
+for i, (num, title, body, color) in enumerate(steps):
+    x = 0.75 + i * 3.12
+    card(s, x, 1.7, 2.85, 3.7, SOFT)
+    text(s, x + 0.22, 1.9, 0.6, 0.45, num, 21, color, True)
+    text(s, x + 0.22, 2.45, 2.45, 0.4, title, 20, INK, True)
+    text(s, x + 0.22, 3.05, 2.45, 1.0, body, 12, MUTED)
+    ask = ["老师可能问：数据在哪？", "老师可能问：TextCNN 是什么？", "老师可能问：调了什么？", "老师可能问：怎么部署？"][i]
+    text(s, x + 0.22, 3.95, 2.45, 0.55, ask, 9.5, BLUE_DARK, True)
+    if i < 3:
+        text(s, x + 2.87, 2.9, 0.28, 0.4, "→", 18, BLUE, True)
+text(s, 0.75, 5.75, 11.8, 0.55, "每一页只回答 2–3 个简单问题；复杂公式不在 PPT 展开。", 14, INK, True)
+text(s, 0.75, 6.4, 11.8, 0.4, "老师可以顺着“数据在哪 → 用什么模型 → 调了什么 → 怎么部署”问。", 10.5, MUTED)
+footer(s)
+
+# reorder: put the process block before product pages; keep engineering as backup
+order = [0, 1, 2, 3, 4, 5, 6, 16, 10, 11, 12, 7, 8, 9, 13, 14, 15]
+sld_ids = list(prs.slides._sldIdLst)
+for sid in sld_ids:
+    prs.slides._sldIdLst.remove(sid)
+for idx in order:
+    prs.slides._sldIdLst.append(sld_ids[idx])
+# engineering slide is backup only; do not show unless asked
+prs.slides[14]._element.set("show", "0")
+# renumber page numbers after reorder
+for i, slide in enumerate(prs.slides, 1):
+    for shp in slide.shapes:
+        if shp.has_text_frame and shp.text.strip().isdigit() and shp.top > Inches(7.0):
+            run = shp.text_frame.paragraphs[0].runs[0]
+            run.text = str(i)
+
 out = ROOT / "docs" / "final" / "答辩PPT.pptx"
 prs.save(str(out))
 print(f"saved {out}, slides={len(prs.slides)}")
+
 
 
 
