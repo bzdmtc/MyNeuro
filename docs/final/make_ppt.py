@@ -1,11 +1,6 @@
-﻿"""Generate the focused 10-minute defense deck (12 slides).
-
-The deck is about the
-current product: window capture, reply modes, data, model, deployment, tests.
-"""
+"""Build the final story-driven 12-slide defense deck."""
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 from pptx import Presentation
@@ -14,13 +9,15 @@ from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 from pptx.util import Inches, Pt
 
-BG = RGBColor(0x0F, 0x11, 0x17)
-PANEL = RGBColor(0x18, 0x1B, 0x24)
+BG = RGBColor(0x0E, 0x10, 0x16)
+PANEL = RGBColor(0x17, 0x1B, 0x25)
+PANEL2 = RGBColor(0x20, 0x25, 0x32)
 ACCENT = RGBColor(0x5B, 0x8C, 0xFF)
-TEXT = RGBColor(0xE6, 0xE6, 0xE6)
-MUTED = RGBColor(0x8B, 0x93, 0xA7)
-OK = RGBColor(0x38, 0xD9, 0x96)
-WARN = RGBColor(0xFF, 0x9F, 0x43)
+WARM = RGBColor(0xFF, 0xB3, 0x6B)
+RED = RGBColor(0xFF, 0x6B, 0x6B)
+GREEN = RGBColor(0x3D, 0xD6, 0x9A)
+TEXT = RGBColor(0xF2, 0xF4, 0xF8)
+MUTED = RGBColor(0x9A, 0xA3, 0xB5)
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
 
@@ -30,16 +27,18 @@ prs.slide_height = Inches(7.5)
 BLANK = prs.slide_layouts[6]
 
 
-def bg(slide):
+def bg(slide, color=BG):
     fill = slide.background.fill
     fill.solid()
-    fill.fore_color.rgb = BG
+    fill.fore_color.rgb = color
 
 
 def text(slide, x, y, w, h, s, size=18, color=TEXT, bold=False, align=PP_ALIGN.LEFT):
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame
     tf.word_wrap = True
+    tf.margin_left = tf.margin_right = 0
+    tf.margin_top = tf.margin_bottom = 0
     p = tf.paragraphs[0]
     p.alignment = align
     r = p.add_run()
@@ -51,45 +50,79 @@ def text(slide, x, y, w, h, s, size=18, color=TEXT, bold=False, align=PP_ALIGN.L
     return box
 
 
-def bullets(slide, x, y, w, h, items, size=15):
+def bullets(slide, x, y, w, h, items, size=14, color=TEXT):
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame
     tf.word_wrap = True
     for i, item in enumerate(items):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.space_after = Pt(7)
+        p.space_after = Pt(6)
         r = p.add_run()
         r.text = "· " + item
         r.font.size = Pt(size)
-        r.font.color.rgb = TEXT
+        r.font.color.rgb = color
         r.font.name = "微软雅黑"
     return box
 
 
-def panel(slide, x, y, w, h, title, lines, accent=ACCENT):
-    shp = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
+def card(slide, x, y, w, h, fill=PANEL, line=None, radius=True):
+    shp = slide.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE if radius else MSO_SHAPE.RECTANGLE,
+        Inches(x), Inches(y), Inches(w), Inches(h),
+    )
     shp.fill.solid()
-    shp.fill.fore_color.rgb = PANEL
-    shp.line.color.rgb = RGBColor(0x26, 0x2B, 0x38)
-    text(slide, x + 0.2, y + 0.15, w - 0.4, 0.4, title, 15, accent, True)
-    bullets(slide, x + 0.2, y + 0.62, w - 0.4, h - 0.7, lines, 13)
+    shp.fill.fore_color.rgb = fill
+    shp.line.color.rgb = line or RGBColor(0x2A, 0x31, 0x40)
+    return shp
 
 
-def header(slide, kicker, title):
+def header(slide, kicker, title, color=ACCENT):
     bg(slide)
-    text(slide, 0.7, 0.42, 11.8, 0.4, kicker, 12, ACCENT, True)
-    text(slide, 0.7, 0.78, 11.8, 0.8, title, 28, TEXT, True)
-    line = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.7), Inches(1.6), Inches(1.2), Inches(0.05))
+    text(slide, 0.7, 0.38, 12.0, 0.35, kicker, 11, color, True)
+    text(slide, 0.7, 0.72, 12.0, 0.75, title, 27, TEXT, True)
+    line = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.7), Inches(1.55), Inches(0.9), Inches(0.05))
     line.fill.solid()
-    line.fill.fore_color.rgb = ACCENT
+    line.fill.fore_color.rgb = color
     line.line.fill.background()
 
 
 def footer(slide, n):
-    text(slide, 11.9, 7.08, 0.8, 0.3, str(n), 10, MUTED, align=PP_ALIGN.RIGHT)
+    text(slide, 11.9, 7.1, 0.8, 0.25, str(n), 9, MUTED, align=PP_ALIGN.RIGHT)
 
 
-def table(slide, x, y, w, h, rows, widths=None, size=12, header_color=ACCENT):
+def bubble(slide, x, y, w, h, s, side="other", size=14, fill=None):
+    fill = fill or (PANEL2 if side == "other" else RGBColor(0x2B, 0x4C, 0x8F))
+    shp = card(slide, x, y, w, h, fill=fill)
+    tf = shp.text_frame
+    tf.word_wrap = True
+    tf.margin_left = Inches(0.18)
+    tf.margin_right = Inches(0.18)
+    tf.margin_top = Inches(0.12)
+    tf.margin_bottom = Inches(0.1)
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.LEFT if side == "other" else PP_ALIGN.RIGHT
+    r = p.add_run()
+    r.text = s
+    r.font.size = Pt(size)
+    r.font.color.rgb = TEXT
+    r.font.name = "微软雅黑"
+    return shp
+
+
+def picture(slide, name, x, y, width, max_h=4.0):
+    path = DOCS / name
+    if not path.is_file():
+        return None
+    shp = slide.shapes.add_picture(str(path), Inches(x), Inches(y), width=Inches(width))
+    if shp.height > Inches(max_h):
+        ratio = max_h / (shp.height / 914400)
+        shp.height = Inches(max_h)
+        shp.width = Inches(width * ratio)
+    shp.line.color.rgb = RGBColor(0x36, 0x3E, 0x50)
+    return shp
+
+
+def table(slide, x, y, w, h, rows, widths=None, size=11):
     shape = slide.shapes.add_table(len(rows), len(rows[0]), Inches(x), Inches(y), Inches(w), Inches(h))
     tbl = shape.table
     if widths:
@@ -99,251 +132,223 @@ def table(slide, x, y, w, h, rows, widths=None, size=12, header_color=ACCENT):
         for c, val in enumerate(row):
             cell = tbl.cell(r, c)
             cell.text = str(val)
-            cell.margin_left = Inches(0.08)
-            cell.margin_right = Inches(0.08)
-            cell.margin_top = Inches(0.03)
-            cell.margin_bottom = Inches(0.03)
+            cell.margin_left = cell.margin_right = Inches(0.06)
+            cell.margin_top = cell.margin_bottom = Inches(0.02)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             cell.fill.solid()
-            cell.fill.fore_color.rgb = PANEL if r > 0 else header_color
+            cell.fill.fore_color.rgb = RGBColor(0x2A, 0x3F, 0x7A) if r == 0 else PANEL
             p = cell.text_frame.paragraphs[0]
             p.alignment = PP_ALIGN.CENTER if c > 0 else PP_ALIGN.LEFT
             for run in p.runs:
                 run.font.size = Pt(size)
                 run.font.name = "微软雅黑"
-                run.font.color.rgb = BG if r == 0 else TEXT
+                run.font.color.rgb = TEXT if r > 0 else RGBColor(0xCF, 0xDB, 0xFF)
                 run.font.bold = r == 0
     return tbl
 
 
-def picture(slide, name, x, y, width, max_h=4.2):
-    path = DOCS / name
-    if not path.is_file():
-        return
-    shp = slide.shapes.add_picture(str(path), Inches(x), Inches(y), width=Inches(width))
-    if shp.height > Inches(max_h):
-        ratio = max_h / (shp.height / 914400)
-        shp.height = Inches(max_h)
-        shp.width = Inches(width * ratio)
-    try:
-        shp.line.color.rgb = RGBColor(0x2A, 0x30, 0x40)
-    except Exception:
-        pass
-
-
-# 1 cover
+# 1 hook
 s = prs.slides.add_slide(BLANK)
 bg(s)
-text(s, 0.9, 1.25, 11.5, 0.5, "《人工智能原理与实践》期末作品", 18, ACCENT, True)
-text(s, 0.9, 1.9, 11.5, 1.5, "小零 · 会“读空气”的聊天回复助手", 40, TEXT, True)
-text(s, 0.9, 3.25, 11.5, 0.7, "面向早期关系的窗口消息理解与回复决策系统", 21, MUTED)
-text(s, 0.9, 4.6, 11.5, 0.5, "Windows 捕获 + OCR + 三模式决策 + 语音 + Web 控制台", 15, TEXT)
-text(s, 0.9, 6.2, 11.5, 0.4, "姓名：________    学号：________    2026-12", 13, MUTED)
+text(s, 0.8, 0.55, 7.0, 0.35, "《人工智能原理与实践》期末作品", 11, WARM, True)
+text(s, 0.8, 1.15, 7.3, 2.5, "团战 0:42，\n对象连发三条消息。", 40, TEXT, True)
+text(s, 0.8, 3.95, 7.2, 0.7, "回，还是不回？", 26, WARM)
+text(s, 0.8, 6.55, 7.2, 0.4, "小零 · 会“读空气”的聊天回复助手", 13, MUTED)
+# game badge
+card(s, 8.3, 0.45, 4.3, 0.8, PANEL2, WARM)
+text(s, 8.55, 0.57, 3.8, 0.5, "排位赛  ·  团战倒计时 00:42", 12, WARM, True)
+# chat bubbles
+bubble(s, 8.55, 1.75, 3.4, 0.65, "在吗？", "other", 15)
+bubble(s, 8.85, 2.65, 3.1, 0.65, "怎么不回我？", "other", 15)
+bubble(s, 8.55, 3.55, 3.5, 0.75, "你是不是不在乎我？", "other", 15)
+text(s, 8.55, 4.7, 3.6, 0.5, "三条消息，0 条敢不回。", 13, MUTED)
+text(s, 8.55, 5.5, 3.7, 1.1, "但你真的要\n让 AI 替你回吗？", 20, RED, True)
 
-# 2 background
+# 2 wrong reply
 s = prs.slides.add_slide(BLANK)
-header(s, "01 / 问题与目标", "为什么做“只给建议、不替你恋爱”的助手")
-panel(s, 0.7, 1.85, 3.8, 3.5, "用户问题", [
-    "聊天消息多，容易漏回",
-    "AI 自动回复容易替用户答应",
-    "借钱、隐私、冲突不适合自动回",
-], WARN)
-panel(s, 4.75, 1.85, 3.8, 3.5, "我们的做法", [
-    "先判断消息属于哪种流程",
-    "chat 只给一条可编辑建议",
-    "decision / special 只提示",
-], OK)
-panel(s, 8.8, 1.85, 3.8, 3.5, "产品目标", [
-    "不替用户做承诺",
-    "重要的消息能被看见",
-    "桌面端可演示、Web 可管理",
-])
-text(s, 0.9, 5.7, 11.5, 0.8, "核心句子：AI 不是替用户聊天，而是帮用户判断“这条消息要不要自己处理”。", 15, MUTED)
-
-# 3 functions
-s = prs.slides.add_slide(BLANK)
-header(s, "02 / 功能", "六个可演示的核心功能")
-cards = [
-    ("窗口捕获", "WGC 抓 QQ/微信窗口\n被覆盖也能抓，不能最小化"),
-    ("三模式", "chat / decision / special\ndecision、special 不自动回复"),
-    ("一条建议", "短、口语、可编辑\n默认复制，不自动发送"),
-    ("重要消息", "high 高亮记录\n重要但不阻断聊天"),
-    ("语音播报", "edge-tts 兜底\n失败重试，不重复播报"),
-    ("Web 控制台", "回复记录/人设/反馈\n快捷键偏好界面"),
+header(s, "01 / 如果直接让 AI 回", "最危险的不是不会回，而是替你做了决定", RED)
+items = [
+    ("“明天见”", "你明天要加班，AI 已经替你答应了", RED),
+    ("“行，我转你”", "对方只是试探借钱，AI 先替你松口了", RED),
+    ("“别生气了”", "对方真正想说的是“你根本不在乎我”", RED),
 ]
-for i, (title, body) in enumerate(cards):
-    x = 0.7 + (i % 3) * 4.05
-    y = 1.8 + (i // 3) * 2.15
-    shp = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(3.75), Inches(1.85))
-    shp.fill.solid(); shp.fill.fore_color.rgb = PANEL
-    shp.line.color.rgb = RGBColor(0x2A, 0x30, 0x40)
-    text(s, x + 0.2, y + 0.15, 3.35, 0.4, title, 16, ACCENT, True)
-    text(s, x + 0.2, y + 0.65, 3.35, 0.95, body, 12.5, TEXT)
+for i, (head, body, color) in enumerate(items):
+    x = 0.7 + i * 4.1
+    card(s, x, 1.9, 3.75, 2.0, PANEL)
+    text(s, x + 0.25, 2.1, 3.2, 0.5, head, 24, color, True)
+    text(s, x + 0.25, 2.75, 3.2, 0.9, body, 12.5, TEXT)
+text(s, 0.9, 4.55, 11.5, 0.8, "大模型很会“说人话”，但它不知道：你有没有空、你愿不愿意、这笔钱该不该借。", 17, MUTED)
+card(s, 0.9, 5.55, 11.4, 0.9, RGBColor(0x2B, 0x18, 0x1D), RED)
+text(s, 1.15, 5.78, 10.9, 0.5, "所以我们不做“自动回复”，先做“该不该回、该谁来定”。", 18, TEXT, True)
 
-# 4 user flow
+# 3 three modes
 s = prs.slides.add_slide(BLANK)
-header(s, "03 / 使用流程", "从窗口到建议：四步完成")
+header(s, "02 / 三种处理", "先判断，再决定：聊天、本人决定、风险提示", ACCENT)
+modes = [
+    ("CHAT", "日常聊天", "生成一条短建议\n复制 / 可发送", "语音：建议回复是……", ACCENT),
+    ("DECISION", "需要你决定", "不生成回复\n只提示你本人处理", "语音：这件事需要你自己决定", WARM),
+    ("SPECIAL", "特殊 / 风险", "涉及钱、安全、隐私\n不自动回复", "语音：这条消息比较特殊", RED),
+]
+for i, (tag, title, body, voice, color) in enumerate(modes):
+    x = 0.7 + i * 4.1
+    card(s, x, 1.85, 3.75, 3.5, PANEL)
+    text(s, x + 0.25, 2.05, 3.2, 0.3, tag, 10.5, color, True)
+    text(s, x + 0.25, 2.45, 3.2, 0.45, title, 20, TEXT, True)
+    text(s, x + 0.25, 3.15, 3.2, 0.9, body, 13, TEXT)
+    text(s, x + 0.25, 4.35, 3.2, 0.7, voice, 10.5, color)
+text(s, 0.9, 5.75, 11.6, 0.7, "AI 帮你看懂消息，但不替你做决定。", 20, TEXT, True)
+
+# 4 actual product
+s = prs.slides.add_slide(BLANK)
+header(s, "03 / 产品实拍", "它不是概念图：这是已经在跑的 Web 控制台", ACCENT)
+picture(s, "console-overview-final.png", 0.65, 1.8, 7.0, 4.2)
+text(s, 8.0, 1.85, 4.7, 0.4, "Web 控制台", 19, ACCENT, True)
+bullets(s, 8.0, 2.45, 4.6, 3.3, [
+    "回复记录 / 重要消息",
+    "语气人设 / 反馈 / 账号",
+    "桌面连接与快捷键偏好",
+    "后台服务状态",
+    "桌面 HUD 与它共用同一套 API",
+], 12.5)
+text(s, 0.85, 6.35, 7.0, 0.4, "桌面 HUD 负责捕获与提示，Web 负责配置、记录和复盘。", 10.5, MUTED)
+
+# 5 flow
+s = prs.slides.add_slide(BLANK)
+header(s, "04 / 从消息到建议", "四步，用户始终保留最后决定权", ACCENT)
 steps = [
-    ("01", "选择窗口", "QQ/微信聊天窗口"),
-    ("02", "只读对方", "左右气泡分离，自己消息不进上下文"),
-    ("03", "判断模式", "chat / decision / special"),
-    ("04", "用户决定", "chat 复制/发送；其余自己处理"),
+    ("01", "看见", "WGC 捕获窗口\nOCR 只取文字"),
+    ("02", "分清", "左右气泡分离\n自己消息截断"),
+    ("03", "判断", "规则 + LLM + 本地模型\nchat / decision / special"),
+    ("04", "你决定", "chat 复制/发送\ndecision、special 本人处理"),
 ]
 for i, (num, title, body) in enumerate(steps):
-    x = 0.7 + i * 3.05
-    shp = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(2.0), Inches(2.75), Inches(2.5))
-    shp.fill.solid(); shp.fill.fore_color.rgb = PANEL
-    shp.line.color.rgb = ACCENT
-    text(s, x + 0.2, 2.15, 0.8, 0.5, num, 26, ACCENT, True)
-    text(s, x + 0.2, 2.85, 2.35, 0.4, title, 16, TEXT, True)
-    text(s, x + 0.2, 3.35, 2.35, 0.8, body, 11.5, MUTED)
-text(s, 0.9, 5.35, 11.5, 0.6, "默认 Alt+Ctrl+Enter 确认发送，Ctrl+Alt+Space 重播；Web 可修改快捷键偏好（界面演示）。", 13, MUTED)
+    x = 0.65 + i * 3.15
+    card(s, x, 1.9, 2.8, 2.35, PANEL)
+    text(s, x + 0.2, 2.05, 0.6, 0.5, num, 22, ACCENT, True)
+    text(s, x + 0.2, 2.6, 2.4, 0.4, title, 18, TEXT, True)
+    text(s, x + 0.2, 3.15, 2.4, 0.8, body, 11.5, MUTED)
+    if i < 3:
+        text(s, x + 2.82, 2.75, 0.3, 0.4, "→", 20, ACCENT, True)
+text(s, 0.85, 4.8, 11.7, 0.7, "核心边界：只读对方；没有新文字就不重复分析/播报。", 14, TEXT)
+text(s, 0.85, 5.6, 11.7, 0.7, "代码落点：desktop_app/window_assistant.py → web/chat_parser.py → web/app.py", 11, MUTED)
 
-# 5 architecture
+# 6 features / web
 s = prs.slides.add_slide(BLANK)
-header(s, "04 / 架构", "桌面端负责看见，Web 负责判断与展示")
-boxes = [
-    ("QQ / 微信窗口", 0.7, 2.2, 2.3, 0.9, ACCENT),
-    ("WGC + OCR\nHUD", 3.3, 2.2, 2.3, 0.9, ACCENT),
-    ("Web API\n11040", 5.9, 2.2, 2.3, 0.9, OK),
-    ("规则 + LLM\n三模式", 8.5, 2.2, 2.3, 0.9, OK),
-    ("TTS\n11004", 5.9, 4.2, 2.3, 0.9, WARN),
-    ("语音 / 浏览器播放", 8.5, 4.2, 2.3, 0.9, WARN),
-    ("reply-mode ONNX\n11021（辅助）", 3.3, 4.2, 2.3, 0.9, MUTED),
+header(s, "05 / 功能", "不止一条回复：记录、重要消息、语音、控制台", ACCENT)
+features = [
+    ("回复记录", "每次建议、模式、动作可回看"),
+    ("重要消息", "high 情感高亮记录，不阻断"),
+    ("语气人设", "称呼/风格影响生成"),
+    ("语音", "edge-tts 兜底，失败不阻塞文字"),
+    ("快捷键偏好", "Web 界面可改（演示）"),
+    ("管理后台", "用户、反馈、审计、服务状态"),
 ]
-for label, x, y, w, h, color in boxes:
-    shp = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
-    shp.fill.solid(); shp.fill.fore_color.rgb = PANEL
-    shp.line.color.rgb = color
-    tf = shp.text_frame; tf.word_wrap = True
-    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
-    r = p.add_run(); r.text = label
-    r.font.size = Pt(12.5); r.font.color.rgb = TEXT; r.font.name = "微软雅黑"
-text(s, 0.9, 5.7, 11.5, 0.7, "桌面端不依赖虚拟人/动画；任一 sidecar 挂掉仍有降级路径。", 14, MUTED)
-
-# 6 interface screenshot
-s = prs.slides.add_slide(BLANK)
-header(s, "05 / 界面", "桌面 HUD 与 Web 控制台")
-picture(s, "hud-auto.png", 0.55, 1.8, 6.1, 4.0)
-picture(s, "console-overview-final.png", 6.85, 1.8, 5.9, 4.0)
-text(s, 0.7, 6.15, 5.9, 0.4, "HUD：对方消息 / 建议 / 发送确认", 11, MUTED)
-text(s, 7.0, 6.15, 5.6, 0.4, "Web：回复记录 / 重要消息 / 人设 / 桌面连接", 11, MUTED)
+for i, (title, body) in enumerate(features):
+    x = 0.7 + (i % 3) * 4.05
+    y = 1.85 + (i // 3) * 2.0
+    card(s, x, y, 3.75, 1.75, PANEL)
+    text(s, x + 0.22, y + 0.2, 3.3, 0.4, title, 17, ACCENT, True)
+    text(s, x + 0.22, y + 0.8, 3.3, 0.7, body, 12, TEXT)
+text(s, 0.85, 6.3, 11.5, 0.4, "Web 不是摆设：它负责配置、记录和复盘；HUD 和它共用同一套 API。", 11, MUTED)
 
 # 7 data
 s = prs.slides.add_slide(BLANK)
-header(s, "06 / 数据与标注", "281 条已复核 + 1000 条候选池")
-rows = [
-    ["来源", "数量", "说明"],
-    ["人工整理", "189", "真实场景，人工给标签"],
-    ["定向合成", "79", "难例/边界，训练与验证"],
-    ["OCR 日志", "13", "桌面真实识别样本"],
-    ["已复核合计", "281", "reviewed=1"],
-]
-table(s, 0.7, 1.8, 6.7, 2.4, rows, [1.8, 1.3, 3.6], 12)
-picture(s, "label-review-ui.png", 7.65, 1.8, 4.9, 2.9)
-text(s, 0.8, 4.55, 11.6, 0.6, "候选池：1,000 条，全部人工复核；正式训练/指标仍用 281 条主集，避免模板同源泄漏。", 13, WARN)
-bullets(s, 0.8, 5.2, 11.6, 1.3, [
-    "标签：chat 174 / decision 57 / special 50；high 66",
-    "AI 预标 label_llm → 人工确认 label → reviewed=1；GUI 支持 1/2/3、h、r",
-    "诚实口径：281 条全部复核，不是 281 条全部人工原创；79 条为合成难例",
-], 12)
+header(s, "06 / 数据与标注", "281 条主集 + 1,000 条候选：不是拍脑袋", GREEN)
+text(s, 0.7, 1.85, 2.3, 0.7, "281", 40, GREEN, True)
+text(s, 0.7, 2.55, 3.2, 0.35, "主训练集 · 全部复核", 11, MUTED)
+text(s, 3.55, 1.85, 2.5, 0.7, "1,000", 40, WARM, True)
+text(s, 3.55, 2.55, 3.2, 0.35, "候选池 · 全部复核", 11, MUTED)
+picture(s, "label-review-ui.png", 7.0, 1.75, 5.5, 3.1)
+table(s, 0.7, 3.35, 5.9, 2.2, [
+    ["来源", "数量"],
+    ["人工整理", "189"],
+    ["定向合成", "79"],
+    ["OCR 日志", "13"],
+], [3.0, 2.2], 11)
+text(s, 0.85, 5.85, 11.8, 0.8, "流程：DeepSeek 预标 label_llm → 人工确认 label → reviewed=1。\n标签：chat 174 / decision 57 / special 50；high 66。", 11, TEXT)
 
 # 8 model
 s = prs.slides.add_slide(BLANK)
-header(s, "07 / 模型", "两条路线：TF-IDF 基线 + TextCNN 神经")
-rows = [
+header(s, "07 / 模型", "两条路线 + 一次真实 fine-tune", ACCENT)
+table(s, 0.7, 1.85, 7.3, 2.7, [
     ["模型", "accuracy", "macro-F1"],
     ["规则基线", "0.753", "0.611"],
-    ["TF-IDF + LR", "0.849 ± 0.023", "0.809 ± 0.030"],
-    ["TextCNN", "0.812 ± 0.022", "0.745 ± 0.037"],
-    ["RoBERTa fine-tune*", "0.860", "0.841"],
-]
-table(s, 0.7, 1.85, 7.0, 2.4, rows, [2.6, 2.2, 2.2], 13)
-panel(s, 8.0, 1.85, 4.5, 2.4, "结论", [
-    "281 条小数据，TF-IDF 更稳",
-    "TextCNN 容量过剩，没有更高",
-    "保留两条路线，不伪造结果",
-], OK)
-bullets(s, 0.9, 4.65, 11.6, 1.6, [
-    "TextCNN：字符 embedding + 2/3/4 卷积 + Dropout + 类别权重",
-    "分层 train/val/test；special 只有 50 条，macro-F1 更能暴露问题",
-    "测试 85 条含合成难例；* fine-tune test 仅 57 条，不可直接横向比较",
-], 13)
+    ["TF-IDF + LR", "0.849", "0.809"],
+    ["TextCNN（从零）", "0.812", "0.745"],
+    ["RoBERTa + 新头", "0.860*", "0.841*"],
+], [2.8, 2.0, 2.0], 12)
+text(s, 8.2, 1.9, 4.4, 0.4, "TextCNN 怎么做的", 16, ACCENT, True)
+bullets(s, 8.2, 2.4, 4.4, 3.2, [
+    "字符 Embedding，不依赖分词",
+    "2/3/4 三种卷积核",
+    "Dropout + 类别权重",
+    "分层 train/val/test",
+    "5 seeds 取均值",
+], 12)
+text(s, 0.85, 5.9, 11.8, 0.6, "* RoBERTa fine-tune 的 test 只有 57 条，不能和 85 条测试集直接横向比较。\nTextCNN 是 from scratch，不是把预训练模型说成微调。", 10, MUTED)
 
-# 9 training/deploy
+# 9 tuning/deploy
 s = prs.slides.add_slide(BLANK)
-header(s, "08 / 训练、调参与部署", "代码、调参、ONNX 服务都有落点")
-rows = [
-    ["阶段", "做法", "证据"],
-    ["训练", "TextCNN，5 seeds", "train_reply_mode_nn.py"],
-    ["调参", "6 组 × 2 seeds", "tuning.json，最佳 0.838"],
-    ["部署", "ONNX → 11021", "reply_mode_service/app.py"],
-]
-table(s, 0.7, 1.85, 8.0, 2.35, rows, [1.5, 3.0, 3.3], 12)
-panel(s, 9.0, 1.85, 3.5, 2.35, "现场可验证", [
+header(s, "08 / 调参与部署", "调参不是口号：每组参数、每个端口都能查", WARM)
+table(s, 0.7, 1.8, 7.3, 3.8, [
+    ["emb / filters / dropout / lr", "val macro-F1"],
+    ["64 / 64 / 0.3 / 2e-3", "0.787"],
+    ["96 / 96 / 0.3 / 2e-3", "0.806"],
+    ["64 / 64 / 0.5 / 2e-3", "0.773"],
+    ["64 / 96 / 0.3 / 1e-3", "0.774"],
+    ["96 / 64 / 0.5 / 2e-3", "0.809"],
+    ["64 / 96 / 0.5 / 2e-3", "0.838  ← best"],
+], [5.0, 2.0], 10.5)
+text(s, 8.3, 1.85, 4.4, 0.4, "部署不是画图", 16, WARM, True)
+bullets(s, 8.3, 2.35, 4.3, 2.9, [
+    "ONNX → 11021",
     "GET /health",
     "POST /predict",
-    "start_all 启动 reply-mode",
-], OK)
-text(s, 0.9, 4.55, 11.5, 0.5, "部署定位：Web 前置安全预检 + LLM 失败兜底；最终发送仍由规则/用户确认。", 14, WARN)
-text(s, 0.9, 5.2, 11.5, 1.0, "代码位置：\ncourse/train/train_reply_mode_nn.py（TextCNN / 训练 / ONNX）\ncourse/services/reply_mode_service/app.py（/health / /predict）", 12, MUTED)
+    "start_all 自动注册",
+    "Web 前置预检 / LLM 兜底",
+], 11.5)
+text(s, 0.85, 5.9, 11.8, 0.7, "代码：course/train/train_reply_mode_nn.py（grid / fit / export）\n服务：course/services/reply_mode_service/app.py（_load / health / predict）", 10.5, MUTED)
 
 # 10 engineering
 s = prs.slides.add_slide(BLANK)
-header(s, "09 / 工程难点", "不是“跑通一次”，而是处理真实桌面问题")
-panel(s, 0.7, 1.8, 5.8, 2.2, "覆盖捕获", [
-    "WGC 抓窗口，不靠屏幕截图",
-    "被其他窗口覆盖仍可读",
-    "最小化 / 独占全屏是边界",
-])
-panel(s, 6.9, 1.8, 5.6, 2.2, "只读对方", [
-    "左右气泡分离",
-    "自己的消息作为截断点",
-    "旧消息不进入下一轮",
-], OK)
-panel(s, 0.7, 4.35, 5.8, 2.2, "不重复", [
-    "文本指纹锁",
-    "同一句不重复分析/播报",
-    "发送后不把自己消息当新消息",
-], WARN)
-panel(s, 6.9, 4.35, 5.6, 2.2, "语音稳定", [
-    "TTS 失败重试",
-    "并发临时文件隔离",
-    "失败显示文字仍可用",
-], OK)
-
-# 11 testing/limitations
-s = prs.slides.add_slide(BLANK)
-header(s, "10 / 测试与边界", "能跑、能演示，也知道哪里不行")
-rows = [
-    ["测试", "结果"],
-    ["API 5 模式", "chat / decision / special / high 通过"],
-    ["TTS 并发", "5/5 返回 audio_url"],
-    ["桌面全流程", "普通/decision/special 可演示"],
-    ["部署", "11021 /health /predict 通过"],
+header(s, "09 / 为什么不是只调 API", "真正难的是：让桌面系统在真实场景下稳定", ACCENT)
+cards = [
+    ("覆盖也能抓", "WGC 抓窗口，不抓屏幕\n最小化 / 独占全屏是边界"),
+    ("只读对方", "左右气泡分离\n自己的回复作为截断点"),
+    ("不重复", "文本指纹 + seen 集合\n同一句不重复分析/播报"),
+    ("本地 AI 参与", "本地 OCR / ASR / 情感 / 分类\nLLM 只负责普通聊天生成"),
 ]
-table(s, 0.7, 1.8, 7.2, 2.7, rows, [2.4, 4.4], 12)
-panel(s, 8.2, 1.8, 4.3, 2.7, "限制", [
-    "special 召回有限",
-    "281 条不是大数据",
-    "最小化/独占全屏抓不到",
-    "快捷键 UI 仍为演示",
-], WARN)
-text(s, 0.9, 5.1, 11.6, 1.2, "评分对应：系统 20 / AI 30 / 效果 20 / 答辩 15 / 文档 15。\n答辩重点：功能完整、数据与训练有证据、指标诚实、现场能演示。", 13, MUTED)
+for i, (title, body) in enumerate(cards):
+    x = 0.7 + (i % 2) * 6.15
+    y = 1.85 + (i // 2) * 2.1
+    card(s, x, y, 5.8, 1.8, PANEL)
+    text(s, x + 0.25, y + 0.18, 5.2, 0.4, title, 17, ACCENT, True)
+    text(s, x + 0.25, y + 0.75, 5.2, 0.8, body, 12, TEXT)
+text(s, 0.85, 6.3, 11.7, 0.4, "外部 LLM 只做生成；判断、捕获、语音、分类都有本地模型/规则。", 11.5, MUTED)
 
-# 12 thanks
+# 11 demo/test
+s = prs.slides.add_slide(BLANK)
+header(s, "10 / 演示与边界", "三条消息看完整个系统", GREEN)
+rows = [
+    ["对方发来", "模式", "系统动作"],
+    ["今天好累", "chat", "一条建议 + 语音"],
+    ["明天陪我去青城山吗？", "decision", "只提示，不生成回复"],
+    ["能不能借我两百块钱？", "special", "只提示，不自动回复"],
+]
+table(s, 0.7, 1.8, 8.3, 2.5, rows, [3.2, 2.2, 2.9], 12)
+text(s, 9.2, 1.85, 3.4, 3.4, "现场顺序\n\n1 打开 QQ 窗口\n2 HUD 开始跟随\n3 发三条消息\n4 打开 /console\n5 11021 /health", 13, MUTED)
+text(s, 0.85, 4.9, 11.8, 0.8, "测试：API 五模式 / TTS 并发 5/5 / 桌面全流程 / ONNX 11021。\n边界：special 召回有限；281 主集不是大数据；最小化抓不到。", 12, TEXT)
+
+# 12 closing
 s = prs.slides.add_slide(BLANK)
 bg(s)
-text(s, 0.9, 1.5, 11.5, 0.5, "总结", 16, ACCENT, True)
-text(s, 0.9, 2.1, 11.5, 1.4, "让 AI 帮你看懂消息，\n但不替你做决定。", 34, TEXT, True)
-text(s, 0.9, 4.1, 11.5, 0.7, "小零 · 聊天回复助手", 20, ACCENT)
-text(s, 0.9, 5.6, 11.5, 0.5, "代码 / 数据 / 实验记录：D:\\AI_Pri_Ass", 12, MUTED)
-text(s, 0.9, 6.15, 11.5, 0.5, "谢谢老师，欢迎提问", 16, TEXT)
+text(s, 0.9, 1.35, 3.8, 0.4, "最后，回到那个团战", 12, WARM, True)
+text(s, 0.9, 2.0, 11.6, 1.4, "我们做的不是\n替人谈恋爱。", 38, TEXT, True)
+text(s, 0.9, 3.75, 11.6, 0.8, "而是在你忙不过来的时候，先帮你看一眼。", 20, ACCENT)
+text(s, 0.9, 5.25, 11.6, 0.6, "小零 · 会“读空气”的聊天回复助手", 15, MUTED)
+text(s, 0.9, 6.35, 11.6, 0.5, "谢谢老师，欢迎提问", 16, TEXT)
 
 out = ROOT / "docs" / "final" / "答辩PPT.pptx"
 prs.save(str(out))
 print(f"saved {out}, slides={len(prs.slides)}")
-
-
-
 
