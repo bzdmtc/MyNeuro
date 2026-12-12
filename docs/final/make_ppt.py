@@ -284,7 +284,7 @@ panel(s, 9.0, 1.85, 3.5, 2.35, "现场可验证", [
     "POST /predict",
     "start_all 启动 reply-mode",
 ], OK)
-text(s, 0.9, 4.55, 11.5, 0.5, "部署定位：辅助分类器；生产回复仍由 LLM + 安全规则决定。", 14, WARN)
+text(s, 0.9, 4.55, 11.5, 0.5, "部署定位：Web 前置安全预检 + LLM 失败兜底；最终发送仍由规则/用户确认。", 14, WARN)
 text(s, 0.9, 5.2, 11.5, 1.0, "代码位置：\ncourse/train/train_reply_mode_nn.py（TextCNN / 训练 / ONNX）\ncourse/services/reply_mode_service/app.py（/health / /predict）", 12, MUTED)
 
 # 10 engineering
@@ -342,4 +342,5 @@ text(s, 0.9, 6.15, 11.5, 0.5, "谢谢老师，欢迎提问", 16, TEXT)
 out = ROOT / "docs" / "final" / "答辩PPT.pptx"
 prs.save(str(out))
 print(f"saved {out}, slides={len(prs.slides)}")
+
 

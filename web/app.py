@@ -1,4 +1,4 @@
-﻿"""小零 Web 对话页：文字/按住说话 → 情感/意图 → DeepSeek → TTS。
+"""小零 Web 对话页：文字/按住说话 → 情感/意图 → DeepSeek → TTS。
 
 Run:
     D:\\AI_Pri_Ass\\.envs\\zlr\\python.exe -m uvicorn app:app --host 0.0.0.0 --port 11040 --app-dir D:\\AI_Pri_Ass\\web
@@ -525,6 +525,22 @@ ASSISTANT_PROMPT = (
 )
 
 
+def local_reply_mode(text: str) -> dict:
+    """Optional local ONNX classifier, used as a safety pre-check/fallback."""
+    try:
+        r = requests.post("http://127.0.0.1:11021/predict",
+                          json={"text": text}, timeout=1.5)
+        if r.ok:
+            data = r.json()
+            return {
+                "mode": data.get("mode", ""),
+                "confidence": float(data.get("confidence") or 0),
+            }
+    except Exception:
+        pass
+    return {}
+
+
 @app.post("/api/assistant/suggest")
 def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.use"))):
     text = body.text.strip()
@@ -543,6 +559,7 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
         cached["mode"] = cached.get("mode", "chat")
         cached["requires_user"] = bool(cached.get("requires_user", False))
         cached["importance"] = cached.get("importance") or importance_of(incoming, cached["mode"])
+        cached["local_model"] = cached.get("local_model") or {}
         cached["cached"] = True
         if cached["importance"] == "high":
             remember_important(user.id, contact, incoming, cached.get("reply") or "", cached.get("prompt") or "")
@@ -558,6 +575,10 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
     prompt = ""
     importance = "normal"
     mode = rule_mode(incoming)
+    local = local_reply_mode(incoming)
+    if mode == "chat" and local.get("mode") in ("decision", "special") and local.get("confidence", 0) >= 0.62:
+        # The local ONNX model is a safety pre-check, not the final authority.
+        mode = local["mode"]
     backend = "rules"
     # Clear decision/special paths do not need an LLM round-trip. The user
     # asked for low latency here: read the text and tell them to handle it.
@@ -586,6 +607,7 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
             "say": say,
             "audio_url": None,
             "backend": "rules",
+            "local_model": local,
             "latency_ms": round((time.perf_counter() - t0) * 1000),
             "cached": False,
         }
@@ -656,6 +678,7 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
         "say": say,
         "audio_url": None,
         "backend": backend,
+        "local_model": local,
         "latency_ms": round((time.perf_counter() - t0) * 1000),
         "cached": False,
     }

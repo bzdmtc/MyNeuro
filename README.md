@@ -116,7 +116,7 @@ GET  /health
 POST /predict  {"text":"明天能陪我去青城山吗？"}
 ```
 
-`course/start_all.py` 已注册 `reply-mode` 服务。生产回复仍以 **LLM + 安全规则**为主，神经模型作为可替换的辅助分类器，不直接决定是否发送。
+`course/start_all.py` 已注册 `reply-mode` 服务。Web 端在生成建议前会调用 11021 做本地安全预检，并在 LLM 失败时用它兜底；最终是否发送仍由规则/用户确认决定。
 
 详细实验记录：
 
@@ -153,6 +153,7 @@ GitHub 仓库只放代码和网页资源；以下大文件/私密文件未上传
 - `tools/ffmpeg.exe`（本地工具）
 
 本项目当前依赖与运行说明见 [部署手册](docs/部署手册.md)。
+
 
 
 
