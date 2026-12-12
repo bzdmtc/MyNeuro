@@ -1,9 +1,9 @@
-# 小零 · 会“读空气”的聊天回复助手（期末大作业）
+﻿# 小零 · 会“读空气”的聊天回复助手（期末大作业）
 
 基于 [ZerolanLiveRobot](https://github.com/AkagawaTsurunaki/ZerolanLiveRobot) v2.3.0 的思路改造：
 **Windows Graphics Capture + RapidOCR + DeepSeek + CosyVoice2 / edge-tts + Web 控制台**。
 
-> 虚拟人 / Live2D / 桌宠 / Electron 动画已从主链路和仓库中移除；只保留文字建议、语音和流式对话能力。
+> 虚拟人 / Live2D / 桌宠 / Electron 动画已从主链路和仓库中移除；只保留文字建议、语音和对话能力。
 
 ## 功能
 
@@ -154,3 +154,4 @@ GitHub 仓库只放代码和网页资源；以下大文件/私密文件未上传
 - `tools/ffmpeg.exe`（本地工具）
 
 原 ZerolanLiveRobot 为 MIT；本项目已移除其 Live2D/虚拟人运行部分。
+
