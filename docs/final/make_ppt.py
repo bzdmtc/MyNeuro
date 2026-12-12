@@ -515,8 +515,63 @@ text(s, 0.75, 5.75, 11.8, 0.55, "每一页只回答 2–3 个简单问题；复�
 text(s, 0.75, 6.4, 11.8, 0.4, "老师可以顺着“数据在哪 → 用什么模型 → 调了什么 → 怎么部署”问。", 10.5, MUTED)
 footer(s)
 
+# limitations
+s = prs.slides.add_slide(BLANK)
+header(s, "16 / 现在的不足", "我们只做了情侣聊天，不是所有关系都验证过", RED)
+limits = [
+    ("场景窄", "只覆盖情侣聊天\nhigh 词表也是情侣情感词\n兄弟/家人/同事没有验证"),
+    ("交互边界", "快捷键每次会闪一下\n聊天软件前台/权限抢焦点\n全局热键偏好未完全落地"),
+    ("数据与模型", "281 条主集，special 只有 50 条\nfine-tune test 只有 57 条\n不能吹稳定泛化"),
+]
+for i, (title, body) in enumerate(limits):
+    x = 0.75 + i * 4.12
+    card(s, x, 1.7, 3.85, 3.8, SOFT)
+    text(s, x + 0.28, 1.95, 3.2, 0.4, title, 18, RED, True)
+    text(s, x + 0.28, 2.65, 3.25, 1.4, body, 12.5, INK)
+    note = ["先保证一个场景闭环", "前台焦点是系统限制", "真实标注成本高"][i]
+    text(s, x + 0.28, 3.75, 3.25, 0.4, note, 10, MUTED)
+text(s, 0.75, 5.9, 11.8, 0.5, "不是不知道，是这次先做窄，保证闭环能跑通。", 16, INK, True)
+text(s, 0.75, 6.45, 11.8, 0.35, "这些边界不藏，老师问到我们直接承认。", 10.5, MUTED)
+footer(s)
+
+# history
+s = prs.slides.add_slide(BLANK)
+header(s, "17 / 为什么变成现在这样", "原题目没变，但实现范围收窄了", ORANGE)
+history = [
+    ("原题目", "基于文本情感分类的陪伴虚拟人系统"),
+    ("最初想做", "虚拟人 + 流式语音输出 + Live2D 表情控制"),
+    ("遇到的问题", "延迟/性能不达标；外壳和神经网络结合弱"),
+    ("最后的调整", "收缩到文本判断 + 建议 + 用户确认；题目保留"),
+]
+for i, (tag, body) in enumerate(history):
+    y = 1.7 + i * 0.95
+    card(s, 0.75, y, 11.8, 0.78, SOFT if i % 2 == 0 else WHITE)
+    text(s, 0.98, y + 0.2, 1.6, 0.35, tag, 11, ORANGE, True)
+    text(s, 2.65, y + 0.18, 9.6, 0.4, body, 12.5, INK)
+text(s, 0.75, 5.85, 11.8, 0.6, "不是推翻重来，是把不可控的“壳”先拿掉，保证系统能跑通、能解释。", 14, BLUE_DARK, True)
+text(s, 0.75, 6.45, 11.8, 0.35, "踩过的坑：HUD 覆盖取到黑帧 / TTS 并发 WinError 32 / 1,000 条模板泄漏 / 快捷键抢焦点闪一下。", 9.5, MUTED)
+footer(s)
+
+# future
+s = prs.slides.add_slide(BLANK)
+header(s, "18 / 未来展望", "从一个场景，扩展到更多关系", GREEN)
+future = [
+    ("场景", "情侣 → 家人 / 朋友 / 同事\n同一套捕获和判断，换 high 词表与话术"),
+    ("数据与模型", "更多真实聊天数据\nhigh 标签按关系重训\n个性化语气与边界"),
+    ("工程", "修权限/热键闪屏\n跨平台、安装包\n等延迟允许再考虑虚拟人外壳"),
+]
+for i, (title, body) in enumerate(future):
+    x = 0.75 + i * 4.12
+    card(s, x, 1.7, 3.85, 3.8, SOFT)
+    text(s, x + 0.28, 1.95, 3.2, 0.4, title, 18, GREEN, True)
+    text(s, x + 0.28, 2.65, 3.25, 1.5, body, 12.5, INK)
+    note = ["词表/话术要重新做", "先补真实数据再谈泛化", "先修权限，再谈虚拟人"][i]
+    text(s, x + 0.28, 3.95, 3.25, 0.4, note, 10, MUTED)
+text(s, 0.75, 5.9, 11.8, 0.5, "先把一个场景做通，再复制到更多关系；不急着把壳做大。", 15, INK, True)
+footer(s)
+
 # reorder: put the process block before product pages; keep engineering as backup
-order = [0, 1, 2, 3, 4, 5, 6, 16, 10, 11, 12, 7, 8, 9, 13, 14, 15]
+order = [0, 1, 2, 3, 4, 5, 6, 16, 10, 11, 12, 7, 8, 9, 13, 14, 17, 18, 19, 15]
 sld_ids = list(prs.slides._sldIdLst)
 for sid in sld_ids:
     prs.slides._sldIdLst.remove(sid)
@@ -534,6 +589,7 @@ for i, slide in enumerate(prs.slides, 1):
 out = ROOT / "docs" / "final" / "答辩PPT.pptx"
 prs.save(str(out))
 print(f"saved {out}, slides={len(prs.slides)}")
+
 
 
 
