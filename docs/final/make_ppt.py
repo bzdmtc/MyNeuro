@@ -1,4 +1,4 @@
-"""Generate the 15-slide defense deck."""
+﻿"""Generate the 15-slide defense deck."""
 from __future__ import annotations
 
 from pptx import Presentation
@@ -121,7 +121,7 @@ s = prs.slides.add_slide(BLANK)
 header(s, "01 / 背景", "为什么改造 ZerolanLiveRobot")
 panel(s, 0.7, 1.9, 5.8, 2.2, "原项目的优点", [
     "事件驱动 + HTTP Pipeline，工程完整",
-    "Live2D / OBS / 弹幕 / 语音链路齐全",
+    "窗口捕获 / OCR / 语音链路齐全",
     "MIT 协议，适合二次开发",
 ])
 panel(s, 6.9, 1.9, 5.7, 2.2, "问题：模型栈停留在 2023–2024", [
@@ -168,7 +168,7 @@ boxes = [
     ("策略\n门控/情感", 8.2, 2.2, 2.0, 0.9),
     ("DeepSeek", 10.5, 2.2, 2.0, 0.9),
     ("TTS\n11005", 5.7, 4.2, 2.2, 0.9),
-    ("Live2D +\n扬声器", 8.2, 4.2, 2.2, 0.9),
+    ("语音 +\n扬声器", 8.2, 4.2, 2.2, 0.9),
     ("看板 11030", 10.5, 4.2, 2.0, 0.9),
 ]
 for label, x, y, w, h in boxes:
@@ -218,7 +218,7 @@ s = prs.slides.add_slide(BLANK)
 header(s, "06 / 模型", "DanmakuAffect：一个编码器，三个任务")
 rows = [
     ["任务", "类别", "用途"],
-    ["情感", "开心 / 平静 / 生气 / 惊讶", "TTS 情感 + Live2D 表情"],
+    ["情感", "开心 / 平静 / 生气 / 惊讶", "TTS 情感语音"],
     ["意图", "提问 / 求互动 / 指挥 / 吐槽", "回不回、要不要调工具"],
     ["攻击性", "正常 / 攻击", "过滤、降级、避免激化"],
 ]
@@ -305,7 +305,7 @@ s = prs.slides.add_slide(BLANK)
 header(s, "11 / 演示", "3 分钟脚本")
 rows = [
     ["时间", "动作", "看点"],
-    ["0:00", "直播间 + Live2D 待机", "系统活着"],
+    ["0:00", "窗口助手待机", "系统活着"],
     ["0:20", "弹幕“主播好可爱”", "开心 → 表情 + 道谢"],
     ["0:40", "弹幕“这操作也太菜了吧”", "生气 → 委屈/化解"],
     ["1:00", "弹幕“能唱首歌吗”", "求互动 → 回应"],
@@ -351,3 +351,4 @@ text(s, 1.0, 5.6, 11.3, 0.5, "代码：D:\\AI_Pri_Ass　|　报告/数据/实验
 out = r"D:\AI_Pri_Ass\docs\final\答辩PPT.pptx"
 prs.save(out)
 print(f"saved {out}, slides={len(prs.slides)}")
+

@@ -366,7 +366,7 @@
       api("/api/coach/status"),
       api("/api/coach/sources"),
       api("/api/conversations"),
-      api("/api/pet/config"),
+      api("/api/persona"),
       api("/api/assistant/status"),
       api("/api/feedback"),
       api("/api/health/services"),
@@ -426,6 +426,7 @@
   };
 
   $$(".nav-item").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+  $$("[data-view]:not(.nav-item)").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
   $("#themeToggle").addEventListener("click", () => {
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
@@ -511,7 +512,7 @@
     const message = $("#personaMessage");
     message.textContent = "保存中…";
     try {
-      const data = await api("/api/pet/settings", {
+      const data = await api("/api/persona", {
         method: "PUT",
         headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
         body: JSON.stringify({
@@ -620,3 +621,4 @@
   load().then(maybeStartDesktop);
   setInterval(() => load(), 8000);
 })();
+

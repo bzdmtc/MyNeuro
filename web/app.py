@@ -1,4 +1,4 @@
-"""小零 Web 对话页：文字/按住说话 → 情感/意图 → DeepSeek → TTS。
+﻿"""小零 Web 对话页：文字/按住说话 → 情感/意图 → DeepSeek → TTS。
 
 Run:
     D:\\AI_Pri_Ass\\.envs\\zlr\\python.exe -m uvicorn app:app --host 0.0.0.0 --port 11040 --app-dir D:\\AI_Pri_Ass\\web
@@ -1147,43 +1147,9 @@ async def analyze_media(
         shutil.rmtree(work, ignore_errors=True)
 
 
-PET_LOCK = threading.Lock()
-PET_EVENTS: list[dict] = []
-PET_SEQ = 0
-PET_LAST = 0.0
-PET_ACTIONS = {"开心": "smile", "惊讶": "surprise", "生气": "serious", "难过": "sad", "平静": "nod"}
-
-
-def push_pet_event(sentiment: str, action: str, audio_url: str | None, text: str) -> int:
-    global PET_SEQ
-    with PET_LOCK:
-        PET_SEQ += 1
-        PET_EVENTS.append({
-            "id": PET_SEQ, "sentiment": sentiment, "action": action,
-            "audio_url": audio_url, "text": text,
-        })
-        del PET_EVENTS[:-50]
-    return PET_SEQ
-
-
-class PetSay(BaseModel):
-    sentiment: str = "平静"
-    action: str = "nod"
-    audio_url: str | None = None
-    text: str = ""
-
-
 PET_DEFAULTS = {
-    "model_id": "hiyori",
-    "scale": 1.0,
-    "eye_tracking": True,
-    "eye_sensitivity": 1.0,
-    "click_through": True,
-    "auto_speak": True,
     "persona_name": "小零",
     "persona_prompt": "",
-    "command": "",
-    "command_seq": 0,
 }
 
 
@@ -1222,23 +1188,9 @@ def local_only(request: Request) -> None:
         raise HTTPException(status_code=403, detail="local access only")
 
 
-class PetSettingsIn(BaseModel):
-    model_id: str | None = None
-    scale: float | None = None
-    eye_tracking: bool | None = None
-    eye_sensitivity: float | None = None
-    click_through: bool | None = None
-    auto_speak: bool | None = None
+class PersonaSettingsIn(BaseModel):
     persona_name: str | None = None
     persona_prompt: str | None = None
-
-
-class PetCommandIn(BaseModel):
-    action: str
-
-
-class PetCommandAck(BaseModel):
-    seq: int
 
 
 class ApiSettingsIn(BaseModel):
@@ -1247,7 +1199,26 @@ class ApiSettingsIn(BaseModel):
     api_key: str | None = None
 
 
-@app.get("/api/pet/api")
+@app.get("/api/persona")
+def persona_get(request: Request, db=Depends(get_db)):
+    local_only(request)
+    return read_pet_config(db)
+
+
+@app.put("/api/persona")
+def persona_put(body: PersonaSettingsIn, request: Request, db=Depends(get_db)):
+    local_only(request)
+    current = read_pet_config(db)
+    updates = body.model_dump(exclude_none=True)
+    if "persona_name" in updates:
+        updates["persona_name"] = updates["persona_name"].strip()[:32]
+    if "persona_prompt" in updates:
+        updates["persona_prompt"] = updates["persona_prompt"].strip()[:2000]
+    merged = write_pet_config({**current, **updates})
+    return {"ok": True, "settings": merged}
+
+
+@app.get("/api/admin/llm")
 def api_settings_get(request: Request):
     local_only(request)
     cfg = load_api_config()
@@ -1257,7 +1228,7 @@ def api_settings_get(request: Request):
     }
 
 
-@app.put("/api/pet/api")
+@app.put("/api/admin/llm")
 def api_settings_put(body: ApiSettingsIn, request: Request):
     local_only(request)
     from urllib.parse import urlparse
@@ -1275,7 +1246,7 @@ def api_settings_put(body: ApiSettingsIn, request: Request):
     return {"ok": True, "base_url": cfg["base_url"], "model": cfg["model"], "has_key": cfg["has_key"], "key_hint": cfg["key_hint"]}
 
 
-@app.post("/api/pet/api/test")
+@app.post("/api/admin/llm/test")
 def api_settings_test(request: Request):
     local_only(request)
     if client is None:
@@ -1292,73 +1263,6 @@ def api_settings_test(request: Request):
         return {"ok": True, "model": MODEL, "latency_ms": round((time.time() - t0) * 1000), "sample": text[:20]}
     except Exception as exc:  # noqa: BLE001
         return JSONResponse({"ok": False, "error": str(exc)[:240]}, status_code=502)
-
-
-@app.get("/api/pet/config")
-def pet_config_get(request: Request, db=Depends(get_db)):
-    local_only(request)
-    return read_pet_config(db)
-
-
-@app.get("/api/pet/settings")
-def pet_settings_get(request: Request, db=Depends(get_db)):
-    local_only(request)
-    return read_pet_config(db)
-
-
-@app.put("/api/pet/settings")
-def pet_settings_put(body: PetSettingsIn, request: Request, db=Depends(get_db)):
-    local_only(request)
-    current = read_pet_config(db)
-    updates = body.model_dump(exclude_none=True)
-    if "scale" in updates:
-        updates["scale"] = max(0.5, min(1.5, float(updates["scale"])))
-    if "eye_sensitivity" in updates:
-        updates["eye_sensitivity"] = max(0.2, min(2.0, float(updates["eye_sensitivity"])))
-    if "persona_name" in updates:
-        updates["persona_name"] = updates["persona_name"].strip()[:32]
-    if "persona_prompt" in updates:
-        updates["persona_prompt"] = updates["persona_prompt"].strip()[:2000]
-    merged = write_pet_config({**current, **updates})
-    return {"ok": True, "settings": merged}
-
-
-@app.post("/api/pet/command")
-def pet_command(body: PetCommandIn, request: Request, db=Depends(get_db)):
-    local_only(request)
-    action = body.action.strip()
-    if action not in ("collapse", "reload"):
-        raise HTTPException(status_code=400, detail="unknown command")
-    current = read_pet_config(db)
-    current["command"] = action
-    current["command_seq"] = int(current.get("command_seq", 0)) + 1
-    write_pet_config(current)
-    return {"ok": True, "command_seq": current["command_seq"]}
-
-
-@app.post("/api/pet/command/ack")
-def pet_command_ack(body: PetCommandAck, request: Request, db=Depends(get_db)):
-    local_only(request)
-    current = read_pet_config(db)
-    if int(current.get("command_seq", 0)) == int(body.seq):
-        current["command"] = ""
-        write_pet_config(current)
-    return {"ok": True}
-
-
-@app.post("/api/pet/say")
-def pet_say(body: PetSay):
-    """浏览器把「要念的话 + 表情 + 动作」推给桌宠，桌宠轮询取走。"""
-    seq = push_pet_event(body.sentiment, body.action, body.audio_url, body.text)
-    return {"ok": True, "id": seq}
-
-
-@app.get("/api/pet/events")
-def pet_events(after: int = 0):
-    global PET_LAST
-    with PET_LOCK:
-        PET_LAST = time.time()
-        return {"events": [e for e in PET_EVENTS if e["id"] > after], "last": PET_SEQ}
 
 
 COACH_CONNECTIONS: list[WebSocket] = []
@@ -1420,7 +1324,7 @@ def coach_analyze_text(text: str, progress=None) -> dict:
 async def _coach_startup() -> None:
     init_db()
     refresh_llm()
-    coach.configure(asyncio.get_running_loop(), broadcast_coach, coach_analyze_text, push_pet_event)
+    coach.configure(asyncio.get_running_loop(), broadcast_coach, coach_analyze_text, None)
     coach.start()
 
 
@@ -1547,7 +1451,6 @@ def status():
         except Exception as exc:  # noqa: BLE001
             out[name] = {"status": "down", "error": str(exc)[:80]}
     out["web"] = {"status": "ok"}
-    out["pet"] = {"status": "ok" if time.time() - PET_LAST < 12 else "down"}
     out["cache"] = {"backend": CACHE.__class__.__name__, "status": "ok"}
     out["coach"] = {"enabled": coach.enabled, "hotkey": coach.hotkey, "hotkey_ok": coach.hotkey_ok}
     return out
@@ -1654,3 +1557,5 @@ def admin_page(request: Request, db=Depends(get_db)):
 
 app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
 app.mount("/audio", StaticFiles(directory=AUDIO), name="audio")
+
+

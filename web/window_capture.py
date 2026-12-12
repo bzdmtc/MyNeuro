@@ -222,6 +222,30 @@ def _grab_printwindow(hwnd: int, w: int, h: int) -> Image.Image | None:
         user32.ReleaseDC(hwnd, hdc_win)
 
 
+def capture_window_screen(hwnd: int) -> tuple[Image.Image, WindowInfo] | None:
+    """Capture client pixels from the screen, including Chromium overlays.
+
+    WGC/PrintWindow may omit QQ's own right-aligned message bubbles (they are
+    composited outside the window surface). This path is only for a foreground
+    compatibility sample; it does not work while the window is covered.
+    """
+    info = get_window(hwnd)
+    if not info:
+        return None
+    cr = wt.RECT()
+    if not user32.GetClientRect(hwnd, ctypes.byref(cr)):
+        return None
+    pt = wt.POINT(0, 0)
+    if not user32.ClientToScreen(hwnd, ctypes.byref(pt)):
+        return None
+    cw, ch = max(1, cr.right - cr.left), max(1, cr.bottom - cr.top)
+    img = ImageGrab.grab(bbox=(pt.x, pt.y, pt.x + cw, pt.y + ch), all_screens=True)
+    if img.width < 40 or img.height < 40:
+        return None
+    info.client_width, info.client_height = img.width, img.height
+    return img.convert("RGB"), info
+
+
 def capture_window(hwnd: int) -> tuple[Image.Image, WindowInfo] | None:
     """Capture only the client area of a window.
 

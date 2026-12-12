@@ -33,7 +33,6 @@ powershell -ExecutionPolicy Bypass -File D:\AI_Pri_Ass\stop.ps1
 - 端到端：ASR 59 ms → LLM 1502 ms → 情感 29 ms → Cosy 首句 1.8 s，总 **3.38 s**
 - edge 缓存命中首句 **1.15 s**
 - TTS 网关：Cosy 正常返回 `X-Backend: cosyvoice2`；杀掉 Cosy 后自动回退 `edge`
-- **悬浮助手（assistant/）**：右下角小球可拖动/记忆位置；点击展开 420×640 面板；右键模型 / Esc / “—” 收起；iframe 隔离，宿主样式不受影响
 - **虚拟人/Live2D/桌宠已移除**：不再启动 Electron/Live2D，只保留文字建议、语音和 Web 控制台
 - **LLM 双路**：DeepSeek 优先；失败自动切本地 Qwen2.5-3B（11435）；`llm_backend` 返回 deepseek/local 已实测
 - 文字 3.0 s、语音 3.5 s；音频返回并可播放
