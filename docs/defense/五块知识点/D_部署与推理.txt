@@ -167,6 +167,30 @@
     “这是可降级设计，不是所有能力绑在一个服务上。”
 
 
+【老师让你打开代码时】
+
+  如果老师问“模型怎么加载”：
+    打开 course/services/reply_mode_service/app.py
+    Ctrl+G 跳到 36 行 _load()。
+    指这一行：
+      session = ort.InferenceSession(...)
+      # ONNX Runtime 加载模型；部署不需要 PyTorch
+
+  如果老师问“接口在哪”：
+    L58 def health()       # 只报服务/模型状态，不做推理
+    L68 def predict()      # 真正的推理接口
+    L77 session.run(...)   # 只做前向，没有反向/梯度
+
+  如果老师问“Web 怎么调用”：
+    打开 web/app.py
+    L528 local_reply_mode()  # 调 11021，1.5 秒超时
+    L578 local = local_reply_mode(incoming)
+    L579 置信度 >= 0.62 才升级模式
+
+  打开代码后，注释已经写在对应行后面，
+  你直接指着说：“这里是加载、这里是推理、这里是兜底。”
+
+
 八、老师可能问（先背这 10 题）
 
   Q1：模型怎么部署？

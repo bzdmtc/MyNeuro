@@ -112,6 +112,32 @@
     真实桌面日志有限，多了会引入 OCR 噪声。
 
 
+【老师让你打开代码时】
+
+  如果老师问“标注是怎么读、怎么保存的”：
+    打开 scripts/label_reply_mode_gui.py
+    VS Code 里 Ctrl+G 跳到对应行；记事本也可以 Ctrl+G。
+
+    L22  LABELS = {"1": "chat", "2": "decision", "3": "special"}
+         # 人工按键 1/2/3 对应三类标签
+
+    L27  def load(path)
+         # 读取 CSV；label_llm 是 AI 预标，label 是人工确认
+
+    L32  def save(path, rows)
+         # 写回 CSV；reviewed=1 才算人工复核完成
+
+    L295 def accept_current()
+         # 接受当前 AI 建议，写入 label
+
+    L305 def accept_all()
+         # 批量接受未标项
+
+  老师如果问“你怎么保证不是 AI 自己标的”：
+    指 L27 的 load 和 CSV 的 label_llm / label 两列，
+    再说 reviewed=1 是人工确认后才写的。
+
+
 五、老师可能问（先背这 10 题）
 
   Q1：数据多少？

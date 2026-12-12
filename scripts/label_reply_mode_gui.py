@@ -19,17 +19,17 @@ from tkinter import messagebox, ttk
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CSV = ROOT / "course" / "eval" / "reply_mode_pool.csv"
-LABELS = {"1": "chat", "2": "decision", "3": "special"}
+LABELS = {"1": "chat", "2": "decision", "3": "special"}  # 人工按键：1/2/3 选三类标签
 NICE = {"chat": "日常聊天", "decision": "需要本人决定", "special": "特殊/敏感"}
 ORDER = ["chat", "decision", "special"]
 
 
-def load(path: Path) -> list[dict]:
+def load(path: Path) -> list[dict]:  # 读取 CSV；label_llm 是 AI 预标，label 是人工确认
     with path.open("r", encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
 
-def save(path: Path, rows: list[dict]) -> None:
+def save(path: Path, rows: list[dict]) -> None:  # 写回 CSV；reviewed=1 才算人工复核完成
     fields = list(rows[0].keys()) if rows else ["id", "text", "label", "source", "note"]
     for required in ("id", "text", "label", "source", "note"):
         if required not in fields:

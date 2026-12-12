@@ -57,7 +57,7 @@ def _looks_garbled(text: str) -> bool:
     return False
 
 
-def parse_chat(image: Any) -> dict:
+def parse_chat(image: Any) -> dict:  # 输入窗口截图，输出 other/self/pending；老师看“只读对方”从这里开始
     """image: PIL image; returns other/self lines and metadata."""
     arr = np.array(image)
     bgr = arr[:, :, ::-1] if arr.ndim == 3 else arr
@@ -115,7 +115,7 @@ def parse_chat(image: Any) -> dict:
             # QQ/WeChat skins sometimes use a light blue own-bubble instead of green.
             blue = int(((pb > pr + 20) & (pb > pg + 6) & (pb > 65)).sum())
         if (green >= 15 or blue >= 28) and cx >= 0.42:
-            side = "self"
+            side = "self"  # 绿色/蓝色气泡且偏右：自己的消息，不能当对方消息处理
         elif cx <= 0.44:
             side = "other"
         elif cx >= 0.56:
@@ -141,9 +141,9 @@ def parse_chat(image: Any) -> dict:
 
     # Only messages after the last self bubble are pending replies. This avoids
     # replying to a whole old conversation just because it is visible.
-    last_self_y = max((m["y"] for m in ordered if m["side"] == "self"), default=-1.0)
+    last_self_y = max((m["y"] for m in ordered if m["side"] == "self"), default=-1.0)  # 最后一条自己消息的纵坐标
     if last_self_y >= 0:
-        pending_items = [m for m in ordered if m["side"] == "other" and m["y"] > last_self_y]
+        pending_items = [m for m in ordered if m["side"] == "other" and m["y"] > last_self_y]  # 只取自己最后发言之后的对方消息，旧消息不带入
     else:
         pending_items = [m for m in ordered if m["side"] == "other"]
     pending = [m["text"] for m in pending_items]

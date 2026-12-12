@@ -93,13 +93,13 @@ def main() -> int:
         return 1
     texts = [x[0] for x in rows]
     y = np.array([LABEL2ID[x[1]] for x in rows])
-    tr_idx, te_idx = train_test_split(np.arange(len(rows)), test_size=0.2, random_state=args.seed, stratify=y)
-    tr_idx, va_idx = train_test_split(tr_idx, test_size=0.15, random_state=args.seed + 1, stratify=y[tr_idx])
+    tr_idx, te_idx = train_test_split(np.arange(len(rows)), test_size=0.2, random_state=args.seed, stratify=y)  # 20% 测试集，只在最后评估
+    tr_idx, va_idx = train_test_split(tr_idx, test_size=0.15, random_state=args.seed + 1, stratify=y[tr_idx])  # 从剩余切 15% 验证集，用于早停
     tokenizer = AutoTokenizer.from_pretrained(args.base, local_files_only=True)
     model = RobertaClassifier(args.base).to(device)
     counts = np.bincount(y[tr_idx], minlength=3)
     weights = torch.tensor(counts.sum() / (3 * np.maximum(counts, 1)), dtype=torch.float32, device=device)
-    lossf = nn.CrossEntropyLoss(weight=weights)
+    lossf = nn.CrossEntropyLoss(weight=weights)  # 类别加权：special 少，给更高权重
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
 
     def make_loader(indices, shuffle=False):
@@ -122,7 +122,7 @@ def main() -> int:
             opt.zero_grad()
             logits = model(batch["input_ids"].to(device), batch["attention_mask"].to(device))
             loss = lossf(logits, batch["labels"].to(device))
-            loss.backward()
+            loss.backward()  # 反向传播：只更新编码器 + 新分类头
             opt.step()
             total += float(loss.item())
         gold, pred = evaluate(model, make_loader(va_idx), device)
@@ -134,7 +134,7 @@ def main() -> int:
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
     if best_state:
         model.load_state_dict(best_state)
-    gold, pred = evaluate(model, make_loader(te_idx), device)
+    gold, pred = evaluate(model, make_loader(te_idx), device)  # 测试集只在最后评估一次
     metrics = {
         "n": len(rows), "n_train": len(tr_idx), "n_val": len(va_idx), "n_test": len(te_idx),
         "base_encoder": str(Path(args.base)),
@@ -150,7 +150,7 @@ def main() -> int:
     }
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    torch.save(model.head.state_dict(), out / "head.pt")
+    torch.save(model.head.state_dict(), out / "head.pt")  # 只保存新分类头；编码器来自 course/models/roberta4
     (out / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "config.json").write_text(json.dumps({
         "base_encoder": str(Path(args.base)), "labels": LABELS, "max_len": 64,

@@ -40,7 +40,7 @@ def _load() -> None:
         cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8")) if CONFIG_PATH.is_file() else {}
         global MAX_LEN
         MAX_LEN = int(cfg.get("max_len") or 64)
-        session = ort.InferenceSession(str(MODEL_PATH), providers=["CPUExecutionProvider"])
+        session = ort.InferenceSession(str(MODEL_PATH), providers=["CPUExecutionProvider"])  # ONNX Runtime 加载模型；部署不需要 PyTorch
         load_error = ""
     except Exception as exc:  # noqa: BLE001
         session = None
@@ -55,7 +55,7 @@ class PredictIn(BaseModel):
 
 
 @app.get("/health")
-def health():
+def health():  # 健康检查：只报服务/模型是否加载，不做推理
     return {
         "status": "ok" if session is not None else "down",
         "model": str(MODEL_PATH),
@@ -65,16 +65,16 @@ def health():
 
 
 @app.post("/predict")
-def predict(body: PredictIn):
+def predict(body: PredictIn):  # 真正的推理接口：text → 字符 id → ONNX → softmax → 三类概率
     if session is None:
         raise HTTPException(status_code=503, detail=f"model not loaded: {load_error}")
     text = (body.text or "").strip()
     if not text:
         raise HTTPException(status_code=400, detail="empty text")
-    ids = np.zeros((1, MAX_LEN), dtype=np.int64)
+    ids = np.zeros((1, MAX_LEN), dtype=np.int64)  # 字符级 tokenize：和训练时同一套 vocab，越界用 <unk>=1
     for i, ch in enumerate(text[:MAX_LEN]):
         ids[0, i] = vocab.get(ch, 1)
-    logits = session.run(None, {"input_ids": ids})[0][0]
+    logits = session.run(None, {"input_ids": ids})[0][0]  # 只做前向；部署时没有反向/梯度
     exp = np.exp(logits - logits.max())
     probs = exp / exp.sum()
     idx = int(probs.argmax())

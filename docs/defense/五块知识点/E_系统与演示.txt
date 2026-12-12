@@ -236,6 +236,29 @@
     special：不自动回复
 
 
+【老师让你打开代码时】
+
+  如果老师问“窗口怎么抓”：
+    打开 desktop_app/window_assistant.py
+    Ctrl+G 跳到 649 行 capture_loop()。
+    指注释：每 2 秒抓一帧；覆盖能抓，最小化不行。
+
+  如果老师问“怎么只读对方”：
+    打开 web/chat_parser.py
+    Ctrl+G 跳到 60 行 parse_chat()，
+    再指 144 行 last_self_y 和 146 行 pending_items。
+    注释写着：只取自己最后发言之后的对方消息。
+
+  如果老师问“怎么不重复”：
+    回到 window_assistant.py，Ctrl+G 跳到 989 行
+    analyze_async()，指 text_key 和 last_analyzed_key。
+
+  如果老师问“怎么发送”：
+    Ctrl+G 跳到 1140 行 send_current()。
+    指注释：只有 chat + 用户确认才发送；
+    decision/special 直接拒绝。
+
+
 十一、老师可能问（先背这 10 题）
 
   Q1：窗口被挡住能抓吗？

@@ -525,10 +525,10 @@ ASSISTANT_PROMPT = (
 )
 
 
-def local_reply_mode(text: str) -> dict:
+def local_reply_mode(text: str) -> dict:  # 调 11021 本地 ONNX；超时/失败返回空，不阻塞主流程
     """Optional local ONNX classifier, used as a safety pre-check/fallback."""
     try:
-        r = requests.post("http://127.0.0.1:11021/predict",
+        r = requests.post("http://127.0.0.1:11021/predict",  # 本地模型 sidecar；1.5 秒超时
                           json={"text": text}, timeout=1.5)
         if r.ok:
             data = r.json()
@@ -575,8 +575,8 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
     prompt = ""
     importance = "normal"
     mode = rule_mode(incoming)
-    local = local_reply_mode(incoming)
-    if mode == "chat" and local.get("mode") in ("decision", "special") and local.get("confidence", 0) >= 0.62:
+    local = local_reply_mode(incoming)  # 前置预检：本地模型高置信度 decision/special 会升级模式
+    if mode == "chat" and local.get("mode") in ("decision", "special") and local.get("confidence", 0) >= 0.62:  # 0.62 阈值：低置信度不抢规则判断
         # The local ONNX model is a safety pre-check, not the final authority.
         mode = local["mode"]
     backend = "rules"

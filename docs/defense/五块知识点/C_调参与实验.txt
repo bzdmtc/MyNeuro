@@ -122,6 +122,36 @@
   不要顺口说“TextCNN 提升了”，它没有。
 
 
+【老师让你打开代码时】
+
+  如果老师问“调参代码在哪”：
+    打开 course/train/train_reply_mode_nn.py
+    Ctrl+G 跳到 175 行 grid。
+
+    你会看到 6 组配置：
+      emb / filters / dropout / lr
+    每组都会调用 run_trial() 重新训练，
+    用验证集 macro-F1 选最佳。
+
+  如果老师问“测试集代码在哪”：
+    Ctrl+G 跳到 144 行。
+
+    L144 test_size=0.3
+         # 先切 30% 测试集
+    L145 test_size=0.15
+         # 再从剩余切 15% 验证集
+    L151 test = evaluate(...)
+         # 测试集只在最后用一次
+
+  如果老师问“结果文件在哪”：
+    course/train/results/reply_mode_nn/tuning.json
+    course/train/results/reply_mode_nn/metrics.json
+    course/train/results/reply_mode_roberta_ft/metrics.json
+
+  打开 tuning.json 时，指每组最后的 _mean_val_f1，
+  说明不是只看单次，是 2 个 seed 的均值。
+
+
 五、5 seeds 是什么
 
   同一个配置，换 5 个随机种子各跑一次：

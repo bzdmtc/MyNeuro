@@ -1,4 +1,4 @@
-﻿"""小零 · 窗口源回复助手（PoC）
+"""小零 · 窗口源回复助手（PoC）
 
 流程：
     选择窗口源 → 每隔 2s 捕获（窗口可被其他程序覆盖，但不能最小化）
@@ -646,7 +646,7 @@ class WindowReplyApp:
         self.follow_btn.config(text="停止跟随", bg="#b42318")
         self.status.config(text=f"跟随中：{self.selected['title']}（WGC/{'on' if self.use_wgc else 'fallback'}）", fg=GREEN)
 
-    def capture_loop(self) -> None:
+    def capture_loop(self) -> None:  # 每 2 秒抓一帧；窗口被覆盖也能抓，最小化抓不到
         while not self.stop_event.is_set():
             started = time.time()
             try:
@@ -986,10 +986,10 @@ class WindowReplyApp:
         return re.sub(r"[\s\W_]+", "", (text or "").lower(), flags=re.UNICODE)
 
     # ---------- analysis ----------
-    def analyze_async(self, text: str, force: bool = False) -> None:
-        text_key = self._canon(text)
+    def analyze_async(self, text: str, force: bool = False) -> None:  # 文本指纹锁：同一段文字不重复分析/播报
+        text_key = self._canon(text)  # 去掉空白/符号后的文本指纹
         if not force and text_key and text_key == self.last_analyzed_key:
-            self.post("同一段消息，不重复生成/播报", "muted")
+            self.post("同一段消息，不重复生成/播报", "muted")  # 画面没变就不重复调用模型
             return
         self.last_analyzed_key = text_key
         self.analysis_seq += 1
@@ -1137,7 +1137,7 @@ class WindowReplyApp:
         except Exception as exc:  # noqa: BLE001
             self.post(f"保存失败：{exc}", "error")
 
-    def send_current(self) -> None:
+    def send_current(self) -> None:  # 只有 chat + 用户确认才发送；decision/special 直接拒绝
         if not CONFIRM_SEND:
             self.post("确认发送已关闭（设置 ZLR_CONFIRM_SEND=1 开启）", "error")
             return
