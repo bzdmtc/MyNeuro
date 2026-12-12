@@ -240,7 +240,31 @@ text(s, 0.9, 6.45, 11.5, 0.4, "诚实口径：281 条全部人工复核，但不
 
 # 8 model
 s = prs.slides.add_slide(BLANK)
-header(s, "07 / 模型", "DanmakuAffect：一个编码器，三个任务")
+header(s, "07 / 训练与部署", "从 281 条到 ONNX：训练、调参、部署")
+rows = [
+    ["模型", "accuracy", "macro-F1"],
+    ["规则基线", "0.753", "0.611"],
+    ["TF-IDF + LR", "0.849 ± 0.023", "0.809 ± 0.030"],
+    ["TextCNN（神经）", "0.812 ± 0.022", "0.745 ± 0.037"],
+]
+table(s, 0.7, 1.85, 7.2, 2.15, rows, [2.6, 2.3, 2.3], 13)
+panel(s, 8.2, 1.85, 4.3, 2.15, "调参与部署", [
+    "6 组超参 × 2 seeds 选验证集",
+    "最佳：emb64 / filters96 / dropout0.5",
+    "5 seeds 最终测试",
+    "ONNX → 11021 /predict",
+], OK)
+bullets(s, 0.9, 4.35, 11.6, 1.8, [
+    "切分：分层 train / validation / test；字符级 TextCNN，类别权重处理 special 稀缺",
+    "训练：AdamW、早停；调参：验证集 macro-F1；最终：5 seeds 均值 ± 标准差",
+    "部署：ONNX Runtime sidecar 11021，/health 与 /predict 已实测；生产仍由 LLM + 安全规则决定",
+    "诚实结论：281 条小数据下 TextCNN 没有超过 TF-IDF；保留两条路线，不伪造神经模型优势",
+], 13)
+text(s, 0.9, 6.55, 11.6, 0.3, "完整记录：docs/神经网络流程_训练调参部署.md", 10.5, MUTED)
+
+# 9 model
+s = prs.slides.add_slide(BLANK)
+header(s, "08 / 模型", "DanmakuAffect：一个编码器，三个任务")
 rows = [
     ["任务", "类别", "用途"],
     ["情感", "开心 / 平静 / 生气 / 惊讶", "TTS 情感语音"],
@@ -256,7 +280,7 @@ bullets(s, 0.9, 4.7, 11.5, 1.8, [
 
 # 8 training/optimization
 s = prs.slides.add_slide(BLANK)
-header(s, "08 / 优化", "从 4.7k 到 20k：指标怎么涨的")
+header(s, "09 / 优化", "从 4.7k 到 20k：指标怎么涨的")
 rows = [
     ["版本", "数据", "sentiment F1", "intent F1", "toxic F1"],
     ["RoBERTa 4.7k", "4.7k 银标", "0.647", "0.673", "0.720"],
@@ -272,7 +296,7 @@ bullets(s, 0.9, 4.9, 11.5, 1.8, [
 
 # 9 deployment
 s = prs.slides.add_slide(BLANK)
-header(s, "09 / 部署", "ONNX + FastAPI：CPU 15–21 ms")
+header(s, "10 / 部署", "ONNX + FastAPI：CPU 15–21 ms")
 panel(s, 0.7, 1.9, 3.8, 3.6, "模型", [
     "RoBERTa 4 类 → ONNX",
     "407 MB（FP32）",
@@ -294,7 +318,7 @@ panel(s, 8.9, 1.9, 3.7, 3.6, "系统", [
 
 # 10 three hooks
 s = prs.slides.add_slide(BLANK)
-header(s, "10 / 接入", "模型不是挂件：三个决策点")
+header(s, "11 / 接入", "模型不是挂件：三个决策点")
 panel(s, 0.7, 1.9, 3.8, 3.9, "① 情感 → TTS", [
     "原：每次回复多调一次 LLM",
     "现：本地模型 15–21 ms",
@@ -313,7 +337,7 @@ panel(s, 8.9, 1.9, 3.7, 3.9, "③ 意图路由", [
 
 # 11 results
 s = prs.slides.add_slide(BLANK)
-header(s, "11 / 结果", "关键指标")
+header(s, "12 / 结果", "关键指标")
 rows = [
     ["指标", "结果", "对比"],
     ["ASR CER（50 条合成）", "2.11%", "P50 78.5 ms"],
@@ -327,7 +351,7 @@ text(s, 0.9, 5.7, 11.5, 0.6, "LLM 0.7–2.1 s；Cosy 首句 1.8 s；edge 缓存 
 
 # 12 demo
 s = prs.slides.add_slide(BLANK)
-header(s, "12 / 演示", "3 分钟脚本")
+header(s, "13 / 演示", "3 分钟脚本")
 rows = [
     ["时间", "动作", "看点"],
     ["0:00", "窗口助手待机", "系统活着"],
@@ -341,7 +365,7 @@ table(s, 0.7, 1.9, 11.9, 4.1, rows, [1.3, 5.5, 5.1], 13)
 
 # 13 difficulties
 s = prs.slides.add_slide(BLANK)
-header(s, "13 / 难点", "踩过的坑与解决")
+header(s, "14 / 难点", "踩过的坑与解决")
 bullets(s, 0.9, 2.0, 11.5, 4.5, [
     "System32 的 onnxruntime.dll（1.17.1）覆盖新版 → 显式预加载新 DLL",
     "netifaces / webrtcvad 无 cp311 Windows wheel → socket 替换 / webrtcvad-wheels",
@@ -352,7 +376,7 @@ bullets(s, 0.9, 2.0, 11.5, 4.5, [
 
 # 14 limitations
 s = prs.slides.add_slide(BLANK)
-header(s, "14 / 不足", "诚实地说：还没做完的")
+header(s, "15 / 不足", "诚实地说：还没做完的")
 panel(s, 0.7, 1.9, 5.8, 3.8, "不足", [
     "CosyVoice2 启动加载 15 s",
     "人工金标只有 50 条抽检",
@@ -376,6 +400,7 @@ text(s, 1.0, 5.6, 11.3, 0.5, "代码：D:\\AI_Pri_Ass　|　报告/数据/实验
 out = r"D:\AI_Pri_Ass\docs\final\答辩PPT.pptx"
 prs.save(out)
 print(f"saved {out}, slides={len(prs.slides)}")
+
 
 
 

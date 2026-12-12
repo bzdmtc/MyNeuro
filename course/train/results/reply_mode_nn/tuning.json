@@ -1,0 +1,158 @@
+[
+  {
+    "trial": 0,
+    "seed": 0,
+    "config": {
+      "emb": 64,
+      "filters": 64,
+      "dropout": 0.3,
+      "lr": 0.002,
+      "epochs": 28,
+      "_mean_val_f1": 0.7868
+    },
+    "val_macro_f1": 0.8387
+  },
+  {
+    "trial": 0,
+    "seed": 1,
+    "config": {
+      "emb": 64,
+      "filters": 64,
+      "dropout": 0.3,
+      "lr": 0.002,
+      "epochs": 28,
+      "_mean_val_f1": 0.7868
+    },
+    "val_macro_f1": 0.7349
+  },
+  {
+    "trial": 1,
+    "seed": 0,
+    "config": {
+      "emb": 96,
+      "filters": 96,
+      "dropout": 0.3,
+      "lr": 0.002,
+      "epochs": 28,
+      "_mean_val_f1": 0.8064
+    },
+    "val_macro_f1": 0.7944
+  },
+  {
+    "trial": 1,
+    "seed": 1,
+    "config": {
+      "emb": 96,
+      "filters": 96,
+      "dropout": 0.3,
+      "lr": 0.002,
+      "epochs": 28,
+      "_mean_val_f1": 0.8064
+    },
+    "val_macro_f1": 0.8183
+  },
+  {
+    "trial": 2,
+    "seed": 0,
+    "config": {
+      "emb": 64,
+      "filters": 64,
+      "dropout": 0.5,
+      "lr": 0.002,
+      "epochs": 28,
+      "_mean_val_f1": 0.7732
+    },
+    "val_macro_f1": 0.8427
+  },
+  {
+    "trial": 2,
+    "seed": 1,
+    "config": {
+      "emb": 64,
+      "filters": 64,
+      "dropout": 0.5,
+      "lr": 0.002,
+      "epochs": 28,
+      "_mean_val_f1": 0.7732
+    },
+    "val_macro_f1": 0.7037
+  },
+  {
+    "trial": 3,
+    "seed": 0,
+    "config": {
+      "emb": 64,
+      "filters": 96,
+      "dropout": 0.3,
+      "lr": 0.001,
+      "epochs": 28,
+      "_mean_val_f1": 0.7738
+    },
+    "val_macro_f1": 0.748
+  },
+  {
+    "trial": 3,
+    "seed": 1,
+    "config": {
+      "emb": 64,
+      "filters": 96,
+      "dropout": 0.3,
+      "lr": 0.001,
+      "epochs": 28,
+      "_mean_val_f1": 0.7738
+    },
+    "val_macro_f1": 0.7997
+  },
+  {
+    "trial": 4,
+    "seed": 0,
+    "config": {
+      "emb": 96,
+      "filters": 64,
+      "dropout": 0.5,
+      "lr": 0.002,
+      "epochs": 28,
+      "_mean_val_f1": 0.809
+    },
+    "val_macro_f1": 0.8183
+  },
+  {
+    "trial": 4,
+    "seed": 1,
+    "config": {
+      "emb": 96,
+      "filters": 64,
+      "dropout": 0.5,
+      "lr": 0.002,
+      "epochs": 28,
+      "_mean_val_f1": 0.809
+    },
+    "val_macro_f1": 0.7997
+  },
+  {
+    "trial": 5,
+    "seed": 0,
+    "config": {
+      "emb": 64,
+      "filters": 96,
+      "dropout": 0.5,
+      "lr": 0.002,
+      "epochs": 28,
+      "_mean_val_f1": 0.838
+    },
+    "val_macro_f1": 0.8427
+  },
+  {
+    "trial": 5,
+    "seed": 1,
+    "config": {
+      "emb": 64,
+      "filters": 96,
+      "dropout": 0.5,
+      "lr": 0.002,
+      "epochs": 28,
+      "_mean_val_f1": 0.838
+    },
+    "val_macro_f1": 0.8333
+  }
+]

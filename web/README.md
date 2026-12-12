@@ -1,25 +1,38 @@
-# Web 宿主页（11040）
+# Web 控制台与 API（11040）
 
-`web/` 只做两件事：
+当前 Web 端是**窗口回复助手的控制台**，不再包含 Live2D / 悬浮球 / 桌宠。
 
-1. 提供 `assistant/` 悬浮助手需要的 API：
-   - `POST /api/chat`（JSON 文本）
-   - `POST /api/voice_chat`（multipart webm/wav）
-   - `GET /health`
-   - `/audio/*` TTS 结果
-2. 提供一个宿主示例页（`static/index.html`），演示“页面右下角小球 → 展开 Live2D”。
+## 页面
+
+- `/console`：回复台、回复记录、重要消息、语气人设、反馈、桌面连接
+- `/important`：高重要度消息回看
+- `/admin`：管理员后台（用户/反馈/审计/服务状态）
+- `/account`：账号与安全
+- `/chat`：旧聊天页（仅保留文字/语音对话演示，无虚拟人）
+
+## 主要 API
+
+| 方法 | 路径 | 用途 |
+|---|---|---|
+| GET | `/health` | Web 健康 |
+| GET | `/api/health/services` | ASR/TTS/emotion 等 sidecar 状态 |
+| POST | `/api/auth/login` | 登录 |
+| POST | `/api/assistant/suggest` | 回复模式 / 建议 / 重要度 |
+| POST | `/api/assistant/speak` | TTS |
+| GET | `/api/persona` | 读取人设 |
+| PUT | `/api/persona` | 保存人设 |
+| GET | `/api/important-events` | 重要消息 |
+| PATCH/DELETE | `/api/important-events/{id}` | 备注、收藏、删除 |
 
 ## 启动
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File D:\AI_Pri_Ass\start.ps1
-# http://127.0.0.1:11040
+powershell -ExecutionPolicy Bypass -File D:\AI_Pri_Ass\launch.ps1 -NoBrowser
+# http://127.0.0.1:11040/console
 ```
-
-悬浮助手本体在根目录 `assistant/`，接入其他项目见 `assistant/README.md`。
 
 ## 说明
 
-- `assistant/` 通过 `/assistant` 静态挂载，展开面板是 iframe，宿主 CSS/JS 互不影响。
-- 跨域复用已开 CORS（本地开发 `*`），生产请收紧。
-- 原来的整页聊天 UI 已删除；现在只有宿主页 + 悬浮球。
+- Web 前端不再挂载 `/assistant`，也没有 `/pet-settings`；
+- 快捷键偏好目前只保存在浏览器 localStorage，用于界面演示；
+- 桌面 HUD 的真实热键仍由 `desktop_app/window_assistant.py` 读取默认配置。

@@ -27,6 +27,7 @@ SENSEVOICE_MODEL = MODELS / "sensevoice" / "model.int8.onnx"
 ROBERTA4_MODEL = MODELS / "roberta4_affect.onnx"
 COSY_MODEL = ROOT / "course" / "third_party" / "CosyVoice" / "pretrained_models" / "CosyVoice2-0.5B"
 LOCAL_LLM_MODEL = MODELS / "Qwen2.5-3B-Instruct"
+REPLY_MODE_MODEL = ROOT / "course" / "train" / "results" / "reply_mode_nn" / "model.onnx"
 
 # Laptop/desktop share one template: use the repo-local .venv when present,
 # otherwise keep the original per-service envs on the desktop machine.
@@ -50,6 +51,9 @@ def service_available(name: str) -> bool:
         return False
     if name == "local-llm" and not LOCAL_LLM_MODEL.is_dir():
         print(f"[skip] local-llm: {LOCAL_LLM_MODEL} not found")
+        return False
+    if name == "reply-mode" and not REPLY_MODE_MODEL.is_file():
+        print(f"[skip] reply-mode: {REPLY_MODE_MODEL} not found")
         return False
     return True
 
@@ -93,6 +97,13 @@ SERVICES = {
         "dir": ROOT / "course" / "services" / "emotion_service",
         "port": 11020,
         "env": {"EMOTION_BACKEND": "hybrid4"},
+        "timeout": 30,
+    },
+    "reply-mode": {
+        "exe": venv_python("asr"),
+        "dir": ROOT / "course" / "services" / "reply_mode_service",
+        "port": 11021,
+        "env": {},
         "timeout": 30,
     },
     "dashboard": {

@@ -1,4 +1,4 @@
-﻿"""小零 Web 对话页：文字/按住说话 → 情感/意图 → DeepSeek → TTS。
+"""小零 Web 对话页：文字/按住说话 → 情感/意图 → DeepSeek → TTS。
 
 Run:
     D:\\AI_Pri_Ass\\.envs\\zlr\\python.exe -m uvicorn app:app --host 0.0.0.0 --port 11040 --app-dir D:\\AI_Pri_Ass\\web
@@ -1443,6 +1443,7 @@ def status():
         "asr": "http://127.0.0.1:11001/health",
         "tts": "http://127.0.0.1:11004/health",
         "emotion": "http://127.0.0.1:11020/health",
+        "reply_mode": "http://127.0.0.1:11021/health",
     }
     out = {}
     for name, url in targets.items():

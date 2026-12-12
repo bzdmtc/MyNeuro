@@ -40,3 +40,32 @@ D:\AI_Pri_Ass\.envs\cosy\Scripts\python.exe course\train\train_textcnn.py --epoc
 - Web/建议/TTS：`web/app.py`，11040；
 - 桌面窗口源：`desktop_app/window_assistant.py`；
 - 冒烟：`scripts/smoke_web.py`。
+
+## Reply-mode neural pipeline（2026-12）
+
+```powershell
+# 轻量基线
+.\.envs\zlr\python.exe course\train\train_reply_mode.py --seeds 5
+
+# TextCNN 训练 + 调参 + ONNX
+.\.envs\cosy\Scripts\python.exe course\train\train_reply_mode_nn.py
+```
+
+产物：
+
+```text
+course/train/results/reply_mode_nn/
+  model.pt / model.onnx / model.onnx.data
+  vocab.json / config.json
+  metrics.json / tuning.json / confusion.csv
+```
+
+结果：
+
+```text
+规则基线              acc 0.753  macro-F1 0.611
+char TF-IDF + LR      acc 0.849±0.023  macro-F1 0.809±0.030
+char TextCNN          acc 0.812±0.022  macro-F1 0.745±0.037
+```
+
+部署：`course/services/reply_mode_service`，端口 11021；生产回复仍由 LLM + 安全规则决定。

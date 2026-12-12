@@ -49,13 +49,90 @@ docs/                # 状态、排障、接口、答辩材料
 scripts/             # 环境与数据工具
 ```
 
+## AI 流程：数据 → 标注 → 训练 → 调参 → 部署
+
+### 1. 数据与人工标注
+
+```text
+281 条回复决策数据，全部 reviewed=1
+  人工整理     189
+  定向合成      79（难例/边界，仅训练与验证）
+  OCR 日志      13
+标签：chat 174 / decision 57 / special 50
+重要度：high 66
+```
+
+标注口径：
+
+```text
+chat      日常闲聊/情绪
+decision  需要本人决定，系统不自动答应
+special   钱/安全/隐私/威胁等风险，不自动回复
+high      重要度，不等于阻断
+```
+
+工具：`scripts/label_reply_mode_gui.py`（AI 预标 + 人工复核，快捷键 `1/2/3`、`h`、`r`）。
+
+### 2. 训练与调参
+
+```powershell
+# 轻量基线：char TF-IDF + 类别加权 LogisticRegression
+.\.envs\zlr\python.exe course\train\train_reply_mode.py --seeds 5
+
+# 神经网络：char TextCNN（PyTorch）
+.\.envs\cosy\Scripts\python.exe course\train\train_reply_mode_nn.py
+```
+
+TextCNN 做了：
+
+```text
+字符级 embedding
+2/3/4 卷积核
+Dropout
+类别权重（special 稀缺）
+训练/验证/测试分层切分
+6 组超参数 × 2 seeds 网格搜索
+5 seeds 最终评测
+导出 ONNX
+```
+
+结果（同一 281 条数据，测试含合成难例）：
+
+| 模型 | accuracy | macro-F1 |
+|---|---|---|
+| 规则基线 | 0.753 | 0.611 |
+| char TF-IDF + LR | 0.849 ± 0.023 | 0.809 ± 0.030 |
+| char TextCNN（神经） | 0.812 ± 0.022 | 0.745 ± 0.037 |
+
+神经模型没有超过轻量 TF-IDF，这是小数据（281 条、special 仅 50 条）下的真实结果；保留两条路线是为了说明“不是只跑了一个模型”，而不是把神经网络结果包装成更高。
+
+### 3. 部署
+
+TextCNN 导出为 ONNX，独立 sidecar：
+
+```text
+course/services/reply_mode_service/app.py
+端口 11021
+GET  /health
+POST /predict  {"text":"明天能陪我去青城山吗？"}
+```
+
+`course/start_all.py` 已注册 `reply-mode` 服务。生产回复仍以 **LLM + 安全规则**为主，神经模型作为可替换的辅助分类器，不直接决定是否发送。
+
+详细实验记录：
+
+- [神经网络流程：训练/调参/部署](docs/神经网络流程_训练调参部署.md)
+- [人工标注素材](docs/人工标注素材_答辩.md)
+
+
 ## 关键指标
 
 | 项 | 结果 |
 |---|---|
 | ASR CER | 2.11%（50 条合成），P50 78.5 ms |
 | 情感/意图/攻击 F1 | 0.689 / 0.695 / 0.704 |
-| 回复模式分类 | n=281，accuracy 0.849 ± 0.023，macro-F1 0.809 ± 0.030 |
+| 回复模式（TF-IDF + LR） | n=281，accuracy 0.849 ± 0.023，macro-F1 0.809 ± 0.030 |
+| 回复模式（TextCNN） | accuracy 0.812 ± 0.022，macro-F1 0.745 ± 0.037 |
 | Web 端到端 | 文字约 0.7 s / 语音约 2–8 s（edge 首次） |
 
 ## 文档
