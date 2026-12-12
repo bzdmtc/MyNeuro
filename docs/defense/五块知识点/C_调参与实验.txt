@@ -1,0 +1,162 @@
+============================================================
+文件名：C_调参与实验.txt
+负责人：C
+此文件的功能：
+  让你知道“调参”到底在调什么、我们试了哪些参数、
+  指标怎么看、为什么 57 条测试不能吹，以及老师问时怎么答。
+先背这 3 句：
+  1. 6 组超参 × 2 seeds，验证集 macro-F1 选最佳。
+  2. 最佳 emb64 / filters96 / dropout0.5 / lr0.002，验证集 0.838。
+  3. 5 seeds 测试：TextCNN 0.812/0.745；TF-IDF 0.849/0.809。
+============================================================
+
+
+一、零基础先懂：调参是在调什么
+
+  模型不是“建好就自动最好”，它有一些“旋钮”：
+    embedding 维度：每个字用多长的向量表示
+    filters：每种卷积核用多少个
+    dropout：训练时随机丢掉多少神经元
+    learning rate：每次更新参数走多大步
+
+  调参 = 试不同的旋钮组合，看哪个在验证集上最好。
+  注意：只能在验证集上选，测试集最后用一次。
+
+
+二、我们实际试的 6 组
+
+  数据：
+    281 条主集，分层 train/val/test
+    每组配置跑 2 个 seed
+    以验证集 macro-F1 的均值为准
+
+  结果：
+    emb / filters / dropout / lr      val macro-F1
+    64  / 64      / 0.3     / 2e-3    0.787
+    96  / 96      / 0.3     / 2e-3    0.806
+    64  / 64      / 0.5     / 2e-3    0.773
+    64  / 96      / 0.3     / 1e-3    0.774
+    96  / 64      / 0.5     / 2e-3    0.809
+    64  / 96      / 0.5     / 2e-3    0.838  ← 最佳
+
+  最佳：
+    embedding 64
+    filters 96
+    dropout 0.5
+    learning rate 0.002
+
+  代码：
+    course/train/train_reply_mode_nn.py  L175 grid
+    course/train/results/reply_mode_nn/tuning.json
+
+
+三、指标怎么看
+
+  accuracy（准确率）：
+    预测对的样本 / 总样本。
+  macro-F1：
+    先分别算 chat、decision、special 的 F1，再取平均。
+    它不看类别大小，所以特别适合我们这种类别不均衡的数据。
+
+  为什么不能只看 accuracy：
+    chat 有 174 条，占大多数；
+    模型全猜 chat 也能有不错的 accuracy，
+    但 decision/special 全错，系统就没用了。
+
+  recall（召回）：
+    某一类真实样本里，有多少被找出来。
+    special 的 recall 最重要：宁可多提醒，不能漏风险。
+
+  我们结果：
+    TF-IDF：accuracy 0.849 / macro-F1 0.809
+    TextCNN：accuracy 0.812 / macro-F1 0.745
+    fine-tune：accuracy 0.860 / macro-F1 0.841（test 57）
+
+
+四、为什么 TextCNN 反而低
+
+  不是训练失败，是数据太小：
+    281 条
+    special 只有 50 条
+    神经模型参数多，容易记住训练集
+    TF-IDF 线性模型更稳
+
+  答辩时主动说：
+    “我们保留了真实结果，没有为了好看把 TextCNN 写成超过 TF-IDF。”
+  这比虚报高指标安全。
+
+
+五、5 seeds 是什么
+
+  同一个配置，换 5 个随机种子各跑一次：
+    切分不同、初始化不同
+    报告均值 ± 标准差
+  这样比“只跑一次碰巧高”更可信。
+
+  TextCNN 5 seeds：
+    accuracy 0.812 ± 0.022
+    macro-F1 0.745 ± 0.037
+
+
+六、fine-tune 的 57 条 test 怎么解释
+
+  fine-tune 用 281 条：
+    train 190 / val 34 / test 57
+
+  57 条 test 很小：
+    多对 2 条，accuracy 就变 3.5 个百分点
+    不能和 85 条测试集直接横向比较
+
+  正确说法：
+    “这是初步实验，0.860/0.841，test 只有 57 条，
+     不能说明稳定泛化。”
+
+
+七、项目流程中的位置
+
+  标注数据
+    → 训练集/验证集/测试集
+    → 6 组参数 × 2 seeds
+    → 验证集选最佳
+    → 5 seeds 测试
+    → 全量重训
+    → 导出 ONNX
+    → 11021 部署
+
+
+八、老师可能问
+
+  Q1：怎么调参？
+  A：6 组超参 × 2 seeds，验证集 macro-F1 选最佳，测试集最后用。
+
+  Q2：最佳参数？
+  A：emb64 / filters96 / dropout0.5 / lr0.002。
+
+  Q3：为什么用 macro-F1？
+  A：类别不均衡，macro 更看 decision/special，不被 chat 大类主导。
+
+  Q4：TextCNN 为什么低？
+  A：281 条小数据、special 50 条，神经模型容量过剩；真实 trade-off。
+
+  Q5：57 条 test 可靠吗？
+  A：不可靠到能吹稳定；只是初步实验，所以写清楚样本量。
+
+  Q6：有没有过拟合？
+  A：有风险；用 Dropout、早停、小模型、5 seeds，测试集不参与调参。
+
+  Q7：调参记录在哪？
+  A：course/train/results/reply_mode_nn/tuning.json。
+
+
+九、不要这样说
+
+  ✗ TextCNN 0.95
+  ✗ fine-tune 全面超过 TF-IDF
+  ✗ 57 条 test 证明泛化很好
+  ✗ 我们调了 100 组参数
+
+  可以这样说：
+  ✓ 6 组 × 2 seeds，最佳验证集 0.838
+  ✓ TextCNN 0.812/0.745，低于 TF-IDF，是真实结果
+  ✓ fine-tune 0.860/0.841，但 test 只有 57 条
+============================================================

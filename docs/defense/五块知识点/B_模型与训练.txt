@@ -1,0 +1,212 @@
+============================================================
+文件名：B_模型与训练.txt
+负责人：B
+此文件的功能：
+  让你从零知道 TextCNN、TF-IDF、fine-tune 分别是什么，
+  在我们项目里起什么作用、代码在哪、老师问基础问题时怎么答。
+先背这 3 句：
+  1. TextCNN 是字符级卷积文本分类器：Embedding + 2/3/4 卷积 + 分类头。
+  2. 它从零训练，不是预训练模型微调；281 条下不如 TF-IDF。
+  3. 另外用已有中文 BERT 编码器 + 新 3 类头做了一次真实 fine-tune。
+============================================================
+
+
+一、零基础先懂：分类模型在干什么
+
+  给模型一句话：
+    “明天能陪我去青城山玩吗？”
+
+  模型输出三个概率：
+    chat     0.27
+    decision 0.47
+    special  0.25
+
+  最大的那个就是预测类别（这里是 decision）。
+  训练就是不断调整模型参数，让“正确答案”的概率变大。
+
+
+二、TF-IDF + LogisticRegression 是什么
+
+  TF-IDF：
+    把一句话变成“词的重要性向量”。
+    一个词在本句出现越多、在整个数据里越稀有，权重越高。
+    我们用的是字符级 1–3 gram，例如“明天”“青城”“山玩”。
+
+  LogisticRegression：
+    一个线性分类器；给每个特征一个权重，
+    算出来三个分数，取最大。
+
+  作用：
+    它是强基线，代码简单、训练快、在小数据上很稳。
+  代码：
+    course/train/train_reply_mode.py
+      TfidfVectorizer(analyzer="char", ngram_range=(1,3))
+      LogisticRegression(class_weight="balanced", C=2.0)
+
+  结果：
+    accuracy 0.849 ± 0.023
+    macro-F1 0.809 ± 0.030
+
+
+三、TextCNN 是什么
+
+  CNN 原本用于图像：用一个小窗口在图上滑动，找局部特征。
+  TextCNN 把这个思路用到文字：
+    一句话是字符序列
+    用宽度 2/3/4 的卷积核在字符上滑动
+    每种宽度抓不同长度的片段
+    max pooling 取最强的信号
+    最后全连接分类
+
+  你可以理解成：
+    三把不同宽度的放大镜扫过句子，
+    分别找“两个字的组合”“三个字的组合”“四个字的组合”，
+    最后综合判断这句话属于哪类。
+
+  结构：
+    字符 Embedding
+      → Conv1d(k=2/3/4)
+      → ReLU
+      → max pooling
+      → Dropout
+      → Linear(3)
+
+  为什么用字符级：
+    中文不需要分词，避免分词错误；
+    聊天短句、错别字、网络用语多，字符级更稳。
+
+  代码：
+    course/train/train_reply_mode_nn.py
+      L40  class TextCNN
+      L87  fit_model()
+      L141 run_trial()
+      L156 main()
+      L175 grid
+      L233 全量重训
+      L242 torch.onnx.export
+
+
+四、训练时几个关键词
+
+  Embedding：
+    把每个字符变成一个向量，模型才能计算。
+  Epoch：
+    把训练集完整看一遍叫 1 个 epoch。
+  Batch：
+    一次喂给模型的一小批数据。
+  Loss：
+    预测和正确答案的差距；训练就是让 loss 变小。
+  Dropout：
+    训练时随机“关掉”一部分神经元，防止死记硬背。
+  Class weight：
+    类别不平衡时，让稀有类别的损失权重更大。
+    我们 special 只有 50 条，所以给它更高权重。
+  Early stopping：
+    验证集指标不再提升就停，防止过拟合。
+  Seed：
+    随机种子；跑 5 个 seed 取均值，避免“运气好”。
+
+
+五、为什么 TextCNN 没有超过 TF-IDF
+
+  不是代码写错，是数据规模：
+    281 条主集
+    special 只有 50 条
+    TextCNN 参数量更大，容易过拟合
+    线性模型在小数据上反而稳
+
+  我们保留两条路线，是为了做对比实验，
+  不是把神经网络结果包装得更高。
+  答辩要主动说这一点，老师反而会觉得你诚实。
+
+
+六、真实 fine-tune 是什么
+
+  fine-tune（微调）：
+    拿一个已经预训练好的模型，在它的参数基础上，
+    用我们自己的数据继续训练，通常只换最后的分类头。
+
+  我们做了一次：
+    起点：course/models/roberta4（已有的中文 BERT 编码器）
+    新头：Linear(768 → 3)
+    数据：281 条复核数据
+    切分：train 190 / val 34 / test 57
+    epochs 3，类别权重，验证集早停
+
+  代码：
+    course/train/finetune_reply_roberta.py
+      L39  class RobertaClassifier
+      L76  main()
+      L96  train/val/test 切分
+      L102 CrossEntropyLoss(weight=...)
+      L153 head.pt
+      L154 metrics.json
+
+  结果：
+    accuracy 0.860
+    macro-F1 0.841
+    test 只有 57 条，不能吹成稳定泛化
+
+  注意：
+    这是真实 fine-tune，但 base encoder 是已有资产，
+    不是我们本轮从零预训练的大模型。
+
+
+七、项目流程中的位置
+
+  标注数据
+    → 训练 TF-IDF / TextCNN
+    → 验证集选模型
+    → 5 seeds 测试
+    → 全量重训
+    → 导出 ONNX
+    → 11021 部署
+    → Web 调用
+
+  模型只是中间一环，不是全部。
+
+
+八、老师可能问
+
+  Q1：你用了什么模型？
+  A：回复模式用 TF-IDF 基线、字符级 TextCNN，另做了一次
+     RoBERTa 编码器 + 3 类头的 fine-tune。
+
+  Q2：TextCNN 是什么？
+  A：字符级卷积文本分类器；用 2/3/4 卷积核抓不同长度的局部片段，
+     池化后分类。
+
+  Q3：为什么用字符级，不用分词？
+  A：中文聊天短、网络用语多，字符级不依赖分词，避免分词错误。
+
+  Q4：类别不平衡怎么办？
+  A：class weight balanced，special 权重更高。
+
+  Q5：怎么防过拟合？
+  A：Dropout、早停、小模型、5 seeds；测试集只在最后用。
+
+  Q6：为什么 TextCNN 低于 TF-IDF？
+  A：281 条小数据，special 只有 50 条，神经模型容量过剩；
+     这是真实 trade-off。
+
+  Q7：微调怎么做的？
+  A：已有中文 BERT 编码器 + 新 3 类头，3 epochs，
+     验证集早停；test 57 条，0.860/0.841。
+
+  Q8：代码在哪？
+  A：TF-IDF 在 train_reply_mode.py；TextCNN 在 train_reply_mode_nn.py；
+     fine-tune 在 finetune_reply_roberta.py。
+
+
+九、不要这样说
+
+  ✗ TextCNN 比 TF-IDF 高
+  ✗ 我预训练了一个大模型
+  ✗ 1,000 条都拿来训练了
+  ✗ fine-tune 已经上线
+
+  可以这样说：
+  ✓ TextCNN 从零训练，小数据下低于 TF-IDF
+  ✓ fine-tune 是真实实验，但 test 只有 57 条
+  ✓ 生产部署用轻量 TextCNN ONNX
+============================================================
