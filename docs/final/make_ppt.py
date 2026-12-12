@@ -134,9 +134,14 @@ def header(slide, kicker, title, color=BLUE):
     footer_line.line.fill.background()
 
 
-def footer(slide, n):
+PAGE = 1
+
+
+def footer(slide, n=None):
+    global PAGE
+    PAGE += 1
     text(slide, 0.75, 7.23, 9.5, 0.22, "小零 · 会读空气的聊天回复助手", 8.5, MUTED)
-    text(slide, 11.9, 7.23, 0.7, 0.22, str(n), 8.5, MUTED, align=PP_ALIGN.RIGHT)
+    text(slide, 11.9, 7.23, 0.7, 0.22, str(PAGE), 8.5, MUTED, align=PP_ALIGN.RIGHT)
 
 
 def picture(slide, name, x, y, width, max_h=4.8):
@@ -177,27 +182,59 @@ def table(slide, x, y, w, h, rows, widths=None, size=11, first_color=BLUE):
     return tbl
 
 
-# 1 pain, no AI word
+# 1 cover
 s = prs.slides.add_slide(BLANK)
 bg(s)
-text(s, 0.75, 0.36, 11.8, 0.3, "《人工智能原理与实践》期末作品", 11, BLUE, True)
-text(s, 0.75, 0.74, 11.8, 0.7, "小零 · 会“读空气”的聊天回复助手", 33, INK, True)
-text(s, 0.75, 1.5, 11.8, 0.35, "组员：________　________　________　________　________", 12, MUTED)
-card(s, 9.3, 0.7, 3.3, 0.62, RGBColor(0xFF, 0xF3, 0xE5), RGBColor(0xFF, 0xD1, 0xA6))
-text(s, 9.52, 0.84, 2.9, 0.3, "排位赛 · 团战倒计时 00:42", 11, ORANGE, True)
-text(s, 0.75, 2.3, 11.8, 0.55, "你有没有遇到过这样一个问题？", 25, BLUE, True)
-text(s, 0.75, 2.9, 11.8, 0.85, "打团到最关键的时候，对象突然连发三条消息。\n回，团战要输；不回，感情要输。", 17, INK)
-bubble(s, 0.75, 3.95, 3.55, 0.8, "在吗？", 15)
-bubble(s, 4.6, 3.95, 3.55, 0.8, "怎么不回我？", 15)
-bubble(s, 8.45, 3.95, 3.55, 0.8, "你是不是不在乎我？", 15)
-text(s, 0.75, 5.0, 11.8, 0.55, "大部分人只能切回手机，老老实实回消息；心里想：要是有个不用切走、还能帮我把消息回了的工具就好了。", 13.5, MUTED)
-text(s, 0.75, 5.75, 11.8, 0.55, "可是切回去，团战就输了。", 20, ORANGE, True)
-text(s, 0.75, 6.65, 11.8, 0.35, "小零 · 会读空气的聊天回复助手", 8.5, MUTED)
+text(s, 0.75, 0.38, 11.8, 0.3, "《人工智能原理与实践》期末作品", 11, BLUE, True)
+text(s, 0.75, 1.15, 11.8, 0.9, "小零 · 会“读空气”的聊天回复助手", 38, INK, True)
+text(s, 0.75, 2.15, 11.8, 0.4, "组员：________　________　________　________　________", 13, MUTED)
+line = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.75), Inches(3.05), Inches(1.2), Inches(0.06))
+line.fill.solid(); line.fill.fore_color.rgb = BLUE; line.line.fill.background()
+text(s, 0.75, 3.35, 7.0, 0.55, "让工具帮你看懂消息，但不替你做决定。", 17, BLUE, True)
+text(s, 0.75, 6.65, 11.8, 0.35, "从一双手的困境出发", 9, MUTED)
+# decorative product tags
+for i, label in enumerate(["看见", "分清", "你决定"]):
+    pill(s, 8.4 + i * 1.45, 1.65, 1.25, 0.48, label, SOFT2, BLUE, 10)
+text(s, 8.4, 2.35, 3.9, 0.4, "窗口捕获 / 气泡分离 / 用户确认", 9.5, MUTED)
+text(s, 0.75, 7.23, 9.5, 0.22, "小零 · 会读空气的聊天回复助手", 8.5, MUTED)
 text(s, 11.9, 7.23, 0.7, 0.22, "1", 8.5, MUTED, align=PP_ALIGN.RIGHT)
+
+# 2 question
+s = prs.slides.add_slide(BLANK)
+header(s, "01 / 一个真实场景", "你有没有遇到过这样一个问题？", BLUE)
+text(s, 0.75, 1.75, 11.8, 0.7, "打团到最关键的时候，对象突然连发三条消息。", 20, INK)
+bubble(s, 0.75, 2.75, 3.55, 0.85, "在吗？", 15)
+bubble(s, 4.6, 2.75, 3.55, 0.85, "怎么不回我？", 15)
+bubble(s, 8.45, 2.75, 3.55, 0.85, "你是不是不在乎我？", 15)
+text(s, 0.75, 4.0, 11.8, 0.6, "大部分人会切回手机，老老实实回消息；心里想：要是有个不用切走、还能帮我把消息回了的工具就好了。", 14, MUTED)
+text(s, 0.75, 4.95, 11.8, 0.5, "可是切回去，团战就输了。", 21, ORANGE, True)
+card(s, 0.75, 5.8, 11.8, 0.9, RGBColor(0xFF, 0xF7, 0xEC), RGBColor(0xFF, 0xD1, 0xA6))
+text(s, 1.02, 6.0, 11.2, 0.45, "真正的矛盾不是“不会回消息”，而是只有一双手，不能同时做两件事。", 15, INK, True)
+footer(s)
+
+# 3 Bilibili search transition
+s = prs.slides.add_slide(BLANK)
+header(s, "02 / 我开始找工具", "于是我去 B 站搜了一圈", BLUE)
+oval = s.shapes.add_shape(MSO_SHAPE.OVAL, Inches(0.75), Inches(1.7), Inches(0.72), Inches(0.72))
+oval.fill.solid(); oval.fill.fore_color.rgb = SOFT2; oval.line.color.rgb = BLUE
+text(s, 0.94, 1.82, 0.35, 0.35, "?", 20, BLUE, True)
+text(s, 1.6, 1.77, 4.2, 0.45, "我在想：有没有一个工具，能让我不切走？", 12, BLUE_DARK, True)
+text(s, 0.75, 2.55, 4.7, 0.55, "于是打开 B 站，搜：", 14, INK)
+card(s, 0.75, 3.05, 4.6, 0.55, SOFT, LINE)
+text(s, 0.98, 3.17, 4.2, 0.3, "微信自动回复工具", 13, BLUE, True)
+bullets(s, 0.75, 3.85, 4.6, 2.1, [
+    "AI 接入、ClawBot、微信机器人……很多",
+    "要么改客户端，要么面向群管",
+    "自动回复有封号风险",
+], 11.5)
+text(s, 0.75, 6.0, 4.7, 0.5, "但没有一个适合“个人聊天 + 不切走”。", 11, RED, True)
+picture(s, "bili-search-crop.png", 5.5, 1.62, 7.0, 4.8)
+text(s, 5.55, 6.5, 6.9, 0.3, "B 站搜索结果（现场截屏）", 8.5, MUTED)
+footer(s)
 
 # 2 existing solutions / real need
 s = prs.slides.add_slide(BLANK)
-header(s, "01 / 现有方案", "市面上的“自动回复”，为什么不是我们想要的", ORANGE)
+header(s, "04 / 现有方案", "市面上的“自动回复”，为什么不是我们想要的", ORANGE)
 items = [
     ("Hook / 自动回复", "改客户端、监听消息\n有封号风险", "不是个人用户的首选"),
     ("群管 / 机器人", "自动回复、群发、管理\n个人聊天根本用不上", "需求不匹配"),
@@ -220,7 +257,7 @@ footer(s, 2)
 
 # 3 constraint: no hook
 s = prs.slides.add_slide(BLANK)
-header(s, "02 / 项目约束", "自动回复有封号风险，所以第一步就排除了 Hook", RED)
+header(s, "05 / 项目约束", "自动回复有封号风险，所以第一步就排除了 Hook", RED)
 card(s, 0.75, 1.7, 5.8, 3.8, RGBColor(0xFF, 0xF0, 0xF0), RGBColor(0xF2, 0xB8, 0xB8))
 text(s, 1.0, 1.92, 5.2, 0.4, "不能做的事", 17, RED, True)
 bullets(s, 1.0, 2.45, 5.1, 2.7, [
@@ -244,27 +281,28 @@ footer(s, 3)
 
 # 4 reply correctness
 s = prs.slides.add_slide(BLANK)
-header(s, "03 / 回复正确性", "就算读到了，AI 帮你回的，真的是你想回的吗？", RED)
+header(s, "06 / 回复正确性", "就算读到了，AI 帮你回的，真的是你想回的吗？", RED)
 items = [
-    ("“明天见”", "你明天要加班，AI 已经替你答应了"),
-    ("“行，我转你”", "对方只是试探借钱，AI 先替你松口了"),
-    ("“别生气了”", "对方真正想说的是“你根本不在乎我”"),
+    ("对方：明天能陪我去青城山吗？", "AI：好的，明天见。", "你明天要加班，AI 已经替你答应了"),
+    ("对方：能借我两千吗？", "AI：行，我转你。", "对方只是试探借钱，AI 先替你松口了"),
+    ("对方：你是不是不在乎我？", "AI：别生气了。", "对方真正想说的是“你根本不在乎我”"),
 ]
-for i, (head, body) in enumerate(items):
+for i, (question, head, body) in enumerate(items):
     x = 0.75 + i * 4.12
-    card(s, x, 1.7, 3.85, 3.25, SOFT)
-    text(s, x + 0.28, 1.95, 3.2, 0.6, head, 27, RED, True)
-    text(s, x + 0.28, 2.8, 3.2, 0.9, body, 13.5, INK)
+    card(s, x, 1.7, 3.85, 3.55, SOFT)
+    text(s, x + 0.28, 1.9, 3.3, 0.5, question, 10.5, MUTED)
+    text(s, x + 0.28, 2.35, 3.2, 0.5, head, 23, RED, True)
+    text(s, x + 0.28, 3.1, 3.2, 0.8, body, 12.5, INK)
     asks = ["AI 应该先问：你明天有空吗？", "AI 应该先问：借多少、多久还？", "AI 应该先问：你现在最在意什么？"]
-    text(s, x + 0.28, 3.65, 3.2, 0.5, asks[i], 10.5, BLUE_DARK)
-text(s, 0.75, 5.25, 11.8, 0.8, "回复错了，不像搜索错了可以重来；消息发出去，可能就撤不回了。", 15, MUTED)
-card(s, 0.75, 6.15, 11.8, 0.62, RGBColor(0xFF, 0xF0, 0xF0), RGBColor(0xF2, 0xB8, 0xB8))
-text(s, 0.98, 6.27, 11.3, 0.35, "所以不能让 AI 直接替用户发送，必须先让用户确认。", 15, RED, True)
-footer(s, 4)
+    text(s, x + 0.28, 4.0, 3.2, 0.5, asks[i], 9.5, BLUE_DARK)
+text(s, 0.75, 5.5, 11.8, 0.7, "回复错了，不像搜索错了可以重来；消息发出去，可能就撤不回了。", 14, MUTED)
+card(s, 0.75, 6.3, 11.8, 0.62, RGBColor(0xFF, 0xF0, 0xF0), RGBColor(0xF2, 0xB8, 0xB8))
+text(s, 0.98, 6.42, 11.3, 0.35, "所以不能让 AI 直接替用户发送，必须先让用户确认。", 14, RED, True)
+footer(s)
 
 # 5 progressive solution
 s = prs.slides.add_slide(BLANK)
-header(s, "04 / 我们怎么走到今天", "不是一上来就 AI 自动回复，而是一步步收窄问题", BLUE)
+header(s, "07 / 我们怎么走到今天", "不是一上来就 AI 自动回复，而是一步步收窄问题", BLUE)
 steps = [
     ("01", "切屏回复", "打断游戏\n一双手做不了两件事"),
     ("02", "Hook 自动回复", "封号风险\n个人用户不需要群管"),
@@ -289,7 +327,7 @@ footer(s, 5)
 
 # 6 actual interface
 s = prs.slides.add_slide(BLANK)
-header(s, "05 / 真实界面", "它不是概念图：Web 控制台已经在跑", BLUE)
+header(s, "08 / 真实界面", "它不是概念图：Web 控制台已经在跑", BLUE)
 picture(s, "console-overview-final.png", 0.75, 1.62, 7.8, 4.65)
 text(s, 8.95, 1.65, 3.6, 0.4, "Web 控制台", 18, BLUE, True)
 bullets(s, 8.95, 2.15, 3.55, 3.55, [
@@ -306,7 +344,7 @@ footer(s, 6)
 
 # 7 features
 s = prs.slides.add_slide(BLANK)
-header(s, "06 / 功能", "不止一条回复：记录、重要消息、语音、控制台", BLUE)
+header(s, "09 / 功能", "不止一条回复：记录、重要消息、语音、控制台", BLUE)
 features = [
     ("回复记录", "每次建议、模式、动作可回看"),
     ("重要消息", "high 情感高亮记录，不阻断"),
@@ -326,7 +364,7 @@ footer(s, 7)
 
 # 8 flow
 s = prs.slides.add_slide(BLANK)
-header(s, "07 / 从消息到建议", "四步，用户始终保留最后决定权", BLUE)
+header(s, "10 / 从消息到建议", "四步，用户始终保留最后决定权", BLUE)
 steps = [
     ("01", "看见", "WGC 捕获窗口\nOCR 只取文字", "WGC", "帧差异 / ROI"),
     ("02", "分清", "左右气泡分离\n自己消息截断", "OCR", "last_self_y 截断"),
@@ -349,7 +387,7 @@ footer(s, 8)
 
 # 9 data
 s = prs.slides.add_slide(BLANK)
-header(s, "08 / 数据与标注", "281 条主集 + 1,000 条候选：不是拍脑袋", GREEN)
+header(s, "11 / 数据与标注", "281 条主集 + 1,000 条候选：不是拍脑袋", GREEN)
 text(s, 0.75, 1.62, 2.2, 0.7, "281", 42, GREEN, True)
 text(s, 0.75, 2.35, 3.2, 0.3, "主训练集 · 全部复核", 10.5, MUTED)
 text(s, 3.55, 1.62, 2.3, 0.7, "1,000", 42, ORANGE, True)
@@ -367,7 +405,7 @@ footer(s, 9)
 
 # 10 model
 s = prs.slides.add_slide(BLANK)
-header(s, "09 / 模型", "两条路线 + 一次真实 fine-tune", BLUE)
+header(s, "12 / 模型", "两条路线 + 一次真实 fine-tune", BLUE)
 table(s, 0.75, 1.65, 7.5, 3.0, [
     ["模型", "accuracy", "macro-F1"],
     ["规则基线", "0.753", "0.611"],
@@ -389,7 +427,7 @@ footer(s, 10)
 
 # 11 tuning/deploy
 s = prs.slides.add_slide(BLANK)
-header(s, "10 / 调参与部署", "调参不是口号：每组参数、每个端口都能查", ORANGE)
+header(s, "13 / 调参与部署", "调参不是口号：每组参数、每个端口都能查", ORANGE)
 table(s, 0.75, 1.6, 7.7, 4.6, [
     ["emb / filters / dropout / lr", "val macro-F1"],
     ["64 / 64 / 0.3 / 2e-3", "0.787"],
@@ -412,7 +450,7 @@ footer(s, 11)
 
 # 12 engineering
 s = prs.slides.add_slide(BLANK)
-header(s, "11 / 为什么不是只调 API", "真正难的是：让桌面系统在真实场景下稳定", BLUE)
+header(s, "14 / 为什么不是只调 API", "真正难的是：让桌面系统在真实场景下稳定", BLUE)
 engineer = [
     ("覆盖也能抓", "WGC 抓窗口，不抓屏幕\n最小化 / 独占全屏是边界"),
     ("只读对方", "左右气泡分离\n自己的回复作为截断点"),
@@ -430,7 +468,7 @@ footer(s, 12)
 
 # 13 demo/test
 s = prs.slides.add_slide(BLANK)
-header(s, "12 / 演示与边界", "三条消息看完整个系统", GREEN)
+header(s, "15 / 演示与边界", "三条消息看完整个系统", GREEN)
 table(s, 0.75, 1.65, 8.1, 2.8, [
     ["对方发来", "模式", "系统动作"],
     ["今天好累", "chat", "一条建议 + 语音"],
@@ -457,6 +495,9 @@ footer(s, 14)
 out = ROOT / "docs" / "final" / "答辩PPT.pptx"
 prs.save(str(out))
 print(f"saved {out}, slides={len(prs.slides)}")
+
+
+
 
 
 
