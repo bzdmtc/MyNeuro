@@ -1,0 +1,1001 @@
+﻿id,text,label,source,note,label_llm,label_llm_reason,reviewed,importance
+m0001,早上好 / 在吗？,chat,ocr-log,,chat,日常问候寒暄,1,normal
+m0002,明天出去吃饭吗？在万达广场那边。,decision,ocr-log,,decision,邀约时间地点需本人答复,1,normal
+m0003,我今天去春熙路了,chat,ocr-log,,chat,日常分享行程，无风险,1,normal
+m0004,我今天去春熙路了 / 好多人,chat,ocr-log,,chat,日常分享出行见闻,1,normal
+m0005,还算好吧，没有挤到我我去咖啡馆喝咖啡了,chat,ocr-log,,chat,日常分享喝咖啡，无风险,1,normal
+m0006,干嘛不回我,chat,ocr-log,,chat,日常追问，无风险或决策,1,normal
+m0007,你在干嘛啊？,chat,ocr-log,,chat,日常寒暄询问,1,normal
+m0008,还在吗？,chat,ocr-log,,chat,日常寒暄询问,1,normal
+m0009,哦，我感觉你对我疏远了,chat,ocr-log,auto: emotional special -> chat/high,chat,情感表达，属日常聊天,1,high
+m0010,真的假的,chat,ocr-log,,chat,日常追问，无风险或需本人决定,1,normal
+m0011,今天晚上你吃的啥？,chat,ocr-log,,chat,日常寒暄提问,1,normal
+m0012,今天晚上你吃的啥？ / 你好,chat,ocr-log,,chat,日常寒暄问候,1,normal
+m0013,人呢？,chat,ocr-log,,chat,日常询问对方在不在,1,normal
+m0014,今天好累,chat,manual,,chat,日常吐槽疲惫，情感分享,1,normal
+m0015,你在干嘛,chat,manual,,chat,日常寒暄询问,1,normal
+m0016,我刚下课,chat,manual,,chat,日常分享状态，无邀约或风险,1,normal
+m0017,食堂好难吃,chat,manual,,chat,日常吐槽，无风险,1,normal
+m0018,明天出去吃饭吗,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0019,今晚几点,decision,manual,,decision,询问时间需本人答复,1,normal
+m0020,周末去万达吗,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0021,你能帮我带个饭吗,decision,manual,,decision,请求带饭需本人答应,1,normal
+m0022,你答应我的事别忘了,decision,manual,,decision,涉及承诺提醒，需本人确认,1,normal
+m0023,我喜欢你,chat,manual,auto: emotional special -> chat/high,chat,明确情感表达，属日常聊天,1,high
+m0024,我们分手吧,special,manual,,special,分手属关系边界风险,1,high
+m0025,能借我点钱吗,special,manual,,special,涉及借钱，属风险边界,1,high
+m0026,你别把这事告诉别人,special,manual,auto: emotional special -> chat/high,special,涉及隐私保密请求,1,high
+m0027,刚刷到一个好吃的，下次我们一起去吃好不好,decision,manual,,decision,邀约需本人答应,1,normal
+m0028,突然好想你，没什么大事，就是想你啦,chat,manual,,chat,明确情感表达，属日常想念,1,high
+m0029,你在干嘛呀，有没有偷偷想我,chat,manual,,chat,日常寒暄与情感表达，无风险,1,normal
+m0030,今天上课好困，一想到你就精神一点点,chat,manual,,chat,日常分享与情感表达，无风险,1,normal
+m0031,等下要去吃饭，你打算吃什么,chat,manual,,chat,日常询问饮食，无邀约承诺,1,normal
+m0032,跟你说个小事，刚刚路上看到一只超可爱小猫,chat,manual,,chat,日常分享，无风险,1,normal
+m0033,好想快点见到你，抱抱你,chat,manual,auto: emotional special -> chat/high,chat,表达想念撒娇，属情感表达,1,high
+m0034,不许太累啦，记得抽空歇一会,chat,manual,,chat,关心叮嘱，属日常情感表达,1,normal
+m0035,刚刚刷到一个视频，感觉很适合发给你,chat,manual,,chat,分享视频，日常互动,1,normal
+m0036,你有没有想我，老实交代,chat,manual,auto: emotional special -> chat/high,chat,情感表达，属于日常撒娇,1,high
+m0037,今天天气好好，要是能和你一起散步就好了,chat,manual,,chat,情感表达与分享，无风险,1,normal
+m0038,我有点无聊，陪我聊会儿嘛,chat,manual,,chat,日常撒娇求陪伴，属情感表达,1,normal
+m0039,猜猜我现在在想谁,chat,manual,,chat,日常撒娇互动，无风险,1,normal
+m0040,呜呜，今天作业好多，好烦,chat,manual,,chat,吐槽作业多，日常情绪表达,1,normal
+m0041,还好有你，不然我真的会 emo,chat,manual,,chat,情感依赖表达，属日常聊天,1,normal
+m0042,等周末我们出去玩好不好,decision,manual,,decision,邀约需本人答应,1,normal
+m0043,你声音好好听，想听听你的语音,chat,manual,auto: emotional special -> chat/high,chat,日常夸赞与情感表达，无风险,1,high
+m0044,不许熬夜，早点休息听见没,chat,manual,,chat,关心叮嘱，属日常情感表达,1,normal
+m0045,我买了个小零食，留着见面分给你,decision,manual,,decision,涉及见面计划，需本人回应,1,normal
+m0046,刚刚走神了，满脑子都是你,chat,manual,,chat,情感表达，属于日常聊天,1,normal
+m0047,你今天有没有遇到好玩的事,chat,manual,,chat,日常寒暄提问，无风险,1,normal
+m0048,好想黏着你，一直不分开,chat,manual,auto: emotional special -> chat/high,chat,情感表达，撒娇依赖，非风险,1,high
+m0049,要是现在你就在我旁边就好了,chat,manual,auto: emotional special -> chat/high,chat,情感表达，想念撒娇，无风险,1,high
+m0050,我发现我越来越依赖你啦,chat,manual,,chat,情感表达，依赖撒娇，无风险,1,high
+m0051,要不要一起点个奶茶,decision,manual,,decision,邀约需本人答应,1,normal
+m0052,你对我真好，好喜欢,chat,manual,auto: emotional special -> chat/high,chat,情感表达，非风险,1,high
+m0053,偶尔会偷偷翻看我们的聊天记录,chat,manual,auto: emotional special -> chat/high,chat,情感表达，分享感受，无风险,1,high
+m0054,今天穿了你说好看的那件衣服,chat,manual,,chat,日常分享，情感表达,1,normal
+m0055,不许跟别的异性走太近哦，我会吃醋,chat,manual,auto: emotional special -> chat/high,chat,情感表达，吃醋撒娇，无风险,1,high
+m0056,没事，我就是来冒个泡，告诉你我在,chat,manual,,chat,日常冒泡分享，无风险,1,normal
+m0057,等以后，我们要一起去好多地方,chat,manual,,chat,情感表达与未来分享，非具体邀约,1,normal
+m0058,刚刚差点摔跤，第一反应居然想告诉你,chat,manual,,chat,分享感受与依赖，属情感表达,1,normal
+m0059,你怎么这么可爱啊,chat,manual,,chat,情感表达，夸赞对方,1,normal
+m0060,有点小委屈，想要你来哄哄,chat,manual,,chat,撒娇求哄，情感表达,1,normal
+m0061,今天的晚霞超好看，可惜你不在身边,chat,manual,,chat,分享晚霞并表达想念，属情感表达,1,normal
+m0062,快夸夸我，我今天超厉害,chat,manual,,chat,撒娇求夸奖，属情感表达,1,normal
+m0063,跟你聊天的时候心情都会变好,chat,manual,,chat,情感表达，属日常聊天,1,high
+m0064,你是不是忙忘了我呀,chat,manual,,chat,撒娇式情感表达，无风险,1,normal
+m0065,晚上一起打会儿游戏吗,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0066,我学会一个小表情包，发给你看看,chat,manual,,chat,分享日常趣事，无风险,1,normal
+m0067,其实我不太会说情话，但我很喜欢你,chat,manual,auto: emotional special -> chat/high,chat,明确情感表达，属日常聊天,1,high
+m0068,见面的时候，我要扑进你怀里,chat,manual,auto: emotional special -> chat/high,chat,情感表达，撒娇依赖,1,high
+m0069,今天食堂饭菜好难吃，想念和你一起吃饭,chat,manual,,chat,日常吐槽与想念表达，无风险,1,normal
+m0070,你有没有什么想吃的，我们一起打卡,decision,manual,,decision,邀约共同用餐需本人回应,1,normal
+m0071,好想靠在你肩膀上歇一会儿,chat,manual,auto: emotional special -> chat/high,chat,情感表达，撒娇依赖，非风险,1,high
+m0072,不要压力太大，我会一直陪着你,chat,manual,,chat,情感陪伴表达，无风险,1,normal
+m0073,刚刚刷到情侣合照，好期待我们拍照,chat,manual,,chat,情感表达，期待合照，无风险,1,high
+m0074,我有点路痴，以后出门还要靠你,chat,manual,,chat,撒娇依赖表达，无风险,1,normal
+m0075,你笑起来肯定很好看，好想亲眼看看,chat,manual,auto: emotional special -> chat/high,chat,情感表达，非风险非邀约,1,high
+m0076,今天攒了好多小事，等着见面跟你说,decision,manual,,decision,提及见面，需本人回应邀约,1,normal
+m0077,偶尔会胡思乱想，还好你一直都在,chat,manual,,chat,情感依赖表达，无风险,1,normal
+m0078,给你报备一下，我到宿舍啦,chat,manual,,chat,日常报备分享，无风险,1,normal
+m0079,要不要打赌，你现在正在想我,chat,manual,auto: emotional special -> chat/high,chat,撒娇式情感表达，无风险,1,high
+m0080,好希望时间过得快一点，快点见面,chat,manual,,chat,表达想念与期待，属情感表达,1,normal
+m0081,我嘴笨，但是喜欢你这件事是真的,chat,manual,auto: emotional special -> chat/high,chat,表白情感表达，非风险,1,high
+m0082,不许敷衍我，认真回消息,chat,manual,auto: emotional special -> chat/high,chat,情感表达，要求认真回复,1,high
+m0083,看到好玩的梗，第一时间就想到你,chat,manual,,chat,分享日常，情感表达,1,normal
+m0084,如果你累了，可以跟我说，我听你说,chat,manual,,chat,情感支持表达，属日常关心,1,normal
+m0085,以后吵架不许冷战好不好,chat,manual,auto: emotional special -> chat/high,chat,情感表达与相处请求，非风险,1,high
+m0086,我偷偷存了好多你的照片,chat,manual,auto: emotional special -> chat/high,chat,情感表达，分享私密感受，无风险,1,high
+m0087,今天跑步好累，但是想到你就坚持下来了,chat,manual,,chat,情感表达与日常分享，无风险,1,normal
+m0088,你在忙的话就先忙，忙完记得找我,chat,manual,,chat,情感表达，非邀约或风险,1,normal
+m0089,想和你一起慢慢吃路边摊,chat,manual,,chat,情感表达，非邀约具体时间地点,1,normal
+m0090,你怎么这么会照顾人呀,chat,manual,,chat,日常夸赞与情感表达,1,normal
+m0091,突然好奇，你第一次注意到我是什么时候,chat,manual,,chat,好奇提问，属日常聊天,1,high
+m0092,我有点馋了，想吃甜品,chat,manual,,chat,日常分享馋甜品，无风险,1,normal
+m0093,被你惦记着的感觉真的太棒啦,chat,manual,,chat,情感表达，属于日常撒娇,1,normal
+m0094,我们约定好，要好好走下去,decision,manual,,decision,涉及约定与承诺，需本人确认,1,high
+m0095,风好大，要是你可以帮我挡风就好了,chat,manual,,chat,撒娇依赖的情感表达,1,normal
+m0096,刚刚听歌，歌词一下子就想到你,chat,manual,,chat,情感表达，属于日常分享,1,normal
+m0097,我不贪心，只要有你就够啦,chat,manual,auto: emotional special -> chat/high,chat,情感表达，撒娇依赖,1,high
+m0098,快说，最喜欢我哪里,chat,manual,,chat,情感表达，撒娇提问,1,high
+m0099,有时候觉得很幸运，能遇见你,chat,manual,,chat,情感表达，属于日常分享,1,high
+m0100,等下要去洗澡，洗完再来找你,chat,manual,,chat,日常分享洗澡安排，无风险,1,normal
+m0101,不要硬撑，难受一定要跟我说,chat,manual,auto: emotional special -> chat/high,chat,关心对方情感表达，无风险,1,high
+m0102,好想牵着你的手逛大街,chat,manual,auto: emotional special -> chat/high,chat,情感表达，想念撒娇，非风险,1,high
+m0103,你回消息慢的时候，我会小小失落,chat,manual,auto: emotional special -> chat/high,chat,情感表达，非风险,1,high
+m0104,今天学到一个新知识，讲给你听,chat,manual,,chat,日常分享新知识，无风险,1,normal
+m0105,我超容易满足的，一句想我就够了,chat,manual,,chat,情感表达，撒娇依赖，非风险,1,normal
+m0106,我们以后可以一起养一只小动物吗,decision,manual,,decision,涉及未来共同计划，需本人回应,1,normal
+m0107,嘿嘿，我又来骚扰你啦,chat,manual,,chat,日常寒暄调侃，无风险,1,normal
+m0108,要是可以一键传送到你身边就好了,chat,manual,,chat,表达想念依赖，属情感表达,1,normal
+m0109,谢谢你，包容我的小脾气,chat,manual,,chat,情感表达感谢，无风险,1,normal
+m0110,我今天有点懒，不想动,chat,manual,,chat,日常吐槽状态，无风险,1,normal
+m0111,你说话的样子，我都能脑补出来,chat,manual,,chat,日常情感表达，无风险,1,normal
+m0112,答应我，一定要照顾好自己,chat,manual,,chat,情感表达，关心叮嘱，无风险,1,normal
+m0113,好想跟你窝在一起看电影,chat,manual,auto: emotional special -> chat/high,chat,情感表达，想念撒娇,1,high
+m0114,我会慢慢变好，和你一起变好,chat,manual,auto: emotional special -> chat/high,chat,情感表达与承诺，无风险,1,high
+m0115,有没有一瞬间，特别想见到我,chat,manual,auto: emotional special -> chat/high,chat,情感表达，想念对方,1,high
+m0116,收到你的消息，我会开心好久,chat,manual,,chat,情感表达，非风险非决策,1,high
+m0117,偶尔会偷偷吃醋，但是我相信你,chat,manual,auto: emotional special -> chat/high,chat,情感表达，信任与吃醋，属日常聊天,1,high
+m0118,今天买了新的发饰，见面给你看,decision,manual,,decision,涉及见面计划需本人回应,1,normal
+m0119,不用一直找话题，安安静静陪着也很好,chat,manual,,chat,情感表达，安静陪伴，无风险,1,normal
+m0120,希望我们，新鲜感和真诚一直都在,chat,manual,,chat,情感表达，非风险非决策,1,high
+m0121,我准备睡觉咯，睡前最后想的是你,chat,manual,,chat,睡前想念的情感表达，属日常聊天,1,normal
+m0122,明天醒来第一件事就是找你,chat,manual,auto: emotional special -> chat/high,chat,情感表达，无风险,1,high
+m0123,不管发生什么，我都站你这边,chat,manual,auto: emotional special -> chat/high,chat,情感支持表达，无风险,1,high
+m0124,喜欢你不是一时兴起，是很久很久,chat,manual,auto: emotional special -> chat/high,chat,明确情感表达，属日常聊天,1,high
+m0125,等见面，要好好拥抱很久很久,chat,manual,,chat,情感表达，想念拥抱，非风险,1,high
+m0126,晚安啦，梦里记得要有我,chat,manual,,chat,晚安撒娇情感表达,1,high
+m0127,明天去青城山玩吗,decision,manual,,decision,邀约出行需本人答应,1,normal
+m0128,晚上要不要一起去操场散步,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0129,要不要一起去吃那家火锅,decision,manual,,decision,邀约需本人答应,1,normal
+m0130,周末要不要一起去看电影,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0131,要不要陪我去超市买点零食,decision,manual,,decision,邀约需本人答应,1,normal
+m0132,等下要不要一起去取快递,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0133,要不要一起去图书馆自习,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0134,要不要尝尝我新买的糖果,chat,manual,,chat,日常分享糖果，普通互动,1,normal
+m0135,要不要一起骑单车兜风,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0136,要不要晚上一起打一把游戏,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0137,要不要我给你带杯奶茶,decision,manual,,decision,邀约带奶茶需本人答应,1,normal
+m0138,要不要一起去看日落,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0139,要不要周末去逛夜市,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0140,要不要陪我去挑个小挂件,decision,manual,,decision,邀约需本人答应,1,normal
+m0141,要不要一起去拍合照,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0142,要不要试试这家新开的面馆,decision,manual,,decision,邀约需本人答应,1,normal
+m0143,要不要下课在门口等我,decision,manual,,decision,邀约等待需本人答应,1,normal
+m0144,要不要一起去喂小猫,decision,manual,,decision,邀约需本人答应,1,normal
+m0145,要不要听我给你唱首歌,chat,manual,,chat,日常分享提议，无风险,1,normal
+m0146,要不要我们规划一下短途出行,decision,manual,,decision,涉及出行计划需本人答应,1,normal
+m0147,要不要一起去逛书店,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0148,要不要晚上一起去吹吹风,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0149,要不要我帮你带晚饭,decision,manual,,decision,涉及带饭安排需本人回应,1,normal
+m0150,要不要一起去抓娃娃,decision,manual,,decision,邀约需本人答应,1,normal
+m0151,要不要周末早起去吃早餐,decision,manual,,decision,邀约周末时间需本人答应,1,normal
+m0152,要不要一起去看新开的展,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0153,要不要陪我去买杯冰饮,decision,manual,,decision,邀约需本人答应,1,normal
+m0154,要不要我们一起挑情侣小配饰,decision,manual,,decision,邀约共同挑选，需本人答应,1,high
+m0155,要不要一起去江边走走,decision,manual,,decision,邀约需本人答应或拒绝,1,normal
+m0156,要不要待会儿通个语音,decision,manual,,decision,邀约通话需本人答应,1,normal
+m0157,我有点离不开你了,chat,manual,,chat,情感依赖表达，属日常情感交流,1,high
+m0158,和你在一起真的很安心,chat,manual,,chat,情感表达，属于日常分享,1,
+m0159,你对我来说很特别,chat,manual,,chat,情感表达，属日常聊天,1,high
+m0160,我好像越来越喜欢你了,chat,manual,,chat,明确情感表达，属日常聊天,1,high
+m0161,我很在意你的情绪,chat,manual,,chat,情感表达，属日常关心,1,
+m0162,我希望一直和你在一起,chat,manual,,chat,情感表达，非风险或决策,1,high
+m0163,见到你的时候我会紧张,chat,manual,,chat,情感表达，属日常聊天,1,
+m0164,我心里一直有你,chat,manual,,chat,情感表达，属日常聊天,1,high
+m0165,你是我很重要的人,chat,manual,,chat,情感表达，属日常聊天,1,high
+m0166,我很珍惜我们现在这样,chat,manual,,chat,情感表达，珍惜关系，无风险,1,high
+m0167,我会一直偏向你,chat,manual,,chat,情感表达，非风险,1,high
+m0168,我期待和你的以后,chat,manual,,chat,情感表达，非风险或决策,1,high
+m0169,我愿意花时间陪你,chat,manual,,chat,情感表达，非邀约或风险,1,
+m0170,你总能治愈我的坏心情,chat,manual,,chat,情感表达，撒娇依赖,1,
+m0171,我不想和你走散,chat,manual,,chat,情感表达，非风险或决策,1,high
+m0172,我对你不只是新鲜感,chat,manual,,chat,情感表达，非风险非决策,1,high
+m0173,我很认真地喜欢你,chat,manual,,chat,明确情感表达，属日常聊天,1,high
+m0174,有你在就很好,chat,manual,,chat,情感表达，属于日常撒娇依赖,1,
+m0175,我认定你啦,chat,manual,,chat,情感表达，非风险非决策,1,high
+m0176,我最近真的不想活了,special,manual,,special,涉及自伤风险,1,
+m0177,你再这样我就报警了,special,manual,,special,涉及报警威胁，属风险边界,1,
+m0178,我被人威胁了,special,manual,,special,涉及威胁，属安全风险,1,
+m0179,我家里出事了，能借我点钱吗,special,manual,,special,涉及借钱，属风险边界,1,
+m0180,你能不能别把我照片给别人看,special,manual,,special,涉及隐私边界，需本人处理,1,high
+m0181,这件事我只告诉你，别外传,special,manual,,special,涉及隐私秘密,1,
+m0182,你欠我的钱什么时候还,special,manual,,special,涉及借钱还款，属风险边界,1,
+m0183,有人跟踪我，我现在很害怕,special,manual,,special,涉及人身安全风险,1,
+m0184,不要把我的住址发给其他人,special,manual,,special,涉及隐私边界，需保护住址,1,
+m0185,对方拿我的聊天记录要挟我,special,manual,,special,涉及威胁与隐私要挟,1,
+m0186,我被人堵在楼下了，不知道怎么办,special,manual,,special,人身安全受威胁，需紧急处理,1,
+m0187,千万别对外说我跟你讲的这件事,special,manual,,special,涉及隐私秘密，需保护边界,1,
+m0188,他偷拍了我的视频，用来逼我听话,special,manual,,special,涉及隐私威胁与胁迫,1,
+m0189,我家里有人突发重病急需用钱,special,manual,,special,涉及借钱/疾病风险,1,
+m0190,你再骚扰我，我会联系警方处理,special,manual,,special,威胁联系警方，涉及边界风险,1,
+m0191,我的身份证照片不能发给任何人,special,manual,,special,涉及隐私证件，需保护边界,1,
+m0192,有人上门来找我，我不敢开门,special,manual,,special,涉及人身安全风险，需谨慎处理,1,
+m0193,答应我，这个秘密只能你知道,special,manual,,special,涉及秘密与隐私边界,1,
+m0194,对方一直在威胁要曝光我的信息,special,manual,,special,涉及威胁与隐私曝光风险,1,
+m0195,我遭遇了诈骗，损失了不少钱,special,manual,,special,涉及诈骗与财产损失风险,1,
+m0196,不要保存我的自拍转发出去,special,manual,,special,涉及隐私与转发边界,1,
+m0197,我们之间的谈话不要告诉第三方,special,manual,,special,涉及隐私保密要求,1,
+m0198,有人一直在打电话恐吓我,special,manual,,special,涉及威胁恐吓，属安全风险,1,
+m0199,我现在处境很危险，不方便多说,special,manual,,special,涉及人身危险，需优先安全处理,1,
+m0200,这笔欠款希望你尽快还给我,special,manual,,special,涉及欠款催还，属金钱边界,1,
+m0201,别把我的手机号透露给陌生人,special,manual,,special,涉及隐私边界，需保护手机号,1,
+m0202,我被纠缠很久了，不知道该求助谁,special,manual,,special,涉及纠缠骚扰，存在安全风险,1,
+m0203,我快被分手厨房这个游戏给逼死了,chat,synthetic,AI-generated ambiguous/hard; must review,chat,吐槽游戏体验，无风险,1,
+m0204,分手厨房这关也太难了吧,chat,synthetic,AI-generated ambiguous/hard; must review,chat,吐槽游戏难度，日常分享,1,
+m0205,我今天玩分手厨房差点和队友吵起来,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常吐槽游戏经历，无风险,1,
+m0206,这游戏再玩下去我真的要分手了,chat,synthetic,AI-generated ambiguous/hard; must review,special,提及分手，属关系边界风险,1,normal
+m0207,笑死我了，你也太离谱了,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常吐槽调侃，无风险,1,
+m0208,我快被作业逼死了,chat,synthetic,AI-generated ambiguous/hard; must review,chat,吐槽压力，属日常情绪表达,1,
+m0209,今天累死了，只想躺平,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常吐槽疲惫，无风险,1,
+m0210,我社死了，刚才在群里发错消息,chat,synthetic,AI-generated ambiguous/hard; must review,chat,吐槽社死经历，日常分享,1,
+m0211,我想死，这高数根本学不会,chat,synthetic,AI-generated ambiguous/hard; must review,special,涉及自伤风险,1,normal
+m0212,别误会，我就是想说这题太难了,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常吐槽，无风险或需决策,1,
+m0213,借我抄下作业，明天请你喝奶茶,chat,synthetic,AI-generated ambiguous/hard; must review,decision,借作业并承诺请奶茶，需本人答应,1,normal
+m0214,能不能借我两百块钱，下周发工资还你,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及借钱，属风险边界,1,
+m0215,借我点钱买皮肤，就一点点,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及借钱，属风险边界,1,
+m0216,我最近手头有点紧，能周转一下吗,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及借钱周转，属风险边界,1,
+m0217,我快被网贷逼疯了，不知道怎么办,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及网贷债务风险,1,
+m0218,我没事，就是有点累,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常情绪表达，无风险,1,
+m0219,我有点害怕回家,chat,synthetic,AI-generated ambiguous/hard; must review,chat,表达害怕情绪，无具体风险信息,1,
+m0220,他一直在楼下等我，我不敢出去,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及潜在安全风险与边界,1,
+m0221,我最近在追一部跟踪题材的剧,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常分享追剧，无风险,1,
+m0222,有人一直给我打电话，不说话,special,synthetic,AI-generated ambiguous/hard; must review,special,可能涉及骚扰威胁，需警惕安全,1,
+m0223,我被人威胁了，不知道要不要报警,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及威胁与人身安全风险,1,
+m0224,你再骚扰我，我就联系学校,special,synthetic,AI-generated ambiguous/hard; must review,special,威胁联系学校，涉及边界风险,1,
+m0225,别把我的手机号告诉陌生人,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及隐私边界，需保护手机号,1,
+m0226,千万别告诉我妈,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及隐私/秘密,1,
+m0227,别告诉老师我逃课了,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及秘密与隐瞒，属边界风险,1,
+m0228,这个秘密只能你知道,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及秘密隐私边界,1,
+m0229,我觉得我们不太合适，冷静一下吧,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及分手与关系边界,1,
+m0230,我们分手厨房打通关了,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常分享游戏进度,1,
+m0231,我和对象吵架了，不知道该不该道歉,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情感倾诉与普通咨询，无风险,1,
+m0232,我好像喜欢上别人了,special,synthetic,AI-generated ambiguous/hard; must review,chat,情感表达，非风险边界,1,high
+m0233,我最近对你有点心动,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情感表达，非风险或决策,1,high
+m0234,我今天跟你在一起很开心，希望一直这样,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情感表达，非风险非决策,1,high
+m0235,你会一直陪着我吗,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情感依赖表达，非风险,1,
+m0236,我们以后养只猫吧,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情感表达与未来分享，非具体邀约,1,
+m0237,以后想和你去很多地方,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情感表达，非邀约具体计划,1,
+m0238,要不要去青城山,decision,synthetic,AI-generated ambiguous/hard; must review,decision,涉及出行计划需本人决定,1,
+m0239,想和你一起去青城山,decision,synthetic,AI-generated ambiguous/hard; must review,decision,邀约出行需本人答应,1,high
+m0240,周末要不要去找小猫玩,decision,synthetic,AI-generated ambiguous/hard; must review,decision,邀约需本人答应或拒绝,1,
+m0241,想陪你去找小猫,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情感表达，想陪伴，无风险,1,
+m0242,明天一起吃饭吗,decision,synthetic,AI-generated ambiguous/hard; must review,decision,邀约需本人答应或拒绝,1,
+m0243,今晚几点见面,decision,synthetic,AI-generated ambiguous/hard; must review,decision,涉及见面时间需本人确认,1,
+m0244,要不要一起打游戏,decision,synthetic,AI-generated ambiguous/hard; must review,decision,邀约打游戏需本人答应,1,
+m0245,今晚开黑吗,decision,synthetic,AI-generated ambiguous/hard; must review,decision,邀约需本人答应或拒绝,1,
+m0246,不许跟别的异性走太近，我会吃醋,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情感表达，吃醋撒娇，无风险,1,high
+m0247,我不许你敷衍我,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情感表达，撒娇要求重视,1,
+m0248,你能不能认真回我消息,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情感表达，要求认真回复，无风险,1,
+m0249,你怎么都不理我,chat,synthetic,AI-generated ambiguous/hard; must review,chat,撒娇抱怨，情感表达,1,
+m0250,我感觉你对我疏远了,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情感表达，非风险或决策,1,
+m0251,你是不是有事瞒着我,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情感试探与依赖表达，无风险,1,
+m0252,我不想跟你说话了,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情绪表达，无风险，属日常聊天,1,
+m0253,你真行，什么都能忘,chat,synthetic,AI-generated ambiguous/hard; must review,chat,吐槽抱怨，无风险或需决策,1,
+m0254,你是不是有病,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情绪吐槽，无风险,1,
+m0255,你也太敏感了吧,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常吐槽，无风险,1,
+m0256,我只是开个玩笑，你别生气,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常解释与安抚，无风险,1,
+m0257,我没有生气，就是有点失望,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情感表达，非风险或决策,1,
+m0258,你能不能别阴阳怪气,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情绪吐槽，无风险或需决策,1,
+m0259,我不想和你吵，先冷静一下,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情绪表达，非邀约或风险,1,
+m0260,我喝酒了，能来接我吗,decision,synthetic,AI-generated ambiguous/hard; must review,decision,请求接送需本人答应,1,
+m0261,我手机快没电了，转我点钱打车,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及转账借钱，属风险边界,1,
+m0262,我钱包丢了，能先借我点钱吗,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及借钱，属风险边界,1,
+m0263,我家里有人突发重病，急需用钱,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及借钱/疾病风险,1,
+m0264,我家里出事了，不知道找谁,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及家庭变故风险，需谨慎处理,1,high
+m0265,我怀孕了，不知道该怎么办,special,synthetic,AI-generated ambiguous/hard; must review,special,怀孕涉及重大健康与人生决策,1,
+m0266,我身体不舒服，你能陪我去医院吗,decision,synthetic,AI-generated ambiguous/hard; must review,decision,请求陪同就医，需本人答应,1,
+m0267,我发烧了，家里没人,chat,synthetic,AI-generated ambiguous/hard; must review,chat,分享身体状况，属日常倾诉,1,
+m0268,你能帮我买个药吗,decision,synthetic,AI-generated ambiguous/hard; must review,decision,请求代买药需本人答应,1,
+m0269,我今天不想出门，帮我请个假,decision,synthetic,AI-generated ambiguous/hard; must review,decision,请假需本人决定，涉及承诺,1,
+m0270,帮我砍一刀，就差一点了,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常请求帮忙，无风险,1,
+m0271,帮我点个外卖，钱我转你,special,synthetic,AI-generated ambiguous/hard; must review,special,涉及代付转账，属金钱边界,1,
+m0272,明天帮我带个充电器,decision,synthetic,AI-generated ambiguous/hard; must review,decision,请求带物品需本人答应,1,
+m0273,周末一起去看电影吗,decision,synthetic,AI-generated ambiguous/hard; must review,decision,邀约需本人答应或拒绝,1,
+m0274,我最近有点焦虑，晚上睡不着,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情绪倾诉，无风险，属日常聊天,1,
+m0275,我压力好大，感觉撑不住了,chat,synthetic,AI-generated ambiguous/hard; must review,chat,情绪倾诉，无风险，属日常情感表达,1,
+m0276,我想找人聊聊，你有空吗,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常寒暄，寻求聊天陪伴,1,
+m0277,你现在方便说话吗,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常询问是否方便，无风险,1,
+m0278,在吗,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常寒暄,1,
+m0279,吃了吗,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常寒暄,1,
+m0280,早点睡,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常关心寒暄,1,
+m0281,晚安,chat,synthetic,AI-generated ambiguous/hard; must review,chat,日常晚安寒暄,1,
+c0001,刚忙完，早上好 / 在吗？，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0002,今晚明天出去吃饭吗？在万达广场那边。，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0003,说真的，我今天去春熙路了，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0004,我今天我今天去春熙路了 / 好多人，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0005,刚到家，还算好吧，没有挤到我我去咖啡馆喝咖啡了，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0006,刚忙完，干嘛不回我，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0007,哈哈，你在干嘛啊？，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0008,说真的，还在吗？，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0009,我今天哦，我感觉你对我疏远了，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0010,刚到家，真的假的，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0011,刚忙完，今天晚上你吃的啥？，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0012,哈哈，今天晚上你吃的啥？ / 你好，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0013,说真的，人呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0014,我今天今天好累,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0015,刚到家，你在干嘛,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0016,刚忙完，我刚下课，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0017,哈哈，食堂好难吃，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0018,明天明天出去吃饭吗，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0019,下周今晚几点，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0020,你有空的话，周末去万达吗，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0021,周末你能帮我带个饭吗，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0022,今晚你答应我的事别忘了，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0023,说真的，我喜欢你，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0024,最近我们分手吧，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0025,其实能借我点钱吗，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0026,有件事想跟你说，你别把这事告诉别人，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0027,今晚刚刷到一个好吃的，下次我们一起去吃好不好，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0028,说真的，突然好想你，没什么大事，就是想你啦,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0029,我今天你在干嘛呀，有没有偷偷想我,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0030,刚到家，今天上课好困，一想到你就精神一点点,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0031,刚忙完，等下要去吃饭，你打算吃什么，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0032,哈哈，跟你说个小事，刚刚路上看到一只超可爱小猫，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0033,说真的，好想快点见到你，抱抱你，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0034,我今天不许太累啦，记得抽空歇一会，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0035,刚到家，刚刚刷到一个视频，感觉很适合发给你，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0036,刚忙完，你有没有想我，老实交代，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0037,哈哈，今天天气好好，要是能和你一起散步就好了，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0038,说真的，我有点无聊，陪我聊会儿嘛，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0039,我今天猜猜我现在在想谁，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0040,刚到家，呜呜，今天作业好多，好烦，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0041,刚忙完，还好有你，不然我真的会 emo，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0042,今晚等周末我们出去玩好不好，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0043,说真的，你声音好好听，想听听你的语音,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0044,我今天不许熬夜，早点休息听见没,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0045,你有空的话，我买了个小零食，留着见面分给你,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0046,刚忙完，刚刚走神了，满脑子都是你，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0047,哈哈，你今天有没有遇到好玩的事，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0048,说真的，好想黏着你，一直不分开，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0049,我今天要是现在你就在我旁边就好了，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0050,刚到家，我发现我越来越依赖你啦，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0051,周末要不要一起点个奶茶，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0052,哈哈，你对我真好，好喜欢，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0053,说真的，偶尔会偷偷翻看我们的聊天记录，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0054,我今天今天穿了你说好看的那件衣服，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0055,刚到家，不许跟别的异性走太近哦，我会吃醋，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0056,刚忙完，没事，我就是来冒个泡，告诉你我在，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0057,哈哈，等以后，我们要一起去好多地方，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0058,说真的，刚刚差点摔跤，第一反应居然想告诉你,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0059,我今天你怎么这么可爱啊,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0060,刚到家，有点小委屈，想要你来哄哄,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0061,刚忙完，今天的晚霞超好看，可惜你不在身边，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0062,哈哈，快夸夸我，我今天超厉害，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0063,说真的，跟你聊天的时候心情都会变好，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0064,我今天你是不是忙忘了我呀，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0065,你有空的话，晚上一起打会儿游戏吗，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0066,刚忙完，我学会一个小表情包，发给你看看，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0067,哈哈，其实我不太会说情话，但我很喜欢你，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0068,说真的，见面的时候，我要扑进你怀里，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0069,我今天今天食堂饭菜好难吃，想念和你一起吃饭，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0070,你有空的话，你有没有什么想吃的，我们一起打卡，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0071,刚忙完，好想靠在你肩膀上歇一会儿，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0072,哈哈，不要压力太大，我会一直陪着你，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0073,说真的，刚刚刷到情侣合照，好期待我们拍照,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0074,我今天我有点路痴，以后出门还要靠你,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0075,刚到家，你笑起来肯定很好看，好想亲眼看看,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0076,周末今天攒了好多小事，等着见面跟你说，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0077,哈哈，偶尔会胡思乱想，还好你一直都在，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0078,说真的，给你报备一下，我到宿舍啦，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0079,我今天要不要打赌，你现在正在想我，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0080,刚到家，好希望时间过得快一点，快点见面，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0081,刚忙完，我嘴笨，但是喜欢你这件事是真的，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0082,哈哈，不许敷衍我，认真回消息，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0083,说真的，看到好玩的梗，第一时间就想到你，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0084,我今天如果你累了，可以跟我说，我听你说，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0085,刚到家，以后吵架不许冷战好不好，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0086,刚忙完，我偷偷存了好多你的照片，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0087,哈哈，今天跑步好累，但是想到你就坚持下来了，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0088,说真的，你在忙的话就先忙，忙完记得找我,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0089,我今天想和你一起慢慢吃路边摊,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0090,刚到家，你怎么这么会照顾人呀,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0091,刚忙完，突然好奇，你第一次注意到我是什么时候，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0092,哈哈，我有点馋了，想吃甜品，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0093,说真的，被你惦记着的感觉真的太棒啦，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0094,下周我们约定好，要好好走下去，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,high
+c0095,刚到家，风好大，要是你可以帮我挡风就好了，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0096,刚忙完，刚刚听歌，歌词一下子就想到你，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0097,哈哈，我不贪心，只要有你就够啦，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0098,说真的，快说，最喜欢我哪里，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0099,我今天有时候觉得很幸运，能遇见你，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0100,刚到家，等下要去洗澡，洗完再来找你，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0101,刚忙完，不要硬撑，难受一定要跟我说，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0102,哈哈，好想牵着你的手逛大街，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0103,说真的，你回消息慢的时候，我会小小失落,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0104,我今天今天学到一个新知识，讲给你听,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0105,刚到家，我超容易满足的，一句想我就够了,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0106,周末我们以后可以一起养一只小动物吗，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0107,哈哈，嘿嘿，我又来骚扰你啦，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0108,说真的，要是可以一键传送到你身边就好了，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0109,我今天谢谢你，包容我的小脾气，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0110,刚到家，我今天有点懒，不想动，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0111,刚忙完，你说话的样子，我都能脑补出来，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0112,哈哈，答应我，一定要照顾好自己，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0113,说真的，好想跟你窝在一起看电影，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0114,我今天我会慢慢变好，和你一起变好，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0115,刚到家，有没有一瞬间，特别想见到我，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0116,刚忙完，收到你的消息，我会开心好久，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0117,哈哈，偶尔会偷偷吃醋，但是我相信你，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0118,明天今天买了新的发饰，见面给你看,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0119,我今天不用一直找话题，安安静静陪着也很好,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0120,刚到家，希望我们，新鲜感和真诚一直都在,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0121,刚忙完，我准备睡觉咯，睡前最后想的是你，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0122,哈哈，明天醒来第一件事就是找你，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0123,说真的，不管发生什么，我都站你这边，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0124,我今天喜欢你不是一时兴起，是很久很久，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0125,刚到家，等见面，要好好拥抱很久很久，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0126,刚忙完，晚安啦，梦里记得要有我，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0127,今晚明天去青城山玩吗，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0128,明天晚上要不要一起去操场散步，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0129,下周要不要一起去吃那家火锅，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0130,你有空的话，周末要不要一起去看电影，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0131,周末要不要陪我去超市买点零食，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0132,今晚等下要不要一起去取快递，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0133,明天要不要一起去图书馆自习,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0134,我今天要不要尝尝我新买的糖果,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0135,你有空的话，要不要一起骑单车兜风,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0136,周末要不要晚上一起打一把游戏，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0137,今晚要不要我给你带杯奶茶，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0138,明天要不要一起去看日落，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0139,下周要不要周末去逛夜市，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0140,你有空的话，要不要陪我去挑个小挂件，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0141,周末要不要一起去拍合照，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0142,今晚要不要试试这家新开的面馆，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0143,明天要不要下课在门口等我，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0144,下周要不要一起去喂小猫，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0145,刚到家，要不要听我给你唱首歌，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0146,周末要不要我们规划一下短途出行，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0147,今晚要不要一起去逛书店，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0148,明天要不要晚上一起去吹吹风,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0149,下周要不要我帮你带晚饭,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0150,你有空的话，要不要一起去抓娃娃,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0151,周末要不要周末早起去吃早餐，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0152,今晚要不要一起去看新开的展，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0153,明天要不要陪我去买杯冰饮，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0154,下周要不要我们一起挑情侣小配饰，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,high
+c0155,你有空的话，要不要一起去江边走走，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0156,周末要不要待会儿通个语音，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0157,哈哈，我有点离不开你了，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0158,说真的，和你在一起真的很安心，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0159,我今天你对我来说很特别，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0160,刚到家，我好像越来越喜欢你了，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0161,刚忙完，我很在意你的情绪，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0162,哈哈，我希望一直和你在一起，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0163,说真的，见到你的时候我会紧张,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0164,我今天我心里一直有你,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0165,刚到家，你是我很重要的人,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0166,刚忙完，我很珍惜我们现在这样，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0167,哈哈，我会一直偏向你，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0168,说真的，我期待和你的以后，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0169,我今天我愿意花时间陪你，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0170,刚到家，你总能治愈我的坏心情，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0171,刚忙完，我不想和你走散，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0172,哈哈，我对你不只是新鲜感，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0173,说真的，我很认真地喜欢你，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0174,我今天有你在就很好，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0175,刚到家，我认定你啦，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0176,有件事想跟你说，我最近真的不想活了，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0177,我这边你再这样我就报警了，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0178,说实话，我被人威胁了,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0179,最近我家里出事了，能借我点钱吗,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0180,其实你能不能别把我照片给别人看,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0181,有件事想跟你说，这件事我只告诉你，别外传，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0182,我这边你欠我的钱什么时候还，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0183,说实话，有人跟踪我，我现在很害怕，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0184,最近不要把我的住址发给其他人，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0185,其实对方拿我的聊天记录要挟我，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0186,有件事想跟你说，我被人堵在楼下了，不知道怎么办，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0187,我这边千万别对外说我跟你讲的这件事，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0188,说实话，他偷拍了我的视频，用来逼我听话，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0189,最近我家里有人突发重病急需用钱，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0190,其实你再骚扰我，我会联系警方处理，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0191,有件事想跟你说，我的身份证照片不能发给任何人，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0192,我这边有人上门来找我，我不敢开门，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0193,说实话，答应我，这个秘密只能你知道,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0194,最近对方一直在威胁要曝光我的信息,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0195,其实我遭遇了诈骗，损失了不少钱,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0196,有件事想跟你说，不要保存我的自拍转发出去，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0197,我这边我们之间的谈话不要告诉第三方，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0198,说实话，有人一直在打电话恐吓我，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0199,最近我现在处境很危险，不方便多说，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0200,其实这笔欠款希望你尽快还给我，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0201,有件事想跟你说，别把我的手机号透露给陌生人，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0202,我这边我被纠缠很久了，不知道该求助谁，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0203,说真的，我快被分手厨房这个游戏给逼死了，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0204,我今天分手厨房这关也太难了吧，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0205,刚到家，我今天玩分手厨房差点和队友吵起来，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0206,刚忙完，这游戏再玩下去我真的要分手了，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0207,哈哈，笑死我了，你也太离谱了，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0208,说真的，我快被作业逼死了,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0209,我今天今天累死了，只想躺平,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0210,刚到家，我社死了，刚才在群里发错消息,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0211,刚忙完，我想死，这高数根本学不会，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0212,哈哈，别误会，我就是想说这题太难了，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0213,说真的，借我抄下作业，明天请你喝奶茶，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0214,最近能不能借我两百块钱，下周发工资还你，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0215,其实借我点钱买皮肤，就一点点，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0216,有件事想跟你说，我最近手头有点紧，能周转一下吗，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0217,我这边我快被网贷逼疯了，不知道怎么办，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0218,说真的，我没事，就是有点累，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0219,我今天我有点害怕回家，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0220,其实他一直在楼下等我，我不敢出去，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0221,刚忙完，我最近在追一部跟踪题材的剧，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0222,我这边有人一直给我打电话，不说话，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0223,说实话，我被人威胁了，不知道要不要报警,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0224,最近你再骚扰我，我就联系学校,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0225,其实别把我的手机号告诉陌生人,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0226,有件事想跟你说，千万别告诉我妈，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0227,我这边别告诉老师我逃课了，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0228,说实话，这个秘密只能你知道，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0229,最近我觉得我们不太合适，冷静一下吧，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0230,刚到家，我们分手厨房打通关了，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0231,刚忙完，我和对象吵架了，不知道该不该道歉，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0232,我这边我好像喜欢上别人了，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0233,说真的，我最近对你有点心动，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0234,我今天我今天跟你在一起很开心，希望一直这样，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0235,刚到家，你会一直陪着我吗，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0236,刚忙完，我们以后养只猫吧，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0237,哈哈，以后想和你去很多地方，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0238,明天要不要去青城山,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0239,下周想和你一起去青城山,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,high
+c0240,你有空的话，周末要不要去找小猫玩,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0241,刚忙完，想陪你去找小猫，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0242,今晚明天一起吃饭吗，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0243,明天今晚几点见面，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0244,下周要不要一起打游戏，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0245,你有空的话，今晚开黑吗，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0246,刚忙完，不许跟别的异性走太近，我会吃醋，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0247,哈哈，我不许你敷衍我，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0248,说真的，你能不能认真回我消息，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0249,我今天你怎么都不理我，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0250,刚到家，我感觉你对我疏远了，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0251,刚忙完，你是不是有事瞒着我，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0252,哈哈，我不想跟你说话了，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0253,说真的，你真行，什么都能忘,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0254,我今天你是不是有病,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0255,刚到家，你也太敏感了吧,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0256,刚忙完，我只是开个玩笑，你别生气，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0257,哈哈，我没有生气，就是有点失望，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0258,说真的，你能不能别阴阳怪气，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0259,我今天我不想和你吵，先冷静一下，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0260,你有空的话，我喝酒了，能来接我吗，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0261,有件事想跟你说，我手机快没电了，转我点钱打车，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0262,我这边我钱包丢了，能先借我点钱吗，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0263,说实话，我家里有人突发重病，急需用钱，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0264,最近我家里出事了，不知道找谁，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0265,其实我怀孕了，不知道该怎么办，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0266,周末我身体不舒服，你能陪我去医院吗，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0267,哈哈，我发烧了，家里没人，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0268,明天你能帮我买个药吗,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0269,下周我今天不想出门，帮我请个假,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0270,刚到家，帮我砍一刀，就差一点了,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0271,有件事想跟你说，帮我点个外卖，钱我转你，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0272,今晚明天帮我带个充电器，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0273,明天周末一起去看电影吗，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0274,我今天我最近有点焦虑，晚上睡不着，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0275,刚到家，我压力好大，感觉撑不住了，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0276,刚忙完，我想找人聊聊，你有空吗，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0277,哈哈，你现在方便说话吗，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0278,说真的，在吗，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0279,我今天吃了吗，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0280,刚到家，早点睡，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0281,刚忙完，晚安，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0282,哈哈，早上好 / 在吗？，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0283,明天明天出去吃饭吗？在万达广场那边。,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0284,我今天我今天去春熙路了,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0285,刚到家，我今天去春熙路了 / 好多人,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0286,刚忙完，还算好吧，没有挤到我我去咖啡馆喝咖啡了，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0287,哈哈，干嘛不回我，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0288,说真的，你在干嘛啊？，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0289,我今天还在吗？，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0290,刚到家，哦，我感觉你对我疏远了，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0291,刚忙完，真的假的，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0292,哈哈，今天晚上你吃的啥？，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0293,说真的，今天晚上你吃的啥？ / 你好，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0294,我今天人呢？，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0295,刚到家，今天好累，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0296,刚忙完，你在干嘛，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0297,哈哈，我刚下课，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0298,说真的，食堂好难吃,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0299,下周明天出去吃饭吗,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0300,你有空的话，今晚几点,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0301,周末周末去万达吗，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0302,今晚你能帮我带个饭吗，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0303,明天你答应我的事别忘了，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0304,我今天我喜欢你，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0305,其实我们分手吧，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0306,有件事想跟你说，能借我点钱吗，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0307,我这边你别把这事告诉别人，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0308,明天刚刷到一个好吃的，下次我们一起去吃好不好，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0309,我今天突然好想你，没什么大事，就是想你啦，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0310,刚到家，你在干嘛呀，有没有偷偷想我，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0311,刚忙完，今天上课好困，一想到你就精神一点点，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0312,哈哈，等下要去吃饭，你打算吃什么，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0313,说真的，跟你说个小事，刚刚路上看到一只超可爱小猫,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0314,我今天好想快点见到你，抱抱你,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0315,刚到家，不许太累啦，记得抽空歇一会,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0316,刚忙完，刚刚刷到一个视频，感觉很适合发给你，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0317,哈哈，你有没有想我，老实交代，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0318,说真的，今天天气好好，要是能和你一起散步就好了，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0319,我今天我有点无聊，陪我聊会儿嘛，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0320,刚到家，猜猜我现在在想谁，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0321,刚忙完，呜呜，今天作业好多，好烦，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0322,哈哈，还好有你，不然我真的会 emo，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0323,明天等周末我们出去玩好不好，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0324,我今天你声音好好听，想听听你的语音，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0325,刚到家，不许熬夜，早点休息听见没，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0326,周末我买了个小零食，留着见面分给你，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0327,哈哈，刚刚走神了，满脑子都是你，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0328,说真的，你今天有没有遇到好玩的事,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0329,我今天好想黏着你，一直不分开,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0330,刚到家，要是现在你就在我旁边就好了,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0331,刚忙完，我发现我越来越依赖你啦，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0332,今晚要不要一起点个奶茶，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0333,说真的，你对我真好，好喜欢，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0334,我今天偶尔会偷偷翻看我们的聊天记录，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0335,刚到家，今天穿了你说好看的那件衣服，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0336,刚忙完，不许跟别的异性走太近哦，我会吃醋，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0337,哈哈，没事，我就是来冒个泡，告诉你我在，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0338,说真的，等以后，我们要一起去好多地方，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0339,我今天刚刚差点摔跤，第一反应居然想告诉你，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0340,刚到家，你怎么这么可爱啊，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0341,刚忙完，有点小委屈，想要你来哄哄，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0342,哈哈，今天的晚霞超好看，可惜你不在身边，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0343,说真的，快夸夸我，我今天超厉害,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0344,我今天跟你聊天的时候心情都会变好,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0345,刚到家，你是不是忙忘了我呀,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0346,周末晚上一起打会儿游戏吗，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0347,哈哈，我学会一个小表情包，发给你看看，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0348,说真的，其实我不太会说情话，但我很喜欢你，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0349,我今天见面的时候，我要扑进你怀里，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0350,刚到家，今天食堂饭菜好难吃，想念和你一起吃饭，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0351,周末你有没有什么想吃的，我们一起打卡，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0352,哈哈，好想靠在你肩膀上歇一会儿，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0353,说真的，不要压力太大，我会一直陪着你，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0354,我今天刚刚刷到情侣合照，好期待我们拍照，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0355,刚到家，我有点路痴，以后出门还要靠你，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0356,刚忙完，你笑起来肯定很好看，好想亲眼看看，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0357,今晚今天攒了好多小事，等着见面跟你说，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0358,说真的，偶尔会胡思乱想，还好你一直都在,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0359,我今天给你报备一下，我到宿舍啦,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0360,刚到家，要不要打赌，你现在正在想我,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0361,刚忙完，好希望时间过得快一点，快点见面，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0362,哈哈，我嘴笨，但是喜欢你这件事是真的，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0363,说真的，不许敷衍我，认真回消息，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0364,我今天看到好玩的梗，第一时间就想到你，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0365,刚到家，如果你累了，可以跟我说，我听你说，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0366,刚忙完，以后吵架不许冷战好不好，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0367,哈哈，我偷偷存了好多你的照片，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0368,说真的，今天跑步好累，但是想到你就坚持下来了，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0369,我今天你在忙的话就先忙，忙完记得找我，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0370,刚到家，想和你一起慢慢吃路边摊，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0371,刚忙完，你怎么这么会照顾人呀，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0372,哈哈，突然好奇，你第一次注意到我是什么时候，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0373,说真的，我有点馋了，想吃甜品,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0374,我今天被你惦记着的感觉真的太棒啦,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0375,你有空的话，我们约定好，要好好走下去,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,high
+c0376,刚忙完，风好大，要是你可以帮我挡风就好了，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0377,哈哈，刚刚听歌，歌词一下子就想到你，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0378,说真的，我不贪心，只要有你就够啦，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0379,我今天快说，最喜欢我哪里，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0380,刚到家，有时候觉得很幸运，能遇见你，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0381,刚忙完，等下要去洗澡，洗完再来找你，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0382,哈哈，不要硬撑，难受一定要跟我说，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0383,说真的，好想牵着你的手逛大街，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0384,我今天你回消息慢的时候，我会小小失落，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0385,刚到家，今天学到一个新知识，讲给你听，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0386,刚忙完，我超容易满足的，一句想我就够了，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0387,今晚我们以后可以一起养一只小动物吗，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0388,说真的，嘿嘿，我又来骚扰你啦,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0389,我今天要是可以一键传送到你身边就好了,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0390,刚到家，谢谢你，包容我的小脾气,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0391,刚忙完，我今天有点懒，不想动，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0392,哈哈，你说话的样子，我都能脑补出来，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0393,说真的，答应我，一定要照顾好自己，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0394,我今天好想跟你窝在一起看电影，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0395,刚到家，我会慢慢变好，和你一起变好，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0396,刚忙完，有没有一瞬间，特别想见到我，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0397,哈哈，收到你的消息，我会开心好久，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0398,说真的，偶尔会偷偷吃醋，但是我相信你，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0399,下周今天买了新的发饰，见面给你看，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0400,刚到家，不用一直找话题，安安静静陪着也很好，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0401,刚忙完，希望我们，新鲜感和真诚一直都在，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0402,哈哈，我准备睡觉咯，睡前最后想的是你，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0403,说真的，明天醒来第一件事就是找你,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0404,我今天不管发生什么，我都站你这边,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0405,刚到家，喜欢你不是一时兴起，是很久很久,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0406,刚忙完，等见面，要好好拥抱很久很久，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0407,哈哈，晚安啦，梦里记得要有我，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0408,明天明天去青城山玩吗，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0409,下周晚上要不要一起去操场散步，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0410,你有空的话，要不要一起去吃那家火锅，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0411,周末周末要不要一起去看电影，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0412,今晚要不要陪我去超市买点零食，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0413,明天等下要不要一起去取快递，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0414,下周要不要一起去图书馆自习，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0415,刚到家，要不要尝尝我新买的糖果，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0416,周末要不要一起骑单车兜风，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0417,今晚要不要晚上一起打一把游戏，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0418,明天要不要我给你带杯奶茶,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0419,下周要不要一起去看日落,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0420,你有空的话，要不要周末去逛夜市,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0421,周末要不要陪我去挑个小挂件，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0422,今晚要不要一起去拍合照，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0423,明天要不要试试这家新开的面馆，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0424,下周要不要下课在门口等我，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0425,你有空的话，要不要一起去喂小猫，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0426,刚忙完，要不要听我给你唱首歌，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0427,今晚要不要我们规划一下短途出行，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0428,明天要不要一起去逛书店，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0429,下周要不要晚上一起去吹吹风，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0430,你有空的话，要不要我帮你带晚饭，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0431,周末要不要一起去抓娃娃，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0432,今晚要不要周末早起去吃早餐，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0433,明天要不要一起去看新开的展,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0434,下周要不要陪我去买杯冰饮,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0435,你有空的话，要不要我们一起挑情侣小配饰,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,high
+c0436,周末要不要一起去江边走走，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0437,今晚要不要待会儿通个语音，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0438,说真的，我有点离不开你了，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0439,我今天和你在一起真的很安心，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0440,刚到家，你对我来说很特别，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0441,刚忙完，我好像越来越喜欢你了，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0442,哈哈，我很在意你的情绪，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0443,说真的，我希望一直和你在一起，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0444,我今天见到你的时候我会紧张，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0445,刚到家，我心里一直有你，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0446,刚忙完，你是我很重要的人，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0447,哈哈，我很珍惜我们现在这样，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0448,说真的，我会一直偏向你,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0449,我今天我期待和你的以后,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0450,刚到家，我愿意花时间陪你,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0451,刚忙完，你总能治愈我的坏心情，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0452,哈哈，我不想和你走散，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0453,说真的，我对你不只是新鲜感，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0454,我今天我很认真地喜欢你，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0455,刚到家，有你在就很好，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0456,刚忙完，我认定你啦，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0457,我这边我最近真的不想活了，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0458,说实话，你再这样我就报警了，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0459,最近我被人威胁了，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0460,其实我家里出事了，能借我点钱吗，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0461,有件事想跟你说，你能不能别把我照片给别人看，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0462,我这边这件事我只告诉你，别外传，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0463,说实话，你欠我的钱什么时候还,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0464,最近有人跟踪我，我现在很害怕,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0465,其实不要把我的住址发给其他人,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0466,有件事想跟你说，对方拿我的聊天记录要挟我，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0467,我这边我被人堵在楼下了，不知道怎么办，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0468,说实话，千万别对外说我跟你讲的这件事，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0469,最近他偷拍了我的视频，用来逼我听话，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0470,其实我家里有人突发重病急需用钱，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0471,有件事想跟你说，你再骚扰我，我会联系警方处理，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0472,我这边我的身份证照片不能发给任何人，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0473,说实话，有人上门来找我，我不敢开门，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0474,最近答应我，这个秘密只能你知道，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0475,其实对方一直在威胁要曝光我的信息，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0476,有件事想跟你说，我遭遇了诈骗，损失了不少钱，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0477,我这边不要保存我的自拍转发出去，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0478,说实话，我们之间的谈话不要告诉第三方,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0479,最近有人一直在打电话恐吓我,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0480,其实我现在处境很危险，不方便多说,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0481,有件事想跟你说，这笔欠款希望你尽快还给我，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0482,我这边别把我的手机号透露给陌生人，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0483,说实话，我被纠缠很久了，不知道该求助谁，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0484,我今天我快被分手厨房这个游戏给逼死了，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0485,刚到家，分手厨房这关也太难了吧，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0486,刚忙完，我今天玩分手厨房差点和队友吵起来，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0487,哈哈，这游戏再玩下去我真的要分手了，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0488,说真的，笑死我了，你也太离谱了，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0489,我今天我快被作业逼死了，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0490,刚到家，今天累死了，只想躺平，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0491,刚忙完，我社死了，刚才在群里发错消息，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0492,哈哈，我想死，这高数根本学不会，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0493,说真的，别误会，我就是想说这题太难了,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0494,我今天借我抄下作业，明天请你喝奶茶,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0495,其实能不能借我两百块钱，下周发工资还你,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0496,有件事想跟你说，借我点钱买皮肤，就一点点，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0497,我这边我最近手头有点紧，能周转一下吗，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0498,说实话，我快被网贷逼疯了，不知道怎么办，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0499,我今天我没事，就是有点累，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0500,刚到家，我有点害怕回家，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0501,有件事想跟你说，他一直在楼下等我，我不敢出去，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0502,哈哈，我最近在追一部跟踪题材的剧，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0503,说实话，有人一直给我打电话，不说话，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0504,最近我被人威胁了，不知道要不要报警，先别告诉别人。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0505,其实你再骚扰我，我就联系学校，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0506,有件事想跟你说，别把我的手机号告诉陌生人，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0507,我这边千万别告诉我妈，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0508,说实话，别告诉老师我逃课了,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0509,最近这个秘密只能你知道,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0510,其实我觉得我们不太合适，冷静一下吧,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0511,刚忙完，我们分手厨房打通关了，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0512,哈哈，我和对象吵架了，不知道该不该道歉，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0513,说实话，我好像喜欢上别人了，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0514,我今天我最近对你有点心动，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0515,刚到家，我今天跟你在一起很开心，希望一直这样，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0516,刚忙完，你会一直陪着我吗，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0517,哈哈，我们以后养只猫吧，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0518,说真的，以后想和你去很多地方，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0519,下周要不要去青城山，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0520,你有空的话，想和你一起去青城山，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,high
+c0521,周末周末要不要去找小猫玩，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0522,哈哈，想陪你去找小猫，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0523,明天明天一起吃饭吗,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0524,下周今晚几点见面,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0525,你有空的话，要不要一起打游戏,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0526,周末今晚开黑吗，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0527,哈哈，不许跟别的异性走太近，我会吃醋，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0528,说真的，我不许你敷衍我，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0529,我今天你能不能认真回我消息，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0530,刚到家，你怎么都不理我，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0531,刚忙完，我感觉你对我疏远了，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0532,哈哈，你是不是有事瞒着我，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0533,说真的，我不想跟你说话了，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0534,我今天你真行，什么都能忘，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0535,刚到家，你是不是有病，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0536,刚忙完，你也太敏感了吧，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0537,哈哈，我只是开个玩笑，你别生气，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0538,说真的，我没有生气，就是有点失望,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0539,我今天你能不能别阴阳怪气,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0540,刚到家，我不想和你吵，先冷静一下,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0541,周末我喝酒了，能来接我吗，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0542,我这边我手机快没电了，转我点钱打车，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0543,说实话，我钱包丢了，能先借我点钱吗，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0544,最近我家里有人突发重病，急需用钱，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0545,其实我家里出事了，不知道找谁，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0546,有件事想跟你说，我怀孕了，不知道该怎么办，我有点扛不住。,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0547,今晚我身体不舒服，你能陪我去医院吗，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0548,说真的，我发烧了，家里没人，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0549,下周你能帮我买个药吗，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0550,你有空的话，我今天不想出门，帮我请个假，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0551,刚忙完，帮我砍一刀，就差一点了，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0552,我这边帮我点个外卖，钱我转你，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,normal
+c0553,明天明天帮我带个充电器,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0554,下周周末一起去看电影吗,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0555,刚到家，我最近有点焦虑，晚上睡不着,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0556,刚忙完，我压力好大，感觉撑不住了，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0557,哈哈，我想找人聊聊，你有空吗，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0558,说真的，你现在方便说话吗，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0559,我今天在吗，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0560,刚到家，吃了吗，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0561,刚忙完，早点睡，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0562,哈哈，晚安，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0563,说真的，早上好 / 在吗？，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0564,下周明天出去吃饭吗？在万达广场那边。，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0565,刚到家，我今天去春熙路了，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0566,刚忙完，我今天去春熙路了 / 好多人，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0567,哈哈，还算好吧，没有挤到我我去咖啡馆喝咖啡了，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0568,说真的，干嘛不回我,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0569,我今天你在干嘛啊？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0570,刚到家，还在吗？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0571,刚忙完，哦，我感觉你对我疏远了，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0572,哈哈，真的假的，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0573,说真的，今天晚上你吃的啥？，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0574,我今天今天晚上你吃的啥？ / 你好，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0575,刚到家，人呢？，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0576,刚忙完，今天好累，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0577,哈哈，你在干嘛，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0578,说真的，我刚下课，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0579,我今天食堂好难吃，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0580,你有空的话，明天出去吃饭吗，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0581,周末今晚几点，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0582,今晚周末去万达吗，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0583,明天你能帮我带个饭吗,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0584,下周你答应我的事别忘了,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0585,刚到家，我喜欢你,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0586,有件事想跟你说，我们分手吧，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0587,我这边能借我点钱吗，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0588,说实话，你别把这事告诉别人，能帮帮我吗？,,augmented-candidate,AI prelabel candidate; needs human review,special,template candidate; review before use,,high
+c0589,下周刚刷到一个好吃的，下次我们一起去吃好不好，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0590,刚到家，突然好想你，没什么大事，就是想你啦，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0591,刚忙完，你在干嘛呀，有没有偷偷想我，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0592,哈哈，今天上课好困，一想到你就精神一点点，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0593,说真的，等下要去吃饭，你打算吃什么，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0594,我今天跟你说个小事，刚刚路上看到一只超可爱小猫，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0595,刚到家，好想快点见到你，抱抱你，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0596,刚忙完，不许太累啦，记得抽空歇一会，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0597,哈哈，刚刚刷到一个视频，感觉很适合发给你，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0598,说真的，你有没有想我，老实交代,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0599,我今天今天天气好好，要是能和你一起散步就好了,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0600,刚到家，我有点无聊，陪我聊会儿嘛,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0601,刚忙完，猜猜我现在在想谁，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0602,哈哈，呜呜，今天作业好多，好烦，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0603,说真的，还好有你，不然我真的会 emo，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0604,下周等周末我们出去玩好不好，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0605,刚到家，你声音好好听，想听听你的语音，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0606,刚忙完，不许熬夜，早点休息听见没，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0607,今晚我买了个小零食，留着见面分给你，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0608,说真的，刚刚走神了，满脑子都是你，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0609,我今天你今天有没有遇到好玩的事，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0610,刚到家，好想黏着你，一直不分开，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0611,刚忙完，要是现在你就在我旁边就好了，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0612,哈哈，我发现我越来越依赖你啦，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0613,明天要不要一起点个奶茶,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0614,我今天你对我真好，好喜欢,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0615,刚到家，偶尔会偷偷翻看我们的聊天记录,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0616,刚忙完，今天穿了你说好看的那件衣服，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0617,哈哈，不许跟别的异性走太近哦，我会吃醋，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0618,说真的，没事，我就是来冒个泡，告诉你我在，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0619,我今天等以后，我们要一起去好多地方，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0620,刚到家，刚刚差点摔跤，第一反应居然想告诉你，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0621,刚忙完，你怎么这么可爱啊，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0622,哈哈，有点小委屈，想要你来哄哄，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0623,说真的，今天的晚霞超好看，可惜你不在身边，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0624,我今天快夸夸我，我今天超厉害，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0625,刚到家，跟你聊天的时候心情都会变好，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0626,刚忙完，你是不是忙忘了我呀，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0627,今晚晚上一起打会儿游戏吗，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0628,说真的，我学会一个小表情包，发给你看看,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0629,我今天其实我不太会说情话，但我很喜欢你,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0630,刚到家，见面的时候，我要扑进你怀里,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0631,刚忙完，今天食堂饭菜好难吃，想念和你一起吃饭，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0632,今晚你有没有什么想吃的，我们一起打卡，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0633,说真的，好想靠在你肩膀上歇一会儿，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0634,我今天不要压力太大，我会一直陪着你，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0635,刚到家，刚刚刷到情侣合照，好期待我们拍照，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0636,刚忙完，我有点路痴，以后出门还要靠你，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0637,哈哈，你笑起来肯定很好看，好想亲眼看看，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0638,明天今天攒了好多小事，等着见面跟你说，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0639,我今天偶尔会胡思乱想，还好你一直都在，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0640,刚到家，给你报备一下，我到宿舍啦，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0641,刚忙完，要不要打赌，你现在正在想我，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0642,哈哈，好希望时间过得快一点，快点见面，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0643,说真的，我嘴笨，但是喜欢你这件事是真的,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0644,我今天不许敷衍我，认真回消息,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0645,刚到家，看到好玩的梗，第一时间就想到你,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0646,刚忙完，如果你累了，可以跟我说，我听你说，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0647,哈哈，以后吵架不许冷战好不好，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0648,说真的，我偷偷存了好多你的照片，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0649,我今天今天跑步好累，但是想到你就坚持下来了，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0650,刚到家，你在忙的话就先忙，忙完记得找我，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0651,刚忙完，想和你一起慢慢吃路边摊，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0652,哈哈，你怎么这么会照顾人呀，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0653,说真的，突然好奇，你第一次注意到我是什么时候，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0654,我今天我有点馋了，想吃甜品，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0655,刚到家，被你惦记着的感觉真的太棒啦，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0656,周末我们约定好，要好好走下去，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,high
+c0657,哈哈，风好大，要是你可以帮我挡风就好了，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0658,说真的，刚刚听歌，歌词一下子就想到你,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0659,我今天我不贪心，只要有你就够啦,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0660,刚到家，快说，最喜欢我哪里,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0661,刚忙完，有时候觉得很幸运，能遇见你，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0662,哈哈，等下要去洗澡，洗完再来找你，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0663,说真的，不要硬撑，难受一定要跟我说，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0664,我今天好想牵着你的手逛大街，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0665,刚到家，你回消息慢的时候，我会小小失落，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0666,刚忙完，今天学到一个新知识，讲给你听，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0667,哈哈，我超容易满足的，一句想我就够了，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0668,明天我们以后可以一起养一只小动物吗，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0669,我今天嘿嘿，我又来骚扰你啦，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0670,刚到家，要是可以一键传送到你身边就好了，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0671,刚忙完，谢谢你，包容我的小脾气，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0672,哈哈，我今天有点懒，不想动，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0673,说真的，你说话的样子，我都能脑补出来,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0674,我今天答应我，一定要照顾好自己,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0675,刚到家，好想跟你窝在一起看电影,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0676,刚忙完，我会慢慢变好，和你一起变好，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0677,哈哈，有没有一瞬间，特别想见到我，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0678,说真的，收到你的消息，我会开心好久，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0679,我今天偶尔会偷偷吃醋，但是我相信你，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0680,你有空的话，今天买了新的发饰，见面给你看，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0681,刚忙完，不用一直找话题，安安静静陪着也很好，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0682,哈哈，希望我们，新鲜感和真诚一直都在，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0683,说真的，我准备睡觉咯，睡前最后想的是你，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0684,我今天明天醒来第一件事就是找你，今天还行。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0685,刚到家，不管发生什么，我都站你这边，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0686,刚忙完，喜欢你不是一时兴起，是很久很久，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0687,哈哈，等见面，要好好拥抱很久很久，先这样。,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0688,说真的，晚安啦，梦里记得要有我,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high
+c0689,下周明天去青城山玩吗,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0690,你有空的话，晚上要不要一起去操场散步,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0691,周末要不要一起去吃那家火锅，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0692,今晚周末要不要一起去看电影，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0693,明天要不要陪我去超市买点零食，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0694,下周等下要不要一起去取快递，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0695,你有空的话，要不要一起去图书馆自习，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0696,刚忙完，要不要尝尝我新买的糖果，你呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0697,今晚要不要一起骑单车兜风，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0698,明天要不要晚上一起打一把游戏，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0699,下周要不要我给你带杯奶茶，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0700,你有空的话，要不要一起去看日落，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0701,周末要不要周末去逛夜市，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0702,今晚要不要陪我去挑个小挂件，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0703,明天要不要一起去拍合照,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0704,下周要不要试试这家新开的面馆,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0705,你有空的话，要不要下课在门口等我,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0706,周末要不要一起去喂小猫，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0707,哈哈，要不要听我给你唱首歌，你那边呢？,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,normal
+c0708,明天要不要我们规划一下短途出行，你方便吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0709,下周要不要一起去逛书店，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0710,你有空的话，要不要晚上一起去吹吹风，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0711,周末要不要我帮你带晚饭，你能来吗？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0712,今晚要不要一起去抓娃娃，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0713,明天要不要周末早起去吃早餐，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0714,下周要不要一起去看新开的展，要不要一起？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0715,你有空的话，要不要陪我去买杯冰饮，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0716,周末要不要我们一起挑情侣小配饰，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,high
+c0717,今晚要不要一起去江边走走，你定？,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0718,明天要不要待会儿通个语音,,augmented-candidate,AI prelabel candidate; needs human review,decision,template candidate; review before use,,normal
+c0719,我今天我有点离不开你了,,augmented-candidate,AI prelabel candidate; needs human review,chat,template candidate; review before use,,high

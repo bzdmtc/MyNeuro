@@ -233,6 +233,7 @@ panel(s, 8.2, 1.85, 4.3, 2.15, "标签口径", [
 bullets(s, 0.9, 4.35, 11.6, 1.5, [
     "流程：DeepSeek 预标 label_llm → 人工确认 label → reviewed=1；GUI 支持 1/2/3、h、r 快捷键",
     "分布：chat 174 / decision 57 / special 50；high 66 条",
+    "候选池 1,000：281 已复核 + 719 待人工审批（GUI 可继续审）",
     "模型：char TF-IDF + 类别加权 LogisticRegression，5 seeds；accuracy 0.849±0.023，macro-F1 0.809±0.030",
     "规则基线：accuracy 0.753，macro-F1 0.611；测试 85 条含合成难例，special recall 仍有限",
 ], 13)
@@ -406,7 +407,7 @@ try:
 except Exception:
     text(s, 0.7, 2.2, 6.0, 0.5, "[标注界面截图]", 14, MUTED)
 bullets(s, 7.1, 1.9, 5.5, 3.8, [
-    "281 条全部 reviewed=1",
+    "281 条已复核；候选池共 1,000 条",
     "人工整理 189 / 合成难例 79 / OCR 13",
     "chat 174 / decision 57 / special 50",
     "AI 预标 label_llm；人工确认 label",
@@ -440,6 +441,8 @@ text(s, 0.9, 6.05, 11.5, 0.45, "证据：course/train/train_reply_mode_nn.py、t
 out = r"D:\AI_Pri_Ass\docs\final\答辩PPT.pptx"
 prs.save(out)
 print(f"saved {out}, slides={len(prs.slides)}")
+
+
 
 
 

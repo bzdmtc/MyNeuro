@@ -71,7 +71,7 @@ special   钱/安全/隐私/威胁等风险，不自动回复
 high      重要度，不等于阻断
 ```
 
-工具：`scripts/label_reply_mode_gui.py`（AI 预标 + 人工复核，快捷键 `1/2/3`、`h`、`r`）。
+工具：`scripts/label_reply_mode_gui.py`（AI 预标 + 人工复核，快捷键 `1/2/3`、`h`、`r`）。\n\n候选池：`course/eval/reply_mode_candidates.csv`，共 1,000 条；其中 281 条已复核，719 条待人工审批。审批命令：\n\n```powershell\n.\\.envs\\zlr\\python.exe scripts\\label_reply_mode_gui.py --csv course\\eval\\reply_mode_candidates.csv\n```
 
 ### 2. 训练与调参
 
@@ -154,4 +154,5 @@ GitHub 仓库只放代码和网页资源；以下大文件/私密文件未上传
 - `tools/ffmpeg.exe`（本地工具）
 
 原 ZerolanLiveRobot 为 MIT；本项目已移除其 Live2D/虚拟人运行部分。
+
 
