@@ -1313,6 +1313,10 @@ class WindowReplyApp:
     def _reassert_topmost(self) -> None:
         """Keep the HUD above borderless-fullscreen players."""
         try:
+            # A minimized HUD is the user's explicit "background mode".
+            # Do not let the topmost timer restore it over the game.
+            if self.root.state() == "iconic":
+                raise RuntimeError("iconic")
             import ctypes
             frame = self.root.wm_frame()
             hwnd = int(frame, 16) if isinstance(frame, str) else int(frame)
@@ -1330,6 +1334,10 @@ class WindowReplyApp:
     def _surface(self) -> None:
         """Make the HUD visible without stealing keyboard focus from the game."""
         try:
+            # If the user minimized HUD, respect that: voice and global hotkeys
+            # still work, but do not pop the full panel over the game.
+            if self.root.state() == "iconic":
+                return
             self.root.deiconify()
             self.root.lift()
             self.root.attributes("-topmost", True)
