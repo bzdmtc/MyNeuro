@@ -68,7 +68,7 @@ def parse_chat(image: Any) -> dict:  # 输入窗口截图，输出 other/self/pe
     cleaned = []
     for it in items:
         t = it["text"].strip()
-        if not t or t in EXACT_IGNORE or any(x in t for x in IGNORE):
+        if not t or t in EXACT_IGNORE or _looks_noise(t) or any(x in t for x in IGNORE):
             continue
         if t.startswith("搜索"):
             continue
@@ -171,3 +171,24 @@ def parse_chat(image: Any) -> dict:  # 输入窗口截图，输出 other/self/pe
         "unknown_count": len(unknown),
         "image_size": (w, h),
     }
+
+# Single-character OCR fragments are often toolbar/status glyphs, not messages.
+# Keep the common conversational single-word replies, drop the rest. This is
+# deliberately conservative: "安" alone is a frequent OCR artifact in this UI,
+# while "嗯/哦/好/在/对/是/不/没" are plausible real replies.
+_SHORT_OK = set("嗯哦好行在是对不没啊呀吧呢哈0123456789")
+_NOISE_LINES = {
+    "小号", "QQ", "微信", "发送", "关闭", "最小化", "最大化",
+    "消息免打扰", "设为置顶", "删除聊天记录", "文件传输列表",
+}
+
+
+def _looks_noise(text: str) -> bool:
+    t = (text or "").strip()
+    if not t:
+        return True
+    if t in _NOISE_LINES:
+        return True
+    if len(t) == 1 and t not in _SHORT_OK:
+        return True
+    return False

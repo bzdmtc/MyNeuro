@@ -612,6 +612,12 @@ class WindowReplyApp:
 
     # ---------- capture loop ----------
     def toggle_follow(self) -> None:
+        # A previous analysis thread can be stuck in a network timeout. Starting
+        # or stopping follow must invalidate it, otherwise analysis_busy stays
+        # true forever and every later message only lands in pending_analysis.
+        self.analysis_busy = False
+        self.pending_analysis = None
+        self.analysis_seq += 1
         if self.capture_thread and self.capture_thread.is_alive():
             self.stop_event.set()
             self.stop_grabber()
@@ -771,11 +777,22 @@ class WindowReplyApp:
                         continue
                     self.post(f"发现当前待回复的对方消息 {len(lines)} 条，开始合成回复", "muted")
                     self.turn_lines = lines[-40:]
+                    self.latest_text = "\n".join(self.turn_lines)
+                    self.latest_incoming = " ".join(self.turn_lines[-3:])[:300]
+                    self.last_lines_display = self.latest_incoming
+                    self.last_turn_key = self._canon("".join(self.turn_lines[-6:]))
                     self.seen_other_keys.update(self._canon(x) for x in lines)
                     # The baseline turn is a real turn too: without this the
                     # "user replied -> reset" check never runs for the first
                     # conversation and old lines keep leaking into later turns.
                     self.awaiting_user = True
+                    # Baseline lines were just added to seen_other_keys, so the
+                    # normal new_lines path below cannot see them. Analyze the
+                    # first turn explicitly, otherwise HUD says "开始合成回复"
+                    # and then waits forever.
+                    self.debug_ocr(parsed, lines)
+                    self.ui_queue.put(("latest", self.latest_incoming))
+                    self.analyze_async(self.latest_text)
                 # OCR that looks like toolbar fragments is never sent to the LLM.
                 if parsed.get("garbled_lines") and not lines:
                     key = "|".join(parsed["garbled_lines"][-3:])
