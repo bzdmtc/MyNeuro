@@ -59,13 +59,19 @@ def start_desktop(handoff_token: str = "", web: str = "http://127.0.0.1:11040") 
         if _already_running():
             return {"ok": True, "already_running": True, "pid": PROC.pid if PROC else None,
                     "message": "桌面窗口已就绪" if handoff_token else "桌面窗口已在运行"}
-        py = ROOT / ".envs" / "zlr" / "pythonw.exe"
-        if not py.is_file():
-            py = ROOT / ".envs" / "zlr" / "python.exe"
+        # Portable: prefer the repo-local .venv (laptop), then the legacy
+        # per-service env used on the original dev machine.
+        candidates = (
+            ROOT / ".venv" / "Scripts" / "pythonw.exe",
+            ROOT / ".venv" / "Scripts" / "python.exe",
+            ROOT / ".envs" / "zlr" / "pythonw.exe",
+            ROOT / ".envs" / "zlr" / "python.exe",
+        )
+        py = next((p for p in candidates if p.is_file()), candidates[0])
         entry = ROOT / "desktop_app" / "window_assistant.py"
         if not py.is_file() or not entry.is_file():
             return {"ok": False, "already_running": False, "pid": None,
-                    "message": "找不到桌面端运行环境，请先运行 doctor.py"}
+                    "message": "找不到桌面端运行环境：需要 .venv\\Scripts\\python.exe 或 .envs\\zlr\\python.exe"}
         LOG_DIR.mkdir(parents=True, exist_ok=True)
         log = open(LOG_DIR / "desktop-hud.log", "ab")
         env = os.environ.copy()

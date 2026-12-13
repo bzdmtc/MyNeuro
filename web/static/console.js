@@ -9,7 +9,8 @@
   };
   applyTheme(document.documentElement.dataset.theme || "light");
   const state = { me: null, status: null, coach: null, sources: [], conversations: [], pet: null, assistant: null, healthServices: [], replyEvents: [], ledger: [], ledgerKey: "", feedback: [], importantEvents: [], importantFilter: "all", isAdmin: false };
-  const launch = "D:\\AI_Pri_Ass\\启动窗口助手.bat";
+  // 项目根目录下的启动脚本；不写死盘符，台式机/笔记本通用。
+  const launch = "启动窗口助手.bat";
 
   const csrf = () => {
     const row = document.cookie.split("; ").find((x) => x.startsWith("zlr_csrf="));
