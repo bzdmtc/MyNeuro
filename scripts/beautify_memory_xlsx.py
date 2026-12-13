@@ -7,8 +7,9 @@ from openpyxl import load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-P = Path(r"D:\AI_Pri_Ass\docs\defense\五人分工记背表.xlsx")
-OUT = Path(r"D:\AI_Pri_Ass\docs\defense\五人分工记背表_精修版.xlsx")
+ROOT = Path(__file__).resolve().parents[1]
+P = ROOT / "docs" / "defense" / "五人分工记背表.xlsx"
+OUT = ROOT / "docs" / "defense" / "五人分工记背表_精修版.xlsx"
 wb = load_workbook(P)
 DARK = "0F1117"
 WHITE = "FFFFFF"

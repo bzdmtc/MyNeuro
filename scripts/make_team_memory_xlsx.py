@@ -1,4 +1,4 @@
-﻿"""Build the five-person defense memory workbook.
+"""Build the five-person defense memory workbook.
 
 Each teammate gets one block; the project owner gets the overview / end-to-end
 flow. All numbers are the real project numbers (281 main pool, 1,000 reviewed
@@ -12,7 +12,8 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-OUT = Path(r"D:\AI_Pri_Ass\docs\defense\五人分工记背表.xlsx")
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "docs" / "defense" / "五人分工记背表.xlsx"
 
 DARK = "0F1117"
 BLUE = "2F5BEA"

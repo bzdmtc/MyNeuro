@@ -1,7 +1,7 @@
 """Download and extract the SenseVoice int8 model used by the ASR sidecar.
 
-Usage:
-    D:\AI_Pri_Ass\.envs\asr\Scripts\python.exe download_model.py
+Usage (run from the project root, e.g. C:\AI_Pri_Ass or D:\AI_Pri_Ass):
+    .\.venv\Scripts\python.exe course\services\asr_service\download_model.py
 
 It downloads ~228 MB from the sherpa-onnx GitHub release and extracts
 model.int8.onnx + tokens.txt to course/models/sensevoice/.

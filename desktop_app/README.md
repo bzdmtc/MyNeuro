@@ -1,4 +1,4 @@
-﻿# 桌面窗口回复助手（PoC）
+# 桌面窗口回复助手（PoC）
 
 主链路：
 
@@ -118,10 +118,12 @@ decision/special 时会改成：
 
 开发自动化测试仍可临时设置 `ZLR_AUTO_LOGIN=1`（不要把密码写进代码/仓库）。
 
-1. 先启动 Web/模型服务：
+1. 先启动 Web/模型服务（在**项目根目录**执行，例如 `C:\AI_Pri_Ass` 或 `D:\AI_Pri_Ass`）：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File D:\AI_Pri_Ass\launch.ps1 -NoBrowser -NoPet
+$ProjectRoot = "C:\AI_Pri_Ass"      # 台式机上改成 D:\AI_Pri_Ass
+cd $ProjectRoot
+powershell -ExecutionPolicy Bypass -File .\launch.ps1 -NoBrowser
 ```
 
 2. 打开一个聊天窗口（微信/QQ/测试窗口均可），**最大化但不要最小化**。
@@ -132,7 +134,8 @@ powershell -ExecutionPolicy Bypass -File D:\AI_Pri_Ass\launch.ps1 -NoBrowser -No
 3. 启动助手：
 
 ```powershell
-D:\AI_Pri_Ass\.envs\zlr\python.exe D:\AI_Pri_Ass\desktop_app\window_assistant.py
+# 在项目根目录下（.venv 不存在时自动回退到 .envs\zlr）
+.\.venv\Scripts\python.exe desktop_app\window_assistant.py
 ```
 
 或在项目根目录运行 `启动窗口助手.bat`。

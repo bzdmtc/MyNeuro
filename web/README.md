@@ -1,4 +1,4 @@
-﻿# Web 控制台与 API（11040）
+# Web 控制台与 API（11040）
 
 当前 Web 端是**窗口回复助手的控制台**：回复记录、重要消息、人设、反馈和桌面连接。
 
@@ -27,7 +27,9 @@
 ## 启动
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File D:\AI_Pri_Ass\launch.ps1 -NoBrowser
+$ProjectRoot = "C:\AI_Pri_Ass"      # 台式机改成 D:\AI_Pri_Ass
+cd $ProjectRoot
+powershell -ExecutionPolicy Bypass -File .\launch.ps1 -NoBrowser
 # http://127.0.0.1:11040/console
 ```
 
