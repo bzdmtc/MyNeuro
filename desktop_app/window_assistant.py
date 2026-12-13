@@ -1318,12 +1318,21 @@ class WindowReplyApp:
             hwnd = int(frame, 16) if isinstance(frame, str) else int(frame)
             ctypes.windll.user32.SetWindowPos(
                 hwnd, -1, 0, 0, 0, 0,
-                0x0001 | 0x0002 | 0x0010,  # NOSIZE | NOMOVE | NOACTIVATE
+                0x0001 | 0x0002 | 0x0010 | 0x0040,  # NOSIZE | NOMOVE | NOACTIVATE | SHOWWINDOW
             )
         except Exception:
             pass
         try:
             self.root.after(2500, self._reassert_topmost)
+        except Exception:
+            pass
+
+    def _surface(self) -> None:
+        """Make the HUD visible without stealing keyboard focus from the game."""
+        try:
+            self.root.deiconify()
+            self.root.lift()
+            self.root.attributes("-topmost", True)
         except Exception:
             pass
 
@@ -1345,6 +1354,7 @@ class WindowReplyApp:
                     self.reply_label.config(text=prompt, fg=GOLD)
                     self.style_label.config(text="不自动回复")
                     self.send_btn.config(state="disabled")
+                    self._surface()
                 elif kind == "suggestions":
                     self.reply_title.config(text="重要情感 · 建议本人确认" if self.importance == "high" else "建议回复")
                     if self.suggestions:
@@ -1353,6 +1363,7 @@ class WindowReplyApp:
                     else:
                         self.reply_label.config(text="—", fg=TEXT)
                     self.send_btn.config(state="normal" if CONFIRM_SEND else "disabled")
+                    self._surface()
                 elif kind == "reset_turn":
                     self.reply_title.config(text="建议回复")
                     self.reply_label.config(text="等待新消息…", fg=TEXT)
