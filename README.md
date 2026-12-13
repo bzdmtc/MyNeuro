@@ -36,6 +36,26 @@ powershell -ExecutionPolicy Bypass -File .\launch.ps1 -Stop
 选择 QQ/微信聊天窗口 → 开始跟随。窗口可以被其他程序覆盖，但不要最小化。
 默认 `Alt+Ctrl+Enter` 确认发送，`Ctrl+Alt+Space` 重播；Web 端的快捷键绑定目前是界面演示，实际热键仍为默认组合。
 
+### 双窗口演示（管理员 / 普通用户）
+
+Cookie 按 host 隔离，所以不要在同一 host 开两个账号：
+
+```text
+管理端：http://127.0.0.1:11040/admin
+用户端：http://localhost:11040/console
+```
+
+两个地址指向同一个服务和数据库，但登录态各自独立；刷新不会把一个窗口变成另一个角色。
+
+不要这样做：
+
+```text
+127.0.0.1:11040/admin
+127.0.0.1:11040/console   # 同一 host，共享 cookie，会串成同一账号
+```
+
+如果浏览器仍串号，用 Edge InPrivate 窗口或另一个浏览器 Profile。
+
 ## 目录
 
 ```
