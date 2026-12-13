@@ -479,7 +479,7 @@ def importance_of(text: str, mode: str, llm_value: str = "") -> str:
     return rule_importance(text, mode, llm_value)
 
 
-def remember_important(user_id: int, source: str, incoming: str, reply: str, prompt: str = "") -> None:
+def remember_important(user_id: int, source: str, incoming: str, reply: str, prompt: str = "", mode: str = "") -> None:
     """Persist only high-importance moments; local DB, user can delete later."""
     if not incoming:
         return
@@ -496,7 +496,8 @@ def remember_important(user_id: int, source: str, incoming: str, reply: str, pro
         if latest:
             return
         db.add(ImportantEvent(user_id=user_id, source=source[:120],
-                              incoming=incoming[:1000], reply=text[:1000]))
+                              incoming=incoming[:1000], reply=text[:1000],
+                              mode=(mode or "")[:16]))
         db.commit()
     except Exception:
         db.rollback()
@@ -562,7 +563,7 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
         cached["local_model"] = cached.get("local_model") or {}
         cached["cached"] = True
         if cached["importance"] == "high":
-            remember_important(user.id, contact, incoming, cached.get("reply") or "", cached.get("prompt") or "")
+            remember_important(user.id, contact, incoming, cached.get("reply") or "", cached.get("prompt") or "", cached.get("mode") or "")
         return cached
     system = ASSISTANT_PROMPT + (f"\n用户人设：{persona}" if persona else "")
     content = text[-2500:]
@@ -612,7 +613,7 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
             "cached": False,
         }
         CACHE.set_json(cache_key, result, 120)
-        remember_important(user.id, contact, incoming, "", prompt)
+        remember_important(user.id, contact, incoming, "", prompt, mode)
         return result
     if client is not None:
         try:
@@ -684,7 +685,7 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
     }
     CACHE.set_json(cache_key, result, 120)
     if importance == "high":
-        remember_important(user.id, contact, incoming, reply, prompt)
+        remember_important(user.id, contact, incoming, reply, prompt, mode)
     return result
 
 
@@ -797,7 +798,8 @@ def important_events(user=Depends(require_perm("chat.use")), db=Depends(get_db))
         "events": [
             {
                 "id": r.id, "source": r.source, "incoming": r.incoming,
-                "reply": r.reply, "note": r.note, "favorite": bool(r.favorite),
+                "reply": r.reply, "mode": r.mode or rule_mode(r.incoming), "note": r.note,
+                "favorite": bool(r.favorite),
                 "created_at": r.created_at.isoformat(timespec="seconds") if r.created_at else "",
             }
             for r in rows
@@ -1546,7 +1548,7 @@ def important_page(request: Request, db=Depends(get_db)):
     codes = {p.code for p in (user.role.permissions if user.role else [])}
     if any(code.startswith("admin.") for code in codes):
         return RedirectResponse("/admin", status_code=302)
-    return FileResponse(WEB / "static" / "important.html", headers={"Cache-Control": "no-store"})
+    return RedirectResponse("/console#important", status_code=302)
 
 
 @app.get("/chat")

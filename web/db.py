@@ -220,6 +220,7 @@ class ImportantEvent(Base):
     source: Mapped[str] = mapped_column(String(120), default="")
     incoming: Mapped[str] = mapped_column(Text, default="")
     reply: Mapped[str] = mapped_column(Text, default="")
+    mode: Mapped[str] = mapped_column(String(16), default="")
     note: Mapped[str] = mapped_column(Text, default="")
     favorite: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
@@ -262,6 +263,14 @@ def init_db() -> None:
     """开发环境自动建表；生产环境请用 Alembic 迁移（ZLR_DB_AUTO_CREATE=0）。"""
     if os.environ.get("ZLR_DB_AUTO_CREATE", "1") == "1":
         Base.metadata.create_all(engine)
+
+    # Lightweight SQLite migration for existing installs: important_events.mode
+    # is new, so old databases need one ALTER TABLE. It is safe to run every boot.
+    if DB_URL.startswith("sqlite"):
+        with engine.begin() as conn:
+            cols = [row[1] for row in conn.exec_driver_sql("PRAGMA table_info(important_events)")]
+            if "mode" not in cols:
+                conn.exec_driver_sql("ALTER TABLE important_events ADD COLUMN mode VARCHAR(16) DEFAULT ''")
 
     db = SessionLocal()
     try:

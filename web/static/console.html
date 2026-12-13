@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f4f4f1">
   <title>小零 · 回复台</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("zlr-theme")||"light";}catch(e){}</script>
-  <link rel="stylesheet" href="/static/console.css?v=8">
+  <link rel="stylesheet" href="/static/console.css?v=11">
 </head>
 <body>
   <a class="skip-link" href="#pageTitle">跳到主要内容</a>
@@ -26,10 +26,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="18" cy="19" r="2"/></svg>
           <span>回复记录</span>
         </button>
-        <a class="nav-item" href="/important">
+        <button class="nav-item" data-view="important">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.8C19 15.7 12 20 12 20Z"/></svg>
           <span>重要消息</span>
-        </a>
+        </button>
         <button class="nav-item" data-view="persona">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-4 3-6 7-6s6.3 2 7 6"/></svg>
           <span>语气与人设</span>
@@ -154,6 +154,24 @@
         <div class="history-list" id="historyList"></div>
       </section>
 
+      <section class="view" data-panel="important">
+        <div class="page-intro important-intro">
+          <div>
+            <span class="panel-kicker">IMPORTANT</span>
+            <p>只保存 importance = high 的对话；它们仍然可能是 chat、decision 或 special。先看类型，再决定怎么处理。</p>
+          </div>
+          <div class="mode-filters" id="importantFilters" role="group" aria-label="按模式筛选重要消息">
+            <button class="filter-chip is-active" type="button" data-important-filter="all">全部 <b>0</b></button>
+            <button class="filter-chip" type="button" data-important-filter="chat">chat <b>0</b></button>
+            <button class="filter-chip" type="button" data-important-filter="decision">decision <b>0</b></button>
+            <button class="filter-chip" type="button" data-important-filter="special">special <b>0</b></button>
+          </div>
+        </div>
+        <div class="important-list" id="importantList">
+          <div class="empty-row">正在读取重要消息…</div>
+        </div>
+      </section>
+
       <section class="view" data-panel="persona">
         <div class="page-intro">
           <span class="panel-kicker">VOICE & PERSONA</span>
@@ -263,8 +281,11 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/static/console.js?v=9"></script>
+  <script src="/static/console.js?v=11"></script>
 </body>
 </html>
+
+
+
 
 

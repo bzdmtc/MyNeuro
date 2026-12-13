@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --ink: #f4f4f1;
   --ink-2: #ffffff;
   --panel: #ffffff;
@@ -290,3 +290,105 @@ button { color: inherit; }
 .shortcut-row label { color: var(--muted); font-size: 12px; min-width: 64px; }
 .shortcut-input { min-width: 210px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font: 600 13px/1.2 ui-monospace, Consolas, monospace; }
 .shortcut-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Important messages: same-page view, no separate route. */
+.important-intro {
+  max-width: 1380px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 20px 0 16px;
+}
+.important-intro > div:first-child { max-width: 720px; }
+.mode-filters {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: color .16s ease, border-color .16s ease, background .16s ease;
+}
+.filter-chip b { color: var(--muted-2); font-family: var(--mono); font-size: 9px; font-weight: 500; }
+.filter-chip:hover { color: var(--paper); border-color: var(--line-strong); }
+.filter-chip.is-active { color: var(--signal); border-color: var(--signal-line); background: var(--signal-soft); }
+.filter-chip.is-active b { color: var(--signal); }
+.important-list {
+  max-width: 1380px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 12px 0 48px;
+}
+.important-list .empty-row { grid-column: 1 / -1; }
+.important-card {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+  padding: 19px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.important-card.is-favorite { border-color: var(--amber-line); background: color-mix(in srgb, var(--panel) 92%, var(--amber) 8%); }
+.important-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.important-card-meta { color: var(--muted-2); font-family: var(--mono); font-size: 8.5px; }
+.mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .02em;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.mode-badge.chat { color: var(--signal); border-color: var(--signal-line); background: var(--signal-soft); }
+.mode-badge.decision { color: var(--amber); border-color: var(--amber-line); background: rgba(168,100,40,.08); }
+.mode-badge.special { color: var(--danger); border-color: rgba(180,35,24,.22); background: rgba(180,35,24,.07); }
+.important-card blockquote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--line-strong);
+  color: var(--paper);
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.important-card.is-favorite blockquote { border-left-color: var(--amber); }
+.important-reply { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.65; overflow-wrap: anywhere; }
+.important-note { margin: 0; padding-top: 9px; border-top: 1px dashed var(--line); color: var(--muted-2); font-size: 10px; line-height: 1.6; }
+.important-card-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: auto; padding-top: 2px; }
+.important-card-actions button {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 10px;
+  font-size: 9.5px;
+  cursor: pointer;
+}
+.important-card-actions button:hover { color: var(--paper); border-color: var(--line-strong); }
+.important-card-actions button.danger { color: var(--danger); }
+@media (max-width: 980px) {
+  .important-list { grid-template-columns: 1fr; }
+  .mode-filters { padding-bottom: 20px; }
+}
+
+

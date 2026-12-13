@@ -8,7 +8,7 @@
     if (button) button.setAttribute("aria-label", theme === "dark" ? "切换日间模式" : "切换夜间模式");
   };
   applyTheme(document.documentElement.dataset.theme || "light");
-  const state = { me: null, status: null, coach: null, sources: [], conversations: [], pet: null, assistant: null, healthServices: [], replyEvents: [], ledger: [], ledgerKey: "", feedback: [], isAdmin: false };
+  const state = { me: null, status: null, coach: null, sources: [], conversations: [], pet: null, assistant: null, healthServices: [], replyEvents: [], ledger: [], ledgerKey: "", feedback: [], importantEvents: [], importantFilter: "all", isAdmin: false };
   const launch = "D:\\AI_Pri_Ass\\启动窗口助手.bat";
 
   const csrf = () => {
@@ -148,6 +148,117 @@
       empty.className = "empty-row";
       empty.textContent = "暂无回复记录。";
       el.append(empty);
+    }
+  };
+
+  const modeText = (mode) => ({ chat: "chat", decision: "decision", special: "special" }[mode] || "未分类");
+  const renderImportant = () => {
+    const rows = state.importantEvents || [];
+    const active = state.importantFilter || "all";
+    const counts = { all: rows.length, chat: 0, decision: 0, special: 0 };
+    rows.forEach((e) => { if (counts[e.mode] !== undefined) counts[e.mode] += 1; });
+    $$("#importantFilters .filter-chip").forEach((btn) => {
+      const key = btn.dataset.importantFilter;
+      btn.classList.toggle("is-active", key === active);
+      const count = btn.querySelector("b");
+      if (count) count.textContent = counts[key] ?? 0;
+    });
+    const filtered = active === "all" ? rows : rows.filter((e) => e.mode === active);
+    const list = $("#importantList");
+    list.replaceChildren();
+    if (!filtered.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-row";
+      empty.textContent = rows.length ? "这个类型下还没有重要消息。" : "还没有高重要度记录。高重要度不等于 special，chat 也可能被标为 high。";
+      list.append(empty);
+      return;
+    }
+    filtered.forEach((e) => {
+      const mode = e.mode || "";
+      const card = document.createElement("article");
+      card.className = "important-card" + (e.favorite ? " is-favorite" : "");
+      const head = document.createElement("div");
+      head.className = "important-card-head";
+      const badge = document.createElement("span");
+      badge.className = "mode-badge " + (mode || "unknown");
+      badge.textContent = modeText(mode);
+      const meta = document.createElement("span");
+      meta.className = "important-card-meta";
+      meta.textContent = `${fmt(e.created_at)} · ${e.source || "桌面窗口"}`;
+      head.append(badge, meta);
+
+      const quote = document.createElement("blockquote");
+      quote.textContent = e.incoming || "（没有记录原话）";
+      const reply = document.createElement("p");
+      reply.className = "important-reply";
+      reply.textContent = e.reply ? `当时的建议：${e.reply}` : "这条需要你自己处理，系统没有自动回复。";
+      card.append(head, quote, reply);
+
+      if (e.note) {
+        const note = document.createElement("p");
+        note.className = "important-note";
+        note.textContent = `备注：${e.note}`;
+        card.append(note);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "important-card-actions";
+      const fav = document.createElement("button");
+      fav.type = "button";
+      fav.textContent = e.favorite ? "取消收藏" : "收藏";
+      fav.addEventListener("click", async () => {
+        try {
+          await api(`/api/important-events/${e.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
+            body: JSON.stringify({ favorite: !e.favorite }),
+          });
+          toast(e.favorite ? "已取消收藏" : "已收藏");
+          await loadImportant();
+        } catch (_) { toast("操作失败"); }
+      });
+      const noteBtn = document.createElement("button");
+      noteBtn.type = "button";
+      noteBtn.textContent = e.note ? "改备注" : "写备注";
+      noteBtn.addEventListener("click", async () => {
+        const value = prompt("给这条消息写一句备注：", e.note || "");
+        if (value === null) return;
+        try {
+          await api(`/api/important-events/${e.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
+            body: JSON.stringify({ note: value }),
+          });
+          toast("备注已保存");
+          await loadImportant();
+        } catch (_) { toast("备注保存失败"); }
+      });
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "danger";
+      del.textContent = "删除";
+      del.addEventListener("click", async () => {
+        if (!confirm("删除后不可恢复，确定删除这条记录？")) return;
+        try {
+          await api(`/api/important-events/${e.id}`, { method: "DELETE", headers: { "X-CSRF-Token": csrf() } });
+          toast("已删除");
+          await loadImportant();
+        } catch (_) { toast("删除失败"); }
+      });
+      actions.append(fav, noteBtn, del);
+      card.append(actions);
+      list.append(card);
+    });
+  };
+
+  const loadImportant = async () => {
+    try {
+      const d = await api("/api/important-events");
+      state.importantEvents = d.events || [];
+      renderImportant();
+    } catch (_) {
+      const list = $("#importantList");
+      if (list) list.innerHTML = '<div class="empty-row">读取失败，请刷新或重新登录。</div>';
     }
   };
 
@@ -350,6 +461,7 @@
     setLive();
     renderRecent();
     renderHistory();
+    renderImportant();
     renderPersona();
     renderHealth();
     renderFeedback();
@@ -371,8 +483,9 @@
       api("/api/feedback"),
       api("/api/health/services"),
       api("/api/reply-events"),
+      api("/api/important-events"),
     ]);
-    const [me, status, coach, sources, conversations, pet, assistant, feedback, healthServices, replyEvents] = results;
+    const [me, status, coach, sources, conversations, pet, assistant, feedback, healthServices, replyEvents, importantEvents] = results;
     if (me.status === "fulfilled") state.me = me.value.user;
     if (status.status === "fulfilled") state.status = status.value;
     if (coach.status === "fulfilled") state.coach = coach.value;
@@ -386,6 +499,7 @@
     }
     if (healthServices.status === "fulfilled") state.healthServices = healthServices.value.services || [];
     if (replyEvents.status === "fulfilled") state.replyEvents = replyEvents.value.events || [];
+    if (importantEvents.status === "fulfilled") state.importantEvents = importantEvents.value.events || [];
     render();
     const key = (state.conversations || []).map((c) => `${c.id}:${c.updated_at}`).join("|")
       + "|" + (state.replyEvents || []).map((e) => `${e.id}:${e.action}`).join("|");
@@ -407,6 +521,7 @@
     const meta = {
       overview: ["OVERVIEW", "回复台"],
       history: ["HISTORY", "回复记录"],
+      important: ["IMPORTANT", "重要消息"],
       persona: ["VOICE & PERSONA", "语气与人设"],
       feedback: ["FEEDBACK", "反馈"],
       settings: ["DESKTOP", "桌面连接"],
@@ -427,6 +542,10 @@
 
   $$(".nav-item").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
   $$("[data-view]:not(.nav-item)").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+  $$("#importantFilters .filter-chip").forEach((b) => b.addEventListener("click", () => {
+    state.importantFilter = b.dataset.importantFilter || "all";
+    renderImportant();
+  }));
   $("#themeToggle").addEventListener("click", () => {
     applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
   });
@@ -616,9 +735,16 @@
     renderSettings();
   });
 
-  const hash = location.hash.replace("#", "");
-  if (["history", "persona", "feedback", "settings"].includes(hash)) switchView(hash);
+  const syncHash = () => {
+    const h = location.hash.replace("#", "");
+    if (["history", "important", "persona", "feedback", "settings"].includes(h)) switchView(h);
+  };
+  window.addEventListener("hashchange", syncHash);
+  syncHash();
   load().then(maybeStartDesktop);
   setInterval(() => load(), 8000);
 })();
+
+
+
 
