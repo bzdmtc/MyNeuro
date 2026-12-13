@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f4f4f1">
   <title>小零 · 回复台</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("zlr-theme")||"light";}catch(e){}</script>
-  <link rel="stylesheet" href="/static/console.css?v=11">
+  <link rel="stylesheet" href="/static/console.css?v=12">
 </head>
 <body>
   <a class="skip-link" href="#pageTitle">跳到主要内容</a>
@@ -198,6 +198,69 @@
             <p class="persona-preview" id="personaPreview">还没有生成结果。</p>
           </article>
         </div>
+
+        <section class="panel model-config" id="modelConfig" aria-labelledby="modelConfigTitle">
+          <div class="model-config-head">
+            <div>
+              <span class="panel-kicker">MODEL ROUTING</span>
+              <h3 id="modelConfigTitle">模型与语音服务</h3>
+            </div>
+            <span class="demo-badge">演示配置</span>
+          </div>
+          <p class="model-config-note">语音和文本分开配置：换一个 API 地址、Key 或模型名，就能切换声音与生成模型。当前版本保存到本机浏览器，用于展示接入方式，不会向外发起真实请求。</p>
+          <div class="model-config-grid">
+            <div class="model-box">
+              <div class="model-box-head">
+                <span class="model-icon">◉</span>
+                <div><b>语音合成 / 声音</b><small>Qwen TTS · CosyVoice · OpenAI-compatible</small></div>
+              </div>
+              <label for="ttsProvider">服务商</label>
+              <select id="ttsProvider">
+                <option>Qwen TTS（DashScope）</option>
+                <option>CosyVoice 本地</option>
+                <option>OpenAI-compatible</option>
+              </select>
+              <label for="ttsEndpoint">接口地址</label>
+              <input id="ttsEndpoint" autocomplete="off" placeholder="https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation">
+              <label for="ttsApiKey">API Key</label>
+              <div class="secret-field">
+                <input id="ttsApiKey" type="password" autocomplete="new-password" placeholder="sk-...">
+                <button class="secret-toggle" type="button" data-secret="ttsApiKey">显示</button>
+              </div>
+              <label for="ttsModel">模型 / 音色</label>
+              <input id="ttsModel" autocomplete="off" placeholder="例如：qwen-tts / 龙小淳 / CosyVoice">
+            </div>
+            <div class="model-box">
+              <div class="model-box-head">
+                <span class="model-icon">◇</span>
+                <div><b>文本生成</b><small>DeepSeek · Qwen · OpenAI-compatible · Ollama</small></div>
+              </div>
+              <label for="llmProvider">服务商</label>
+              <select id="llmProvider">
+                <option>DeepSeek</option>
+                <option>Qwen（DashScope）</option>
+                <option>OpenAI-compatible</option>
+                <option>本地 Ollama</option>
+              </select>
+              <label for="llmEndpoint">接口地址</label>
+              <input id="llmEndpoint" autocomplete="off" placeholder="https://api.deepseek.com/v1/chat/completions">
+              <label for="llmApiKey">API Key</label>
+              <div class="secret-field">
+                <input id="llmApiKey" type="password" autocomplete="new-password" placeholder="sk-...">
+                <button class="secret-toggle" type="button" data-secret="llmApiKey">显示</button>
+              </div>
+              <label for="llmModel">模型名称</label>
+              <input id="llmModel" autocomplete="off" placeholder="例如：deepseek-chat / qwen-plus / qwen2.5:7b">
+            </div>
+          </div>
+          <div class="model-config-foot">
+            <span id="modelConfigMessage">演示配置：不会上传 Key，也不会实际调用服务。</span>
+            <div class="model-actions">
+              <button class="small-action" id="modelConfigTest" type="button">测试连接</button>
+              <button class="primary-action" id="modelConfigSave" type="button">保存配置</button>
+            </div>
+          </div>
+        </section>
       </section>
 
       <section class="view" data-panel="feedback">
@@ -281,7 +344,7 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/static/console.js?v=11"></script>
+  <script src="/static/console.js?v=12"></script>
 </body>
 </html>
 

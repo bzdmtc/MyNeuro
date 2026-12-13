@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 import shutil
 import subprocess
 import zipfile
@@ -57,7 +57,7 @@ readme = """小零 · 期末作品提交包
 提交前必须做：
 1. 把本文件夹重命名为：学号1 学号2 …_组名
    例如：20230001 20230002 20230003 20230004 20230005_小零组
-2. 确认《02_项目总结报告.docx》第 7 节分工表；姓名已填，学号仍留空，按实际调整分工。
+2. 确认《02_项目总结报告.docx》第 7 节分工表；姓名已填，按实际调整分工。
 3. 确认《01_答辩PPT.pptx》能在 5 分钟内讲完；当前 20 页偏多，建议压缩或把细节页设为备用。
 4. 如果老师要求提交全部大模型，把 SenseVoice / 情感 ONNX / Qwen / CosyVoice 从台式机
    按《04_数据集与模型/大数据与模型获取说明.txt》放进来；否则保留说明即可。
@@ -112,3 +112,4 @@ print("package", PKG)
 print("zip", zip_path, zip_path.stat().st_size)
 for p in sorted(PKG.rglob("*")):
     print(p.relative_to(PKG), p.stat().st_size if p.is_file() else "<dir>")
+

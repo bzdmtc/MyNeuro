@@ -670,6 +670,49 @@
     }
   });
 
+  // Demo-only model routing panel. It deliberately does not store API keys or
+  // call an external endpoint; it exists to show how a real deployment would
+  // let users switch TTS / LLM providers without touching code.
+  const modelDemoKey = "zlr-model-demo-config";
+  const modelDemoFields = ["ttsProvider", "ttsEndpoint", "ttsModel",
+                           "llmProvider", "llmEndpoint", "llmModel"];
+  const modelDemoMessage = (text) => { $("#modelConfigMessage").textContent = text; };
+  const loadModelDemo = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(modelDemoKey) || "{}");
+      modelDemoFields.forEach((id) => {
+        if (saved[id] && $(`#${id}`)) $(`#${id}`).value = saved[id];
+      });
+    } catch (_) { /* storage disabled */ }
+  };
+  $("#modelConfigSave").addEventListener("click", () => {
+    const saved = {};
+    modelDemoFields.forEach((id) => { saved[id] = $(`#${id}`).value.trim(); });
+    try { localStorage.setItem(modelDemoKey, JSON.stringify(saved)); } catch (_) {}
+    modelDemoMessage("已保存演示配置。API Key 不会写入浏览器存储，也不会发出真实请求。");
+    toast("模型配置已保存（演示）");
+  });
+  $("#modelConfigTest").addEventListener("click", () => {
+    const provider = $("#llmProvider").value;
+    const endpoint = $("#llmEndpoint").value.trim();
+    const model = $("#llmModel").value.trim();
+    if (!endpoint || !model) {
+      modelDemoMessage("请先填写接口地址和模型名称；当前演示不会发起真实请求。");
+      return;
+    }
+    modelDemoMessage(`演示模式：将使用 ${provider} / ${model}。正式版会调用 ${endpoint} 做连通性检查。`);
+    toast("测试连接（演示，不发起请求）");
+  });
+  document.querySelectorAll(".secret-toggle").forEach((button) => {
+    button.addEventListener("click", () => {
+      const input = $(`#${button.dataset.secret}`);
+      if (!input) return;
+      input.type = input.type === "password" ? "text" : "password";
+      button.textContent = input.type === "password" ? "显示" : "隐藏";
+    });
+  });
+  loadModelDemo();
+
   const maybeStartDesktop = async () => {
     const requested = new URLSearchParams(location.search).get("desktop") === "1"
       || sessionStorage.getItem("zlr-start-desktop") === "1";
