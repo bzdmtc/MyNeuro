@@ -681,6 +681,26 @@ class WindowReplyApp:
                             self.post("未找到已选窗口：请确认 QQ/微信未最小化，或点刷新重选", "error")
                     except Exception:
                         pass
+                # WGC ticks ~2 fps even for a static window, so a frozen counter
+                # means the capture session died (fullscreen/exclusive covers can
+                # cause that). Rebind once instead of silently returning old frames.
+                if self.grabber is not None and time.time() - getattr(self, "_watch_at", 0.0) > 4.0:
+                    now_watch = time.time()
+                    frames_now = int(getattr(self.grabber, "frames", 0))
+                    if frames_now == getattr(self, "_watch_frames", -1):
+                        self.post("WGC 停止出帧（可能被全屏/独占窗口遮挡），正在重新绑定…", "error")
+                        try:
+                            self.stop_grabber()
+                            self.grabber = WindowGrabber(int(self.selected["id"]))
+                            self.grabber.start()
+                            self.use_wgc = True
+                            self.last_image = None
+                        except Exception as exc:  # noqa: BLE001
+                            self.grabber = None
+                            self.use_wgc = False
+                            self.post(f"重新绑定失败，回退窗口抓取（遮挡时可能读不到新消息）：{exc}", "error")
+                    self._watch_frames = int(getattr(self.grabber, "frames", 0)) if self.grabber else -1
+                    self._watch_at = now_watch
                 img = self.grabber.grab() if self.grabber else None
                 # WGC is the primary path and captures an occluded (but not
                 # minimized) window correctly. Do NOT replace a good WGC frame
@@ -710,6 +730,9 @@ class WindowReplyApp:
                         self.stop_event.wait(CAPTURE_INTERVAL)
                         continue
                 changed = self.last_image is None or self.image_changed(self.last_image, img)
+                if time.time() - getattr(self, "_health_at", 0.0) > 2.0:
+                    self._health_at = time.time()
+                    self.write_capture_health(img)
                 if not changed and not ALWAYS_OCR and time.time() - self.last_ocr < OCR_MAX_INTERVAL:
                     self.stop_event.wait(CAPTURE_INTERVAL)
                     continue
@@ -963,6 +986,37 @@ class WindowReplyApp:
             }
             with path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        except Exception:
+            pass
+
+    def write_capture_health(self, img) -> None:
+        """Dump capture state every ~2 s so occlusion problems can be diagnosed."""
+        try:
+            import ctypes
+
+            path = ROOT / "course" / "logs" / "capture_health.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            fg = 0
+            try:
+                fg = int(ctypes.windll.user32.GetForegroundWindow())
+            except Exception:
+                fg = 0
+            data = {
+                "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "wgc": bool(self.use_wgc),
+                "frames": getattr(self.grabber, "frames", None),
+                "grabber_error": getattr(self.grabber, "error", ""),
+                "grabber_closed": getattr(self.grabber, "closed", None),
+                "hwnd": (self.selected or {}).get("id"),
+                "title": (self.selected or {}).get("title"),
+                "frame_size": list(img.size) if img is not None else None,
+                "seconds_since_change": round(time.time() - self.last_change, 1) if self.last_change else None,
+                "awaiting_user": bool(self.awaiting_user),
+                "turn_lines": len(self.turn_lines),
+                "last_lines": (self.last_lines or [])[-3:],
+                "foreground_is_target": bool(self.selected and fg == int(self.selected.get("id", 0))),
+            }
+            path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         except Exception:
             pass
 

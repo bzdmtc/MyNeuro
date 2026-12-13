@@ -21,6 +21,7 @@ class WindowGrabber:
         self._control: Any = None
         self._closed = False
         self._error: str = ""
+        self.frames: int = 0
         self._capture = WindowsCapture(
             window_hwnd=self.hwnd,
             cursor_capture=False,
@@ -36,6 +37,7 @@ class WindowGrabber:
                 img = Image.fromarray(rgb)
                 with self._lock:
                     self._latest = img
+                    self.frames += 1
             except Exception as exc:  # noqa: BLE001
                 self._error = str(exc)
 
