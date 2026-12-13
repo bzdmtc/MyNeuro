@@ -724,7 +724,8 @@ class WindowReplyApp:
                 cur_self_y = float(parsed.get("last_self_y", -1))
                 new_self_lines = [x for x in parsed.get("self_lines", [])
                                   if self._canon(x) not in self.known_self]
-                if self.awaiting_user and (cur_self_y > self.seen_self_y + 2 or new_self_lines):
+                if self.baseline_done and (self.awaiting_user or self.turn_lines) and (
+                        cur_self_y > self.seen_self_y + 2 or new_self_lines):
                     self.awaiting_user = False
                     self.last_turn_key = ""
                     self.last_analyzed_key = ""
@@ -1220,14 +1221,28 @@ class WindowReplyApp:
             time.sleep(0.15)
             kb.press(keyboard.Key.enter); kb.release(keyboard.Key.enter)
             time.sleep(0.25)
-            # Give the user's game/window focus back after the send. The brief
-            # foreground switch is unavoidable for keyboard paste; restoring is
-            # our choice, not a Windows bug.
+            # Give the user's game/window focus back after the send. A background
+            # process cannot take the foreground directly (Windows foreground
+            # lock), so the classic ALT nudge is used; if that still fails,
+            # attach to the foreground thread for the switch.
             if prev:
                 try:
+                    u.keybd_event(0x12, 0, 0, 0)      # ALT down
                     u.SetForegroundWindow(prev)
+                    u.keybd_event(0x12, 0, 2, 0)      # ALT up
                 except Exception:
                     pass
+                if int(u.GetForegroundWindow() or 0) != int(prev):
+                    try:
+                        fg = u.GetForegroundWindow()
+                        tid_fg = u.GetWindowThreadProcessId(fg, None)
+                        tid_me = ctypes.windll.kernel32.GetCurrentThreadId()
+                        u.AttachThreadInput(tid_me, tid_fg, True)
+                        u.BringWindowToTop(prev)
+                        u.SetForegroundWindow(prev)
+                        u.AttachThreadInput(tid_me, tid_fg, False)
+                    except Exception:
+                        pass
             self.post("已发送；已尝试恢复原窗口（如未恢复请 Alt+Tab）", "ok")
             self.last_action = "已发送"
             self.awaiting_user = False

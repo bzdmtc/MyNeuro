@@ -48,7 +48,7 @@ def _looks_garbled(text: str) -> bool:
     t = (text or "").strip()
     if not t:
         return True
-    if "□" in t or "口" in t and "~" in t:
+    if "□" in t or ("口" in t and ("~" in t or "～" in t)):
         return True
     if re.search(r"[\u4e00-\u9fff]\s*[A-Za-z](?:\s|$)", t):
         return True
