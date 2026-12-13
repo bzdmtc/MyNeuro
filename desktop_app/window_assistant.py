@@ -1236,7 +1236,7 @@ class WindowReplyApp:
                     try:
                         fg = u.GetForegroundWindow()
                         tid_fg = u.GetWindowThreadProcessId(fg, None)
-                        tid_me = ctypes.windll.kernel32.GetCurrentThreadId()
+                        tid_me = __import__("ctypes").windll.kernel32.GetCurrentThreadId()
                         u.AttachThreadInput(tid_me, tid_fg, True)
                         u.BringWindowToTop(prev)
                         u.SetForegroundWindow(prev)
