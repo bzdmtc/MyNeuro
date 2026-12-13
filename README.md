@@ -53,12 +53,11 @@ scripts/             # 环境与数据工具
 ### 1. 数据与人工标注
 
 ```text
-281 条回复决策数据，全部 reviewed=1
-  人工整理     189
-  定向合成      79（难例/边界，仅训练与验证）
-  OCR 日志      13
-标签：chat 174 / decision 57 / special 50
-重要度：high 66
+768 条中心训练集，全部 reviewed=1
+  281 条核心：人工 189 / 定向合成 79 / OCR 13
+  487 条扩样复核：chat 243 / decision 142 / special 102
+标签：chat 417 / decision 199 / special 152
+重要度：high 97
 ```
 
 标注口径：
@@ -72,7 +71,7 @@ high      重要度，不等于阻断
 
 工具：`scripts/label_reply_mode_gui.py`（AI 预标 + 人工复核，快捷键 `1/2/3`、`h`、`r`）。
 
-候选池：`course/eval/reply_mode_candidates.csv`，共 1,000 条，全部人工复核；正式训练/指标仍用 281 条主集，避免模板同源泄漏。查看命令：
+候选池：`course/eval/reply_mode_candidates.csv`（1,000 条已复核）+ `course/eval/reply_mode_expansion_candidates.csv`（487 条扩样复核），合计 **1,487 条**。查看命令：
 
 ```powershell
 .\.envs\zlr\python.exe scripts\label_reply_mode_gui.py --csv course\eval\reply_mode_candidates.csv
@@ -101,16 +100,17 @@ Dropout
 导出 ONNX
 ```
 
-结果（同一 281 条数据，测试含合成难例）：
+结果（TextCNN 为 768 条扩样随机切分；TF-IDF/fine-tune 仍为 281 核心数据）：
 
 | 模型 | accuracy | macro-F1 |
 |---|---|---|
-| 规则基线 | 0.753 | 0.611 |
-| char TF-IDF + LR | 0.849 ± 0.023 | 0.809 ± 0.030 |
-| char TextCNN（神经） | 0.812 ± 0.022 | 0.745 ± 0.037 |
-| RoBERTa 编码器 + 3 类头 fine-tune | 0.860（57 test） | 0.841（57 test） |
+| 规则基线（281） | 0.753 | 0.611 |
+| char TF-IDF + LR（281） | 0.849 ± 0.023 | 0.809 ± 0.030 |
+| char TextCNN（281 核心） | 0.812 ± 0.022 | 0.745 ± 0.037 |
+| char TextCNN（768 扩样） | 0.907 | 0.896 |
+| RoBERTa 编码器 + 3 类头 fine-tune（281） | 0.860（57 test） | 0.841（57 test） |
 
-神经模型没有超过轻量 TF-IDF，这是小数据（281 条、special 仅 50 条）下的真实结果；保留两条路线是为了说明“不是只跑了一个模型”，而不是把神经网络结果包装成更高。
+TextCNN 扩样后随机切分指标明显升高，但新增 487 条是模板改写候选、与主集同源，不能把 0.907 当作独立泛化；281 核心测试仍为 0.812/0.745。保留两条路线，是为了说明“不是只跑了一个模型”，而不是把神经网络结果包装成更高。
 
 ### 3. 部署
 
@@ -138,7 +138,8 @@ POST /predict  {"text":"明天能陪我去青城山吗？"}
 | ASR CER | 2.11%（50 条合成），P50 78.5 ms |
 | 情感/意图/攻击 F1 | 0.689 / 0.695 / 0.704 |
 | 回复模式（TF-IDF + LR） | n=281，accuracy 0.849 ± 0.023，macro-F1 0.809 ± 0.030 |
-| 回复模式（TextCNN） | accuracy 0.812 ± 0.022，macro-F1 0.745 ± 0.037 |
+| 回复模式（TextCNN 281 核心） | accuracy 0.812 ± 0.022，macro-F1 0.745 ± 0.037 |
+| 回复模式（TextCNN 768 扩样） | accuracy 0.907，macro-F1 0.896（随机切分，偏高，不作泛化结论） |
 | Web 端到端 | 文字约 0.7 s / 语音约 2–8 s（edge 首次） |
 
 ## 文档
