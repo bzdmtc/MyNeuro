@@ -681,26 +681,6 @@ class WindowReplyApp:
                             self.post("未找到已选窗口：请确认 QQ/微信未最小化，或点刷新重选", "error")
                     except Exception:
                         pass
-                # WGC ticks ~2 fps even for a static window, so a frozen counter
-                # means the capture session died (fullscreen/exclusive covers can
-                # cause that). Rebind once instead of silently returning old frames.
-                if self.grabber is not None and time.time() - getattr(self, "_watch_at", 0.0) > 4.0:
-                    now_watch = time.time()
-                    frames_now = int(getattr(self.grabber, "frames", 0))
-                    if frames_now == getattr(self, "_watch_frames", -1):
-                        self.post("WGC 停止出帧（可能被全屏/独占窗口遮挡），正在重新绑定…", "error")
-                        try:
-                            self.stop_grabber()
-                            self.grabber = WindowGrabber(int(self.selected["id"]))
-                            self.grabber.start()
-                            self.use_wgc = True
-                            self.last_image = None
-                        except Exception as exc:  # noqa: BLE001
-                            self.grabber = None
-                            self.use_wgc = False
-                            self.post(f"重新绑定失败，回退窗口抓取（遮挡时可能读不到新消息）：{exc}", "error")
-                    self._watch_frames = int(getattr(self.grabber, "frames", 0)) if self.grabber else -1
-                    self._watch_at = now_watch
                 img = self.grabber.grab() if self.grabber else None
                 # WGC is the primary path and captures an occluded (but not
                 # minimized) window correctly. Do NOT replace a good WGC frame
@@ -753,6 +733,18 @@ class WindowReplyApp:
                     self.known_self.update(self._canon(x) for x in parsed.get("self_lines", []))
                     self.pending_analysis = None
                     self.analysis_seq += 1
+                    # The turn is answered: clear the panel so the previous
+                    # message/advice is not mistaken for the current turn.
+                    self.latest_incoming = ""
+                    self.latest_text = ""
+                    self.last_lines_display = ""
+                    self.suggestions = []
+                    self.prompt = ""
+                    self.mode = "chat"
+                    self.importance = "normal"
+                    self.audio_url = ""
+                    self.ui_queue.put(("latest", ""))
+                    self.ui_queue.put(("reset_turn", None))
                     self.post("检测到你已经回复，等待对方的新消息", "muted")
                 self.seen_self_y = max(self.seen_self_y, cur_self_y)
                 # pending_lines is already cut at the last self bubble. Do not
@@ -779,6 +771,10 @@ class WindowReplyApp:
                     self.post(f"发现当前待回复的对方消息 {len(lines)} 条，开始合成回复", "muted")
                     self.turn_lines = lines[-40:]
                     self.seen_other_keys.update(self._canon(x) for x in lines)
+                    # The baseline turn is a real turn too: without this the
+                    # "user replied -> reset" check never runs for the first
+                    # conversation and old lines keep leaking into later turns.
+                    self.awaiting_user = True
                 # OCR that looks like toolbar fragments is never sent to the LLM.
                 if parsed.get("garbled_lines") and not lines:
                     key = "|".join(parsed["garbled_lines"][-3:])
@@ -1325,6 +1321,11 @@ class WindowReplyApp:
                     else:
                         self.reply_label.config(text="—", fg=TEXT)
                     self.send_btn.config(state="normal" if CONFIRM_SEND else "disabled")
+                elif kind == "reset_turn":
+                    self.reply_title.config(text="建议回复")
+                    self.reply_label.config(text="等待新消息…", fg=TEXT)
+                    self.style_label.config(text="")
+                    self.send_btn.config(state="disabled")
                 elif kind == "copy":
                     self.copy_index(item[1], speak=True)
                 elif kind == "replay":
