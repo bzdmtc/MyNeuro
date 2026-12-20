@@ -28,7 +28,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select, text
 
 from api_config import load_api_config, mask_key, save_api_config
-from auth import get_current_user, issue_handoff, optional_user, require_perm
+from auth import get_current_user, issue_handoff, optional_user, require_csrf, require_perm
 from cache import CACHE
 from coach import coach
 from monitor import snapshot as monitor_snapshot
@@ -1324,13 +1324,14 @@ class ApiSettingsIn(BaseModel):
 
 
 @app.get("/api/persona")
-def persona_get(request: Request, db=Depends(get_db)):
+def persona_get(request: Request, db=Depends(get_db), user=Depends(require_perm("chat.use"))):
     local_only(request)
     return read_pet_config(db)
 
 
 @app.put("/api/persona")
-def persona_put(body: PersonaSettingsIn, request: Request, db=Depends(get_db)):
+def persona_put(body: PersonaSettingsIn, request: Request, db=Depends(get_db),
+                user=Depends(require_perm("chat.use")), _: None = Depends(require_csrf)):
     local_only(request)
     current = read_pet_config(db)
     updates = body.model_dump(exclude_none=True)
@@ -1349,7 +1350,8 @@ def hotkey_get(request: Request, user=Depends(require_perm("chat.use"))):
 
 
 @app.put("/api/hotkey")
-def hotkey_put(body: HotkeySettingsIn, request: Request, user=Depends(require_perm("chat.use"))):
+def hotkey_put(body: HotkeySettingsIn, request: Request,
+               user=Depends(require_perm("chat.use")), _: None = Depends(require_csrf)):
     local_only(request)
     value = (body.confirm_hotkey or "").strip()[:40]
     if not value:
@@ -1373,7 +1375,7 @@ def hotkey_put(body: HotkeySettingsIn, request: Request, user=Depends(require_pe
 
 
 @app.get("/api/admin/llm")
-def api_settings_get(request: Request):
+def api_settings_get(request: Request, user=Depends(require_perm("admin.settings"))):
     local_only(request)
     cfg = load_api_config()
     return {
@@ -1383,7 +1385,8 @@ def api_settings_get(request: Request):
 
 
 @app.put("/api/admin/llm")
-def api_settings_put(body: ApiSettingsIn, request: Request):
+def api_settings_put(body: ApiSettingsIn, request: Request,
+                     user=Depends(require_perm("admin.settings")), _: None = Depends(require_csrf)):
     local_only(request)
     from urllib.parse import urlparse
 
@@ -1401,7 +1404,8 @@ def api_settings_put(body: ApiSettingsIn, request: Request):
 
 
 @app.post("/api/admin/llm/test")
-def api_settings_test(request: Request):
+def api_settings_test(request: Request,
+                      user=Depends(require_perm("admin.settings")), _: None = Depends(require_csrf)):
     local_only(request)
     if client is None:
         raise HTTPException(status_code=503, detail="API key not configured")
