@@ -65,7 +65,7 @@ web/                 # 控制台 + API（11040）
 course/services/     # ASR / TTS / CosyVoice / emotion
 course/eval/         # 情感标注/评测、ASR、延迟
 course/train/        # 回复模式分类实验
-docs/                # 状态、排障、答辩材料
+docs/                # 状态、排障、正式提交材料；答辩演讲稿/分工稿仅本地保留
 scripts/             # 环境与数据工具
 ```
 
@@ -107,7 +107,7 @@ Slim-LCCC（Apache-2.0）：AI-ModelScope/Slim-LCCC-zh
 产物：course/eval/reply_mode_public_candidates.csv（300 条，reviewed=1）
 复核：scripts/label_reply_mode_gui.py --csv course\eval\reply_mode_public_candidates.csv
 合并：scripts/merge_public_reviewed.py（已合并 300 条；训练集 1,068）
-说明：docs/defense/公开数据来源与复核流程.md
+说明：docs/final/系统文档/04_数据集与模型文件说明.docx
 ```
 
 ### 2. 训练与调参
@@ -161,7 +161,7 @@ POST /predict  {"text":"明天能陪我去青城山吗？"}
 详细实验记录：
 
 - [神经网络流程：训练/调参/部署](docs/神经网络流程_训练调参部署.md)
-- [人工标注素材](docs/人工标注素材_答辩.md)
+- [数据集与模型说明](docs/final/系统文档/04_数据集与模型文件说明.docx)
 
 
 ## 关键指标
@@ -180,8 +180,6 @@ POST /predict  {"text":"明天能陪我去青城山吗？"}
 - [当前状态](PROJECT_STATE.md)
 - [窗口助手说明](desktop_app/README.md)
 - [运行排障](docs/运行排障.md)
-- [10 分钟答辩演讲稿](docs/defense/10分钟答辩演讲稿.md)
-- [答辩证据索引](docs/defense/答辩证据索引.md)
 - [部署手册](docs/部署手册.md)
 
 ## 模型/环境文件（不在 git 中）

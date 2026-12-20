@@ -71,3 +71,7 @@ web/data/
 # local training artifacts
 course/train/out/
 
+
+# Local-only defense/speech and team notes
+docs/defense/
+docs/人工标注素材_答辩.md
