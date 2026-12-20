@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f4f4f1">
   <title>小零 · 回复台</title>
   <script>try{document.documentElement.dataset.theme=localStorage.getItem("zlr-theme")||"light";}catch(e){}</script>
-  <link rel="stylesheet" href="/static/console.css?v=12">
+  <link rel="stylesheet" href="/static/console.css?v=13">
 </head>
 <body>
   <a class="skip-link" href="#pageTitle">跳到主要内容</a>
@@ -343,8 +343,30 @@
       </footer>
     </main>
   </div>
+  <div class="correction-mask" id="correctionModal" hidden>
+    <div class="correction-card" role="dialog" aria-modal="true" aria-labelledby="correctionTitle">
+      <button class="correction-close" id="correctionClose" type="button" aria-label="关闭">×</button>
+      <span class="panel-kicker">MEMORY CORRECTION</span>
+      <h3 id="correctionTitle">把这条回复改成你的说法</h3>
+      <p class="correction-incoming" id="correctionIncoming"></p>
+      <label for="correctionReply">修改后的回复</label>
+      <textarea id="correctionReply" maxlength="800" placeholder="写成你真正想发给对方的话"></textarea>
+      <label for="correctionMode">这次修正是否也改变了处理模式？</label>
+      <select id="correctionMode">
+        <option value="">保持原模式</option>
+        <option value="chat">chat</option>
+        <option value="decision">decision</option>
+        <option value="special">special</option>
+      </select>
+      <p class="correction-note">保存后会进入你的回复记忆：后续生成优先参考这段修正；如果选了新模式，还会作为 TextCNN 的待复核候选。</p>
+      <div class="form-foot">
+        <span id="correctionMessage"></span>
+        <button class="primary-action" id="correctionSave" type="button">保存到记忆</button>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/static/console.js?v=12"></script>
+  <script src="/static/console.js?v=13"></script>
 </body>
 </html>
 

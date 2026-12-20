@@ -8,7 +8,7 @@
     if (button) button.setAttribute("aria-label", theme === "dark" ? "切换日间模式" : "切换夜间模式");
   };
   applyTheme(document.documentElement.dataset.theme || "light");
-  const state = { me: null, status: null, coach: null, sources: [], conversations: [], pet: null, assistant: null, healthServices: [], replyEvents: [], ledger: [], ledgerKey: "", feedback: [], importantEvents: [], importantFilter: "all", isAdmin: false };
+  const state = { me: null, status: null, coach: null, sources: [], conversations: [], pet: null, assistant: null, healthServices: [], replyEvents: [], ledger: [], ledgerKey: "", feedback: [], importantEvents: [], importantFilter: "all", isAdmin: false, correctionTarget: null };
   // 项目根目录下的启动脚本；不写死盘符，台式机/笔记本通用。
   const launch = "启动窗口助手.bat";
 
@@ -122,11 +122,28 @@
         const quote = document.createElement("blockquote");
         quote.textContent = item.incoming || "（未记录对方原话）";
         const reply = document.createElement("p");
-        reply.textContent = item.reply;
+        reply.textContent = item.correction ? item.correction.corrected_reply : item.reply;
         const meta = document.createElement("div");
         meta.className = "ledger-meta";
         meta.textContent = `${fmt(item.time)} · ${item.title || "桌面窗口"} · ${item.actionLabel || "已生成"}`;
         row.append(quote, reply, meta);
+        if (item.correction) {
+          const corrected = document.createElement("div");
+          corrected.className = "ledger-corrected";
+          corrected.textContent = "已按你的修正进入记忆，后续建议会优先参考这段回复。";
+          row.append(corrected);
+        }
+        const actions = document.createElement("div");
+        actions.className = "ledger-actions";
+        if (item.id) {
+          const edit = document.createElement("button");
+          edit.type = "button";
+          edit.className = "small-action";
+          edit.textContent = item.correction ? "再次修正" : "修正回复";
+          edit.addEventListener("click", () => openCorrection(item));
+          actions.append(edit);
+        }
+        if (actions.children.length) row.append(actions);
         el.append(row);
       });
       return;
@@ -266,8 +283,10 @@
   const loadLedger = async () => {
     if ((state.replyEvents || []).length) {
       state.ledger = state.replyEvents.map((e) => ({
+        id: e.id,
         incoming: e.incoming,
         reply: e.reply,
+        correction: e.correction || null,
         time: e.created_at,
         title: e.source || "桌面窗口",
         actionLabel: ({ generated: "已生成", copied: "已复制", confirmed: "已确认", sent: "已发送", ignored: "已忽略" })[e.action] || "已生成",
@@ -503,7 +522,7 @@
     if (importantEvents.status === "fulfilled") state.importantEvents = importantEvents.value.events || [];
     render();
     const key = (state.conversations || []).map((c) => `${c.id}:${c.updated_at}`).join("|")
-      + "|" + (state.replyEvents || []).map((e) => `${e.id}:${e.action}`).join("|");
+      + "|" + (state.replyEvents || []).map((e) => `${e.id}:${e.action}:${e.correction ? e.correction.id : 0}`).join("|");
     if (key !== state.ledgerKey) {
       state.ledgerKey = key;
       loadLedger();
@@ -712,6 +731,55 @@
     });
   });
   loadModelDemo();
+
+  const openCorrection = (item) => {
+    if (!item || !item.id) return;
+    state.correctionTarget = item;
+    $("#correctionIncoming").textContent = item.incoming || "（未记录对方原话）";
+    $("#correctionReply").value = item.correction ? item.correction.corrected_reply : (item.reply || "");
+    $("#correctionMode").value = item.correction ? (item.correction.corrected_mode || "") : "";
+    $("#correctionMessage").textContent = "";
+    $("#correctionModal").hidden = false;
+    setTimeout(() => $("#correctionReply").focus(), 50);
+  };
+  const closeCorrection = () => {
+    $("#correctionModal").hidden = true;
+    state.correctionTarget = null;
+  };
+  $("#correctionClose").addEventListener("click", closeCorrection);
+  $("#correctionModal").addEventListener("click", (event) => {
+    if (event.target === $("#correctionModal")) closeCorrection();
+  });
+  $("#correctionSave").addEventListener("click", async () => {
+    const target = state.correctionTarget;
+    const corrected = $("#correctionReply").value.trim();
+    if (!target || !target.id) return;
+    if (!corrected) {
+      $("#correctionMessage").textContent = "请先写下你想让系统学会的说法。";
+      $("#correctionReply").focus();
+      return;
+    }
+    $("#correctionMessage").textContent = "正在写入记忆…";
+    try {
+      await api("/api/reply-corrections", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
+        body: JSON.stringify({
+          reply_event_id: target.id,
+          incoming: target.incoming || "",
+          original_reply: target.correction ? target.correction.original_reply : (target.reply || ""),
+          corrected_reply: corrected,
+          corrected_mode: $("#correctionMode").value,
+        }),
+      });
+      closeCorrection();
+      state.ledgerKey = "";
+      toast("已保存到回复记忆，下一条建议会优先参考");
+      await load();
+    } catch (_) {
+      $("#correctionMessage").textContent = "保存失败，请检查登录状态或稍后重试。";
+    }
+  });
 
   const maybeStartDesktop = async () => {
     const requested = new URLSearchParams(location.search).get("desktop") === "1"

@@ -201,6 +201,20 @@ class ReplyEvent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
 
 
+class ReplyCorrection(Base):
+    __tablename__ = "reply_corrections"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    reply_event_id: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
+    incoming: Mapped[str] = mapped_column(Text, default="")
+    original_reply: Mapped[str] = mapped_column(Text, default="")
+    corrected_reply: Mapped[str] = mapped_column(Text, default="")
+    corrected_mode: Mapped[str] = mapped_column(String(16), default="")
+    source: Mapped[str] = mapped_column(String(120), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
 class DesktopHandoff(Base):
     __tablename__ = "desktop_handoffs"
 

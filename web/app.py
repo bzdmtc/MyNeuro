@@ -35,7 +35,7 @@ from monitor import snapshot as monitor_snapshot
 from stack_manager import get_job as get_stack_job, start_stack
 from desktop_launcher import start_desktop
 from event_detector import decision_prompt, rule_mode
-from db import AuthSession, Conversation, Feedback, ImportantEvent, Message, PetSetting, ReplyEvent, SessionLocal, User, get_db, init_db, utcnow
+from db import AuthSession, Conversation, Feedback, ImportantEvent, Message, PetSetting, ReplyCorrection, ReplyEvent, SessionLocal, User, get_db, init_db, utcnow
 from routes_admin import router as admin_router
 from security import SESSION_COOKIE, token_hash
 from routes_auth import router as auth_router
@@ -475,6 +475,27 @@ class AssistantSuggestIn(BaseModel):
     persona: str = ""
 
 
+class ReplyCorrectionIn(BaseModel):
+    reply_event_id: int | None = None
+    incoming: str = ""
+    original_reply: str = ""
+    corrected_reply: str
+    corrected_mode: str = ""
+
+
+def _correction_dict(c: ReplyCorrection) -> dict:
+    return {
+        "id": c.id,
+        "reply_event_id": c.reply_event_id,
+        "incoming": c.incoming,
+        "original_reply": c.original_reply,
+        "corrected_reply": c.corrected_reply,
+        "corrected_mode": c.corrected_mode,
+        "source": c.source,
+        "created_at": c.created_at.isoformat(timespec="seconds") if c.created_at else "",
+    }
+
+
 def importance_of(text: str, mode: str, llm_value: str = "") -> str:
     return rule_importance(text, mode, llm_value)
 
@@ -543,7 +564,7 @@ def local_reply_mode(text: str) -> dict:  # 调 11021 本地 ONNX；超时/失�
 
 
 @app.post("/api/assistant/suggest")
-def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.use"))):
+def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.use")), db=Depends(get_db)):
     text = body.text.strip()
     if not text:
         return JSONResponse({"error": "empty text"}, status_code=400)
@@ -552,8 +573,18 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
     contact = (body.contact or "对方").strip()[:40] or "对方"
     hotkey = (body.hotkey or "Ctrl+Alt+Enter").strip()[:40] or "Ctrl+Alt+Enter"
     incoming = (body.text or body.incoming or "").strip()[-800:]
+    # Human-in-the-loop memory: recent edits are retrieved as few-shot style
+    # examples. They are not used as hard labels for the 3-class TextCNN; a
+    # user-confirmed corrected_mode can separately become a review candidate.
+    correction_rows = db.scalars(
+        select(ReplyCorrection).where(ReplyCorrection.user_id == user.id)
+        .order_by(ReplyCorrection.id.desc()).limit(5)
+    ).all()
+    correction_sig = "|".join(
+        f"{c.id}:{c.corrected_reply[:80]}:{c.corrected_mode}" for c in correction_rows
+    )
     cache_key = "suggest:" + hashlib.sha1(
-        f"{user.id}|{text}|{incoming}|{contact}|{body.persona}|{history}".encode("utf-8")
+        f"{user.id}|{text}|{incoming}|{contact}|{body.persona}|{history}|{correction_sig}".encode("utf-8")
     ).hexdigest()
     cached = CACHE.get_json(cache_key)
     if cached:
@@ -566,6 +597,21 @@ def assistant_suggest(body: AssistantSuggestIn, user=Depends(require_perm("chat.
             remember_important(user.id, contact, incoming, cached.get("reply") or "", cached.get("prompt") or "", cached.get("mode") or "")
         return cached
     system = ASSISTANT_PROMPT + (f"\n用户人设：{persona}" if persona else "")
+    if correction_rows:
+        memories = []
+        for c in correction_rows:
+            item = (
+                f"对方：{(c.incoming or '')[:120]}；"
+                f"原建议：{(c.original_reply or '')[:160]}；"
+                f"用户修正：{(c.corrected_reply or '')[:180]}"
+            )
+            if c.corrected_mode in ("chat", "decision", "special"):
+                item += f"；修正模式：{c.corrected_mode}"
+            memories.append(item)
+        system += (
+            "\n\n用户过去修正过这些建议，优先学习其语气、措辞和边界；"
+            "只作风格/决策参考，不要脱离当前消息照抄：\n" + "\n".join(memories)
+        )
     content = text[-2500:]
     if history:
         content = f"最近对话（只有对方说的话，不含用户自己的回复）：\n{history}\n\n最新消息：\n{content}"
@@ -776,16 +822,64 @@ def reply_events(user=Depends(require_perm("chat.use")), db=Depends(get_db)):
     rows = db.scalars(
         select(ReplyEvent).where(ReplyEvent.user_id == user.id).order_by(ReplyEvent.id.desc()).limit(80)
     ).all()
+    corrections = db.scalars(
+        select(ReplyCorrection).where(ReplyCorrection.user_id == user.id)
+        .order_by(ReplyCorrection.id.desc()).limit(200)
+    ).all()
+    by_event = {}
+    for c in corrections:
+        if c.reply_event_id and c.reply_event_id not in by_event:
+            by_event[c.reply_event_id] = c
     return {
         "events": [
             {
                 "id": r.id, "source": r.source, "incoming": r.incoming,
                 "reply": r.reply, "action": r.action,
                 "created_at": r.created_at.isoformat(timespec="seconds") if r.created_at else "",
+                "correction": _correction_dict(by_event[r.id]) if r.id in by_event else None,
             }
             for r in rows
         ]
     }
+
+
+@app.get("/api/reply-corrections")
+def reply_corrections(user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    rows = db.scalars(
+        select(ReplyCorrection).where(ReplyCorrection.user_id == user.id)
+        .order_by(ReplyCorrection.id.desc()).limit(100)
+    ).all()
+    return {"corrections": [_correction_dict(r) for r in rows]}
+
+
+@app.post("/api/reply-corrections")
+def reply_correction_create(body: ReplyCorrectionIn, user=Depends(require_perm("chat.use")), db=Depends(get_db)):
+    corrected = (body.corrected_reply or "").strip()
+    if not corrected:
+        return JSONResponse({"error": "修改后的回复不能为空"}, status_code=400)
+    event = None
+    if body.reply_event_id:
+        event = db.scalar(
+            select(ReplyEvent).where(ReplyEvent.id == body.reply_event_id, ReplyEvent.user_id == user.id)
+        )
+        if not event:
+            return JSONResponse({"error": "这条回复记录不属于当前用户"}, status_code=404)
+    mode = (body.corrected_mode or "").strip().lower()
+    if mode not in ("chat", "decision", "special"):
+        mode = ""
+    row = ReplyCorrection(
+        user_id=user.id,
+        reply_event_id=event.id if event else None,
+        incoming=(body.incoming or (event.incoming if event else "")).strip()[:800],
+        original_reply=(body.original_reply or (event.reply if event else "")).strip()[:800],
+        corrected_reply=corrected[:800],
+        corrected_mode=mode,
+        source=(event.source if event else "")[:120],
+    )
+    db.add(row)
+    db.commit()
+    db.refresh(row)
+    return {"ok": True, "correction": _correction_dict(row)}
 
 
 @app.get("/api/important-events")

@@ -414,3 +414,18 @@ button { color: inherit; }
 }
 
 
+
+.ledger-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.ledger-corrected { color: var(--signal); font-size: 10px; margin-top: 5px; }
+.correction-mask { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: rgba(10, 12, 11, .62); backdrop-filter: blur(5px); }
+.correction-card { position: relative; width: min(560px, 100%); padding: 24px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--panel); box-shadow: 0 24px 80px rgba(0, 0, 0, .3); }
+.correction-card h3 { margin: 7px 0 4px; font-family: var(--display); font-size: 24px; font-weight: 400; }
+.correction-close { position: absolute; top: 12px; right: 14px; border: 0; background: transparent; color: var(--muted); font-size: 22px; cursor: pointer; }
+.correction-close:hover { color: var(--paper); }
+.correction-incoming { margin: 10px 0 16px; padding: 10px 12px; border-left: 2px solid var(--amber); background: var(--panel-2); color: var(--muted); font-size: 11px; line-height: 1.6; }
+.correction-card label { display: block; margin: 12px 0 6px; color: var(--muted); font-size: 10px; }
+.correction-card textarea, .correction-card select { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); color: var(--paper); padding: 10px; font-size: 12px; outline: none; }
+.correction-card textarea { min-height: 120px; resize: vertical; line-height: 1.6; }
+.correction-card textarea:focus, .correction-card select:focus { border-color: var(--signal); }
+.correction-note { color: var(--muted-2); font-size: 9px; line-height: 1.6; }
+.correction-card .form-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
