@@ -95,7 +95,7 @@ def parse_chat(image: Any) -> dict:  # 输入窗口截图，输出 other/self/pe
     if not current:
         current = [it for it in cleaned if not _is_date(it["text"])]
 
-    other, self_lines, unknown, ordered = [], [], [], []
+    other, self_lines, unknown, noise, ordered = [], [], [], [], []
     for it in sorted(current, key=lambda x: (x["y1"], x["x1"])):
         cx = (it["x1"] + it["x2"]) / 2 / max(1, w)
         text = it["text"].strip()
@@ -129,7 +129,7 @@ def parse_chat(image: Any) -> dict:  # 输入窗口截图，输出 other/self/pe
         else:
             side = "unknown"
         if _looks_garbled(text):
-            unknown.append(text)
+            noise.append(text)
             continue
         if side == "other":
             other.append(text)
@@ -161,6 +161,7 @@ def parse_chat(image: Any) -> dict:  # 输入窗口截图，输出 other/self/pe
         "self_lines": dedupe(self_lines),
         "pending_lines": dedupe(pending),
         "unknown_lines": dedupe(unknown),
+        "noise_lines": dedupe(noise),
         "garbled_lines": dedupe(unknown),
         "pending_confidence": round(pending_confidence, 3),
         "latest_date": dates[-1]["text"] if dates else "",

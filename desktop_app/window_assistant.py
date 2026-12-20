@@ -697,11 +697,28 @@ class WindowReplyApp:
                     except Exception:
                         pass
                 img = self.grabber.grab() if self.grabber else None
-                # WGC is the primary path and captures an occluded (but not
-                # minimized) window correctly. Do NOT replace a good WGC frame
-                # with PrintWindow: when QQ is covered, PrintWindow often
-                # returns the covering app or a black/stale surface, which was
-                # exactly why HUD only worked after bringing QQ to the front.
+                frames_now = int(getattr(self.grabber, "frames", 0)) if self.grabber else -1
+                quiet = self.grabber is not None and frames_now == getattr(self, "_last_frames", -1)
+                self._last_frames = frames_now
+                if img is not None:
+                    self._canon_size = img.size
+                    self._last_source = "wgc"
+                # WGC is the primary path and captures an occluded window well,
+                # but a covered AND unfocused chat (QQ/WeChat) can stop producing
+                # frames entirely. In that case force a synchronous PrintWindow
+                # render (every ~3 s) and rescale it to the WGC frame size so the
+                # parser's coordinates stay comparable.
+                if self.grabber is None or quiet or img is None:
+                    if time.time() - getattr(self, "_last_pw", 0.0) > 3.0:
+                        self._last_pw = time.time()
+                        got = window_capture.capture_window(int(self.selected["id"]))
+                        if got and got[0] is not None:
+                            pw_img = got[0]
+                            canon = getattr(self, "_canon_size", None)
+                            if canon and pw_img.size != canon:
+                                pw_img = pw_img.resize(canon, Image.LANCZOS)
+                            img = pw_img
+                            self._last_source = "printwindow"
                 if img is None:
                     got = window_capture.capture_window(int(self.selected["id"]))
                     if not got:
@@ -1027,6 +1044,7 @@ class WindowReplyApp:
             data = {
                 "at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "wgc": bool(self.use_wgc),
+                "source": getattr(self, "_last_source", ""),
                 "frames": getattr(self.grabber, "frames", None),
                 "grabber_error": getattr(self.grabber, "error", ""),
                 "grabber_closed": getattr(self.grabber, "closed", None),

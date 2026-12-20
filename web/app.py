@@ -54,7 +54,20 @@ TTS_URL = "http://127.0.0.1:11004/tts/predict"
 TTS_LAST_BACKEND = "none"
 QWEN_TTS_MODEL = os.environ.get("QWEN_TTS_MODEL", "qwen-audio-3.0-tts-flash")
 QWEN_TTS_VOICE = os.environ.get("QWEN_TTS_VOICE", "longanxiaoxin")
-EDGE_TTS_VOICE = os.environ.get("EDGE_TTS_VOICE", "zh-CN-XiaoxiaoNeural")
+def _tts_voice_from_config() -> str:
+    """Voice can be changed without code by editing config/tts_voice.txt."""
+    try:
+        p = ROOT / "config" / "tts_voice.txt"
+        return p.read_text(encoding="utf-8").strip().splitlines()[0].strip()
+    except Exception:
+        return ""
+
+
+EDGE_TTS_VOICE = (
+    os.environ.get("EDGE_TTS_VOICE", "").strip()
+    or _tts_voice_from_config()
+    or "zh-CN-XiaoxiaoNeural"
+)
 try:
     import qwen_tts
 except Exception:  # optional provider; edge remains available
