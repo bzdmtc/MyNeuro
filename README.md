@@ -74,10 +74,11 @@ scripts/             # 环境与数据工具
 ### 1. 数据与人工标注
 
 ```text
-768 条中心训练集，全部 reviewed=1
+1,068 条训练集，全部 reviewed=1
   281 条核心：人工 189 / 定向合成 79 / OCR 13
   487 条扩样复核：chat 243 / decision 142 / special 102
-标签：chat 417 / decision 199 / special 152
+  300 条公开数据集：Slim-LCCC 150 + 客服任务 150（人工复核；chat 135 / decision 78 / special 87）
+标签：chat 552 / decision 277 / special 239
 重要度：high 97
 ```
 
@@ -92,20 +93,20 @@ high      重要度，不等于阻断
 
 工具：`scripts/label_reply_mode_gui.py`（AI 预标 + 人工复核，快捷键 `1/2/3`、`h`、`r`）。
 
-候选池：`course/eval/reply_mode_candidates.csv`（1,000 条已复核）+ `course/eval/reply_mode_expansion_candidates.csv`（487 条扩样复核），合计 **1,487 条**。查看命令：
+候选池：`course/eval/reply_mode_candidates.csv`（1,000 条已复核）+ `course/eval/reply_mode_expansion_candidates.csv`（487 条扩样复核）+ `course/eval/reply_mode_public_candidates.csv`（300 条公开数据集，Slim-LCCC 150 + 客服任务 150，全部人工复核），合计 **1,787 条**。查看命令：
 
 ```powershell
 .\.envs\zlr\python.exe scripts\label_reply_mode_gui.py --csv course\eval\reply_mode_candidates.csv
 ```
 
-公开数据补充（**待人工复核，尚未并入训练集**）：
+公开数据补充（**300 条已人工复核并并入训练集**）：
 
 ```text
 Slim-LCCC（Apache-2.0）：AI-ModelScope/Slim-LCCC-zh
 客服任务语料（Apache-2.0，合成）：zhouyang55666/customer_json
-产物：course/eval/reply_mode_public_candidates.csv（300 条，reviewed=0）
-复核：scripts/label_reply_mode_gui.py --csv ...
-合并：scripts/merge_public_reviewed.py（只合并 reviewed=1）
+产物：course/eval/reply_mode_public_candidates.csv（300 条，reviewed=1）
+复核：scripts/label_reply_mode_gui.py --csv course\eval\reply_mode_public_candidates.csv
+合并：scripts/merge_public_reviewed.py（已合并 300 条；训练集 1,068）
 说明：docs/defense/公开数据来源与复核流程.md
 ```
 
@@ -132,17 +133,17 @@ Dropout
 导出 ONNX
 ```
 
-结果（TextCNN 为 768 条扩样随机切分；TF-IDF/fine-tune 仍为 281 核心数据）：
+结果（TextCNN 为 1,068 训练集随机切分；TF-IDF/fine-tune 仍为 281 核心数据）：
 
 | 模型 | accuracy | macro-F1 |
 |---|---|---|
 | 规则基线（281） | 0.753 | 0.611 |
 | char TF-IDF + LR（281） | 0.849 ± 0.023 | 0.809 ± 0.030 |
 | char TextCNN（281 核心） | 0.812 ± 0.022 | 0.745 ± 0.037 |
-| char TextCNN（768 扩样） | 0.907 | 0.896 |
+| char TextCNN（1,068 训练集） | 0.8467 | 0.8294 |
 | RoBERTa 编码器 + 3 类头 fine-tune（281） | 0.860（57 test） | 0.841（57 test） |
 
-TextCNN 扩样后随机切分指标明显升高，但新增 487 条是模板改写候选、与主集同源，不能把 0.907 当作独立泛化；281 核心测试仍为 0.812/0.745。保留两条路线，是为了说明“不是只跑了一个模型”，而不是把神经网络结果包装成更高。
+TextCNN 在 1,068 训练集上随机切分得到 0.8467 / 0.8294；其中 487 条是模板改写、300 条来自公开数据集，不能把新指标直接当独立泛化。281 核心测试仍为 0.812/0.745。保留两条路线，是为了说明“不是只跑了一个模型”，而不是把神经网络结果包装成更高。
 
 ### 3. 部署
 
@@ -171,7 +172,7 @@ POST /predict  {"text":"明天能陪我去青城山吗？"}
 | 情感/意图/攻击 F1 | 0.689 / 0.695 / 0.704 |
 | 回复模式（TF-IDF + LR） | n=281，accuracy 0.849 ± 0.023，macro-F1 0.809 ± 0.030 |
 | 回复模式（TextCNN 281 核心） | accuracy 0.812 ± 0.022，macro-F1 0.745 ± 0.037 |
-| 回复模式（TextCNN 768 扩样） | accuracy 0.907，macro-F1 0.896（随机切分，偏高，不作泛化结论） |
+| 回复模式（TextCNN 1,068 训练集） | accuracy 0.8467，macro-F1 0.8294（随机切分，偏高，不作泛化结论） |
 | Web 端到端 | 文字约 0.7 s / 语音约 2–8 s（edge 首次） |
 
 ## 文档

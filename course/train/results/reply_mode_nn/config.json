@@ -1,6 +1,6 @@
 {
-  "emb": 96,
-  "filters": 96,
+  "emb": 64,
+  "filters": 64,
   "dropout": 0.3,
   "lr": 0.002,
   "epochs": 28,

@@ -1,301 +1,301 @@
 ﻿id,text,label,label_llm,label_llm_reason,source,reviewed,note
-public-0001,我设了密码～～～,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0002,"我真的想说,你最近肿么就没一天好日子可以舒坦点过~~,要不要去烧香拜佛？？",decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0003,你回瓜沥啦,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0004,我貌似看到你身份证号了,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0005,付款后填写完资料提交时显示“安全代码不匹配”有人知道咋回事吗,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0006,请吃饭咯,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0007,加油拉，我都同自己打打气先得,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0008,你喜欢和你拍照的男朋友啊！,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0009,想买就买还给自己找契机了我要抢蓝色的！,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0010,分装是一圈胶带缠在塑料卡上那个吗,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0011,太夸张了，人家只是说你水军，你就要骂人，这语气，句句都是满满的酸涩……,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0012,啊嘞，抢同事生意，小心我举报你,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0013,莫生气啊，大晚上的,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0014,注意酒店安全就好了我觉得,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0015,男票叫一个特别好玩的女生叫老婆我都忍了就怕一吵架就分手了,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0016,毛茸茸和亮晶晶吧…嘿嘿…过两天回沈阳？这么棒啊！你们没开学嘛？哪天回来啊？可以来找我玩哦…请你吃饭…还可以一起自习…,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0017,3d车贴，刚看到贴纸边缘了,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0018,尽量晚上不要吃饭对身体好,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0019,有没有刷单购物诈骗的？,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0020,哥，他们说，你们分手了，是不是真的，别学文章啊！,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0021,我以为你会最后出现在镜头里，为了等着看你一眼，一直看他们磨磨唧唧的告别女神都提醒好几遍了，结果，最后，我竟然没看到你！！！！！！,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0022,你居然背着我去看电影,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0023,天呐酵墅的面包改天要去吃,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0024,举报了发姐妹照片都不推一推脸,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0025,有暂住证\'在当地办可以吗？\'\'身上只带身份证\'没带户口簿,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0026,更何况，你咋知道高三毕业就一定未成年嘞，万一别人上学晚呢？,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0027,啥时候请我吃饭,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0028,南方吃饭是有公筷的。,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0029,在阳光下才是紫色的美我也动心,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0030,异地刚分手,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0031,太阳当空照,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0032,我在想，如果这部剧播完我该怎么办啊？,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0033,我跟我爸妈说你要跟我分手,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0034,是不是该请我吃饭了,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0035,你咋不找我？~！,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0036,要不要一起吃个饭,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0037,你的姐妹很漂亮能约吗,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0038,不好意思一直在看直播提出问题可以但是不是让你随意踩,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0039,和你的手机分手,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0040,你真奢侈，我想问你要不要一起去做SPA,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0041,我没有深水潜水证也，只能浮浅。徐小妞貌似还不会游泳，所以不知道她愿意不,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0042,大半辈子不联系的，结婚的就来电话。。。次奥,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0043,哈哈哈我这不准备借钱你嘛你不换我就可以换了比我的3.5总要好咯,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0044,小心啊我脚拗柴一周都还走不了路,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0045,看清明节我要不要去南京如果不去蓝后我们约约约,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0046,虽然情侣做得不对，但查身份证真的挺烦的。。,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0047,你是真的喜欢这个包款,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0048,哇塞你们俩是去约会了么,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0049,分手了！,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0050,最近我看的那一本，隐婚100分：惹火娇妻嫁一送一挺好看的女主很霸气性格不软弱男主是总裁人设男二是黑道枭雄挺好看的不知道你看过没，男二非常霸道对女主特好，就是不会追女主，不会说情话只会威胁她然后绑着她结果被男一截胡了,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0051,你好坏啊将人家的隐私抛上网还附带小裤裤。,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0052,博主的意思是即使我们相隔千里我还是可以请你们吃饭,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0053,跳舞的身材肯定好，曲靖呢,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0054,家暴,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0055,白裙子配杏色平底鞋好好看！！,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0056,出国又怎么了？出国了还会回国啊！有男朋友又怎么了？有男朋友还是会分手啊！,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0057,我爱你啊你还回来吗,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0058,如果我今晚都无动静记得帮我报警我可能被人拐了,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0059,不瘦10斤请我吃饭，瘦了10斤我请你请我吃饭,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0060,杀狗官的林大侠是肖老师的原创吗？,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0061,我把你叫醒,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0062,情商密码在哪买？,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0063,悄悄过去留下小秘密,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0064,嫂嫂好,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0065,你上班时间是几点到几点啊,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0066,有什么不好意思问的！你问嘛我们来回答你,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0067,我一个远房的表姐超小只,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0068,19号吃饭，18号我们还是照旧网球吧,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0069,我的老师全程冷脸头都没抬几下中间还有一个老师出去了,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0070,说不清楚，所以就不报警？这理由够可以。还有我只是以那些键盘侠的口吻回复他们，如果你觉得我是键盘侠，那就是默认他们也是。,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0071,还不分手？,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0072,主子掉毛严重吗,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0073,身份证不是不能带妆吗,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0074,未成年要不,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0075,想分手了，不想结婚,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0076,我现在也讨厌你,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0077,你是谁,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0078,怎么感觉你到处觅食？都不回家吃饭。,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0079,昨晚去酒店吃饭回来就不舒服了，不懂是感冒还是吃了不合适的东西，一身肌肉都痛，头也痛，还想吐,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0080,吾饮良品还蛮好喝的,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0081,请吃饭有我没？,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0082,男朋友土生土长杭州人…本来打算毕业去找他…共同在杭州生活…但是我觉得他已经不喜欢我了…今晚打算说分手杭州…我也可能不会再去了吧…再见了杭州,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0083,世界首富就整天让人请吃饭？！,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0084,我想我可以一个人生活。。。啦啦啦,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0085,原来还没有吃饭哦？,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0086,叼了，唉每天都一个人去看电影，买票的时候看到旁边是两个被买掉的座位都不想坐这些小情侣旁边,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0087,来来来，让我们相约一起看电影吧,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0088,祝你这次和G分手,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0089,来来来约会,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0090,哥是不想挂科，加上在宿舍略颓,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0091,不加班请我吃饭呗,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0092,有什么约会？,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0093,7号了今天。,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0094,我也愿意拉着你走，就是你现在胖了我有点拉不动,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0095,你已经都不搭理我们了好么,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0096,别不愉快什么都不能影响吃饭的心情,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0097,我说我不爱吃饭你就可劲吃,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0098,我就在上海，去年就是去了江湾，还是上海最好，连续两天，可以约！！！只不过好了黄牛了,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0099,乖~给你讲个秘密我在寝室的,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0100,加油亲快快好起来～～,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0101,你就是想约我看电影吃糖，请直说,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0102,啥时候请我吃饭啊,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0103,我刚分手,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0104,你们家宝贝要不要来噢。,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0105,总有一些人，让人觉得这个冬天特别温暖,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0106,我还没到？你报警了吗？,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0107,改天遇到以前的室友请他喝盘酒叙旧叙旧,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0108,快看热搜郑恺要分手了,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0109,可乐不会长胖！每日饮食要搭配好，不要吃饭，吃菜就好！！,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0110,幸福的孩子什么时候出来阿~带我去吃饭,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0111,男朋友的妹妹就是这样，我讨厌死了又没立场骂她却还要憋着和她一起吃饭,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0112,分手快乐祝你快乐,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0113,我以为你突然掉下去了就拉着你,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0114,充绒量有没有这么多我也不知道。卖家这么说我也不知道怎么验证,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0115,分手后怎么样快速走出失恋,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0116,什么不好，妻管严,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0117,分手快乐…,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0118,。。我早分手了啊你不知道的啊,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0119,这会儿还这么多人呐，哈哈，我开玩笑的，昨儿看电影回来晚些，以后一定早睡早起！不吃大肉包纸！,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0120,这是谁？今天约会很开心？,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0121,你吃的自助餐吗,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0122,看时间～～有没有很神～,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0123,涉黄举报了,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0124,你呢~~是不是要请吃饭了？,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0125,改天我喝咖啡，你弹琴吧！,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0126,终于看到学渣了,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0127,晚安芝麻……但是我真的好难过，我给他发了无数条消息他都能视而不见，即便分手也要说清楚吧，电话也不接，我真的谈恋爱谈到我这个份上我很绝望,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0128,默默的点了举报,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0129,情人节前分手?,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0130,现在我们年轻人都看开了。恋爱算什么？有可能分手。结婚又怎样？离婚的也很多。离婚又怎样？离婚的那么多也不会死。总之可以说是很佛系了。最重要是自己开心。。。,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0131,三文鱼吃到撑,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0132,你家门口是景区,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0133,做梦都梦到在吃,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0134,巨你咋啦，,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0135,大一就一次过了考了80多,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0136,学渣注定只能学文,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0137,最近株洲巨冷，长沙估计也是，多穿衣服多吃饭！,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0138,？谁谈恋爱了我没有那个双鱼我没答应,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0139,诶，恭喜你想我新方法,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0140,借我点，我揭不开锅了,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0141,因为某人去约会了所以你落单了,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0142,我还没睡着,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0143,好心分手,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0144,可是我周五就回家了，国庆后再约吧～,chat,chat,规则：普通闲聊,public-lccc,0,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0145,我还有问题，那些分手时不挽留的男生是怎么想的，就是因为不喜欢了吗，还是因为累了,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0146,什么时候和鹿晗分手？？？,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0147,生日快乐，清明请我吃饭,decision,decision,规则：邀约/承诺/时间,public-lccc,0,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0148,我们分手了然后又和好了,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0149,昨天分手了他说没之前那么喜欢了。吵架闹矛盾还可以解决，但不喜欢了就是不喜欢了不想让感情变质还不如放手保留那份美好的回忆，谢谢你的出现让我成长，再见不负遇见。有缘看到这里抱抱我好吗,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0150,你忘记来帮我装奖状，我只要电钻和固定的钉子，能借我不！,special,special,规则：风险/钱/隐私/安全,public-lccc,0,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
-public-0151,我这边的信息是：绑定手机号为19****8626。账号登不上了，提示密码错误,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0152,用户请求: 麻烦协助申请退货退款。原因为色差太大；商品名称是垃圾袋 主题: 用户希望申请退货退款。 所需信息: 需要补充订单号。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0153,查一下中通单号ZT762897193221,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0154,我的订单EC-058D6789949510FE怎么还没动静。补充信息：商品：书架,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0155,查一下极兔单号JT860711621751,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0156,用户请求: 我需要查询退款进度 补充：订单号是EC-590E719D36FEC0AC，支付方式是银行卡 主题: 用户希望查询退款进度。 所需信息: 需要补充金额。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0157,我的账号被冻结了怎么回事。补充信息：绑定手机号：18****3116,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0158,用户: 客服你好，学习账户的诉求是核查学习账户登录异常。 系统: 了解，以您最新说明为准。 用户: 你好，学习账户信息补充一下，登录方式为手机号验证码。 用户: 学习账户信息补充一下，手机号为18****0826。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0159,用户请求: 咨询一下核查用券异常 补充：优惠券：品类八折券 主题: 用户希望核查用券异常。 所需信息: 需要补充商品名称。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0160,涉及金额为919.49。EC-7DF9A077298FDF3B的退款麻烦加急处理,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0161,你好，订单号：EC-BF567FE16F70BA14 支付方式为信用卡。支持货到付款吗,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0162,怎么注销账号。补充信息：绑定手机号：18****9955,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0163,分期付款有手续费吗。补充信息：订单号是EC-79B2BDE4A2FE8B51,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0164,订单号：EC-B918C28E3B188248。退的1417.50元怎么还没退回来,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0165,441.50元可以分几期 支付方式是银行卡,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0166,订单号：EC-E1FA5173F564053F。投诉商家虚假宣传，料理机与描述完全不符,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0167,手机收不到验证码，13****9593,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0168,你好，我这边的信息是：券名称为新人专享券。会员日的券什么时候发放,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0169,用户请求: 请帮忙查询商品库存。颜色为白色 主题: 用户希望查询商品库存。 所需信息: 需要补充商品名称。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0170,用户: 投诉的诉求是登记投诉。 系统: 收到，请继续补充。 用户: 投诉这边，原因就按配件缺失。 用户: 投诉信息补充一下，订单号为EC-D6EB58CE60A68876。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0171,用户请求: 商品名称是微波炉；订单号是EC-077EFD67618F4AFF。咨询一下申请换货 主题: 用户希望申请换货。 所需信息: 需要补充原因。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0172,我这边的信息是：订单号为EC-D8AE98D93A38CA08。银行卡付不了款，急死人了,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0173,收货地址默认改成济南的那个。补充信息：绑定手机号：18****1283,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0174,下单日期为2026-06-10；商品：牛仔裤。取消订单EC-0F92546EF82FD23A，拍错了,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0175,承运商：圆通。催催我的包裹，JT560651212435，着急用,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0176,订单号EC-D88EB943B5C294E9。老花镜出现尺寸与描述不符，我想退货退款。先查询政策，不要提交申请。我已上传商品问题照片作为凭证。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0177,客服你好，我的退货申请EC-4E730117094BEF39处理到哪一步了。补充信息：商品是精华水,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0178,快递单号：BT693462172603。承运商为百世。收到的包裹外包装破了，袜子也压坏了,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0179,蓝牙鼠标出现发错货，我想退货退款。 订单号：EC-362ED93F33C17C7C,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0180,帮我查下重庆云启电子商务有限公司抬头的发票状态 订单号是EC-CEF30DD5A70E1240,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0181,我这边的信息是：下单日期是2026-08-02。取消订单EC-F9963FB40E929B15，拍错了,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0182,化妆棉出现七天无理由，我想退货退款。。对应订单是EC-2EB343D24373D159。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0183,绑定手机号换了，帮我改成15****2670,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0184,账号登不上了，提示密码错误 绑定手机号为18****4488,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0185,用户: 账户的诉求是核查账户异常。 系统: 了解，以您最新说明为准。 用户: 客服你好，账户信息补充一下，手机号为15****4710。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0186,用户: 账户的诉求是核查账户异常。 系统: 我会按您提供的信息记录。 用户: 账户信息补充一下，手机号为19****7677。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0187,承运商是韵达；快递单号是YD785890891524。我的电动牙刷发的什么快递，到哪了,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0188,订单EC-BD29FB44D752E037的书法基础报名因为重复报名需要取消,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0189,用户请求: 我想查询发票。发票抬头为东莞云启科技有限公司 主题: 用户希望查询发票。 所需信息: 需要补充订单号。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0190,用户请求: 商品名称：围巾。我想领取优惠券 主题: 用户希望领取优惠券。 所需信息: 需要补充优惠券。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0191,你好，我这边的信息是：快递单号：YT212208951982。承运商为圆通。我买的筋膜枪现在到哪个城市了,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0192,我这边的信息是：订单号为EC-D90EEEDB0B38A656。支持货到付款吗,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0193,用户请求: 我想核查异常扣费 补充：金额为23.53 主题: 用户希望核查异常扣费。 所需信息: 需要补充手机号、账单月份。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0194,用户: 会员的诉求是办理积分权益。 系统: 了解，以您最新说明为准。 用户: 会员这边，优惠券就按会员日五折券。 用户: 我说的是会员业务，会员等级填铂金会员。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0195,积分咋兑换满199减30。补充信息：会员等级是钻石会员,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0196,银行卡付不了款，急死人了 订单号是EC-D4B2374398ACB12B,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0197,我希望登记网约车投诉 信息补充：原因填行程有变，订单号填EC-5491486FC80FB4AE,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0198,用户: 投诉的诉求是登记投诉。 系统: 好的，还有需要确认的信息吗？ 用户: 投诉信息补充一下，订单号为EC-272DA9BEAD7ADFE7。 用户: 撤回投诉的订单号信息，先留空。 用户: 投诉的原因是配件缺失。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0199,用户: 会员的诉求是查询会员权益。 用户: 会员信息补充一下，会员等级为铂金会员。 系统: 了解，以您最新说明为准。 用户: 撤回会员的会员等级信息，先留空。 用户: 会员的优惠券是会员日五折券。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0200,学员王同学想把CL-91B57479DF57C207班的课调到2026-12-10,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0201,用户: 物流的诉求是核查物流异常。 系统: 好的，还有需要确认的信息吗？ 用户: 我说的是物流业务，快递单号填DPK977248547079。 系统: 好的，还有需要确认的信息吗？ 用户: 我说的是物流业务，城市填西安。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0202,撤销换货申请，东西我将就用了。补充信息：订单号为EC-02245BD51F00DCAA；商品是雨伞,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0203,您好，订单号为EC-E335D55CBE8B13CE。可以用白条付款吗,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0204,退款什么时候到账啊，订单EC-77EEC5E8B813E3CB,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0205,绑定手机号换了，帮我改成15****3193,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0206,用户: 支付的诉求是核查支付失败。 系统: 还有需要更正的内容吗？ 用户: 我说的是支付业务，支付方式填银行卡。 系统: 了解，以您最新说明为准。 用户: 支付信息补充一下，订单号为EC-E616EFA9189DDD1F。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0207,麻烦核实直发梳的不喜欢了问题，我打算仅退款。先查询政策，不要提交申请。 订单号：EC-DF9D8976A62E2366,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0208,退款显示成功但我云闪付里没收到 涉及金额：97.85,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0209,麻烦协助查询转账限额。脱敏账号填账户尾号1802 银行：示例银行B,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0210,用户请求: 麻烦协助查询发票。发票抬头为福州云启电子商务有限公司 主题: 用户希望查询发票。 所需信息: 需要补充订单号。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0211,你好，请帮我查询存款到期日，相关信息如下：存款类型填整存整取存款。脱敏账号为账户尾号0077。期限为三年,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0212,垃圾桶不要了，直接退钱吧。补充信息：涉及金额：2431.26,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0213,你好，请帮我查询转账进度，相关信息如下：金额：103.19；脱敏账号：账户尾号8977；日期为2026-09-10,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0214,客服你好，收货地址默认改成贵阳的那个,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0215,用户: 贷款的诉求是查询提前还款流程。 用户: 贷款的贷款编号是LN-8547E944D35FBFD6。 系统: 了解，以您最新说明为准。 用户: 您好，贷款这边，金额就按2935.77。 用户: 确认一下，最终贷款的金额是1197.19。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0216,用户: 支付的诉求是核查支付失败。 用户: 支付的支付方式是银行卡。 用户: 关于支付，订单号：EC-33A50AC759CD8F13。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0217,你好，我这边的信息是：商品是豆浆机，订单号为EC-4B12DA179ECA4A82。我想取消2026-05-20下的那笔订单,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0218,用户请求: 商品名称是折叠椅。麻烦协助核查用券异常 主题: 用户希望核查用券异常。 所需信息: 需要补充优惠券。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0219,客服你好，账号登不上了，提示密码错误 绑定手机号为19****7036,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0220,我这边的信息是：商品：拉杆箱。东西到了，确认一下收货，订单EC-83E862A37913DDC1,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0221,用户请求: 咨询一下查询优惠券规则 补充：商品名称是电吹风 主题: 用户希望查询优惠券规则。 所需信息: 需要补充优惠券。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0222,用户: 优惠券的诉求是核查用券异常。 用户: 优惠券信息补充一下，优惠券为满199减30。 系统: 我会按您提供的信息记录。 用户: 优惠券这边，商品名称就按口红。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0223,客服你好，自有品牌台灯开不了机，申请售后维修 订单号：EC-DF6D8C7F1A6D799D,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0224,我这边的信息是：下单日期是2026-08-06。订单EC-2E6EB7DCC3E4E682我已经收到了，帮我确认收货,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0225,客服你好，订单号为EC-5DAE731187EBDB80 商品是项链。撤销换货申请，东西我将就用了,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0226,你好，物流显示已签收，可是我没收到老花镜啊 承运商为百世,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0227,账户账户尾号6781的一年定期存款何时到期,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0228,用户: 物流的诉求是修改配送地址。 系统: 还有其他信息需要补充吗？ 用户: 物流信息补充一下，快递单号为DPK433050350240。 用户: 物流信息补充一下，城市为宁波。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0229,扣了165.59元但订单显示未支付,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0230,手机收不到验证码，18****2032,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0231,客服你好，订单EC-6A076E88D7F05B2B都三天了咋还不发货 商品：鞋架,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0232,电子发票发到我邮箱了吗。补充信息：订单号为EC-C910250B057D9A8F,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0233,用户: 转账的诉求是查询转账限额。 用户: 关于转账，银行：示例银行C。 系统: 收到，请继续补充。 用户: 转账这边，脱敏账号就按账户尾号7810。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0234,用户: 客服你好，优惠券的诉求是核查用券异常。 用户: 关于优惠券，优惠券：无门槛5元券。 系统: 还有需要更正的内容吗？ 用户: 优惠券这边，商品名称就按衣架。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0235,我这边的信息是：绑定手机号：13****6892。如何注销账号,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0236,手机号是19****9099。请帮我办理号码挂失,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0237,快递SF948539758358卡在石家庄三天了，催一下,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0238,用户请求: 发票抬头：杭州云启电子商务有限公司。我需要修改发票 主题: 用户希望修改发票。 所需信息: 需要补充订单号。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0239,我这边的信息是：承运商是中通。快递SF769150262397帮我改送到南昌的新地址,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0240,用户: 投诉的诉求是登记投诉。 系统: 还有需要更正的内容吗？ 用户: 投诉信息补充一下，订单号为EC-1A8EAACA4D2BEFDB。 用户: 投诉的原因是质量有问题。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0241,我的账号被冻结了怎么回事。补充信息：绑定手机号为15****5389,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0242,这张券2026-06-15就过期了吗。补充信息：券名称：品类八折券,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0243,订单号：EC-F4C7F547D479D107。电子发票麻烦重开一张，抬头改为郑州云启科技有限公司，税号91HXM5CDC8722LX3J9,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0244,用户: 会员的诉求是查询会员权益。 系统: 好的，已了解您的需求。 用户: 会员这边，优惠券就按满199减30。 系统: 我会按您提供的信息记录。 用户: 会员这边，会员等级就按金卡会员。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0245,用户请求: 我需要登记投诉。订单号：EC-EB0FB80FC55A47D8 主题: 用户希望登记投诉。 所需信息: 需要补充原因。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0246,用户: 客服你好，优惠券的诉求是核查用券异常。 系统: 了解，以您最新说明为准。 用户: 我说的是优惠券业务，商品名称填路由器。 用户: 优惠券的商品名称不要用之前那个了，换成洗面奶。 用户: 优惠券这边，优惠券就按满299减50。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0247,学员王同学想把CL-52D67DD0D6ED4B1B班的课调到2027-01-04,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0248,用户请求: 商品名称为眼霜。咨询一下咨询商品信息 主题: 用户希望咨询商品信息。 所需信息: 需要补充颜色。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0249,用户: 投诉的诉求是登记投诉。 系统: 好的，已了解您的需求。 用户: 客服你好，我说的是投诉业务，订单号填EC-A654E8EEC1AC3D29。 系统: 我会按您提供的信息记录。 用户: 投诉这边，原因就按质量有问题。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0250,用户: 您好，投诉的诉求是登记投诉。 用户: 投诉这边，原因就按质量有问题。 用户: 关于投诉，订单号：EC-BBD1EDA4C7E0A56A。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0251,你好，退款都五天了还没到账，催一下 涉及金额：176.26 订单号是EC-1E230F58EB1D25DC,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0252,订单EC-AC61F336F42E8255的商务英语报名因为个人计划有变需要取消,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0253,我要投诉订单EC-835DD8B61F782F1A，原因是出行计划取消,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0254,订单EC-93273989FEC2E4B4我已经收到了，帮我确认收货,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0255,用户: 账户的诉求是核查账户异常。 系统: 请继续说明，我在记录。 用户: 你好，我说的是账户业务，手机号填18****7898。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0256,用户: 支付的诉求是咨询分期支付。 系统: 请继续说明，我在记录。 用户: 支付信息补充一下，支付方式为银行卡。 系统: 了解，以您最新说明为准。 用户: 你好，支付信息补充一下，订单号为EC-41620BCF86C910EC。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0257,用户: 转账的诉求是查询转账限额。 系统: 我会按您提供的信息记录。 用户: 我说的是转账业务，脱敏账号填账户尾号0071。 用户: 你好，关于转账，银行：示例银行D。 用户: 确认一下，最终转账的银行是示例银行B。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0258,退的246.09元怎么还没退回来,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0259,我搬家了，ZT918531438195能改地址吗。补充信息：承运商：申通,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0260,您好，咨询一下，如何核查异常扣费。金额填37.55；手机号为18****2260；账单月份填2026-07,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0261,咨询一下，如何查询转账限额，相关信息如下：脱敏账号填账户尾号2048。银行为示例银行B,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0262,你好，券名称：品类八折券。这张券2026-04-12就过期了吗,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0263,我这边的信息是：绑定手机号：15****7579。收货地址默认改成北京的那个,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0264,用户: 号码业务的诉求是办理号码挂失。 系统: 好的，还有需要确认的信息吗？ 用户: 您好，号码业务这边，手机号就按15****0850。 用户: 更正一下：号码业务的手机号以19****9453为准。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0265,订单号为EC-C23F015A4B02F50F。能开云闪付的支付凭证吗,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0266,分期付款有手续费吗。补充信息：支付方式是支付宝 订单号为EC-3F7BB05DF2131240,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0267,你好，分期付款有手续费吗。补充信息：订单号是EC-7A451EC462BB9ADE,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0268,可以用微信支付付款吗 订单号：EC-D0A74371DACCDA05,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0269,用户请求: 我需要催促派送。快递单号为ZT393318645138 主题: 用户希望催促派送。 所需信息: 需要补充城市。,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0270,退款显示成功但我微信支付里没收到。补充信息：订单号是EC-A632748E4F0A0338；涉及金额：608.49,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0271,用户: 您好，网约车的诉求是登记网约车投诉。 用户: 网约车这边，原因就按行程有变。 用户: 网约车的订单号是EC-EA10F254CBDAB91A。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0272,客服你好，支持货到付款吗 订单号是EC-49A810F2CE9A81B6；支付方式为花呗,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0273,你好，刚下单的垃圾桶能取消吗，还没付款 订单号：EC-50005C0D7CE894AB，下单日期：2026-08-28,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0274,帮我确认收货，散粉已签收 下单日期为2026-05-18,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0275,用户: 投诉的诉求是登记投诉。 系统: 还有其他信息需要补充吗？ 用户: 客服你好，关于投诉，原因：质量有问题。 系统: 请继续说明，我在记录。 用户: 投诉的订单号是EC-F46763828CC429F1。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0276,用户: 支付的诉求是核查支付失败。 用户: 支付的订单号是EC-5099E9497C47A82C。 系统: 好的，还有需要确认的信息吗？ 用户: 我说的是支付业务，支付方式填银行卡。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0277,客服你好，查下示例银行C的卡卡尾号6115是否已被冻结,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0278,快递ST494367486994显示签收了但我没收到。补充信息：承运商是中通,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0279,帮我查一下订单EC-094F43FFDAD70E81到哪了,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0280,围巾支持花呗分期吗。补充信息：支付方式：花呗 订单号是EC-F15416BFB57A2225,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0281,订单号为EC-D77EA4458A12EBA6。极兔快递员态度太差了，投诉,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0282,我的示例银行B银行卡卡尾号5507丢了，我要挂失,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0283,学习桌不要了，直接退钱吧 订单号为EC-25234725933C7D96,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0284,破壁机还有货吗,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0285,可以用银行卡付款吗。补充信息：订单号：EC-5A217A6B670EB3CD,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0286,我的发票开好了吗，订单EC-12FAF25B715F0A2E,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0287,涉及金额为4837.37。EC-88DA27002967D8A9的退款麻烦加急处理,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0288,手机号为13****1321 账单月份：2026-05 金额为89.17。我想核查异常扣费,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0289,脱敏卡号：卡尾号0044，银行：示例银行A。我希望查询银行卡状态,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0290,我这边的信息是：订单号为EC-8A103BBFEE8E9C02。可以用支付宝付款吗,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0291,我要投诉！空气炸锅发错货了，客服一直不处理 订单号：EC-B5886B52BAF4A1F7,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0292,用户请求: 请帮忙申请仅退款 补充：订单号：EC-D042416907E1A639；支付方式为银行卡 主题: 用户希望申请仅退款。 所需信息: 需要补充金额。,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0293,用户: 课程的诉求是查询课程价格。 系统: 我会按您提供的信息记录。 用户: 客服你好，课程的课程名称是商务英语。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0294,你们这售后效率太低了，我要投诉 订单号是EC-492422DE81B9E729,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0295,49.92元可以分几期,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
-public-0296,我的示例银行B银行卡卡尾号9068丢了，我要挂失,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0297,咨询一下，如何核查学习账户登录异常。手机号：19****1402，登录方式是账号密码,special,special,规则：风险/钱/隐私/安全,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
-public-0298,用户请求: 我想查询支付方式。订单号是EC-1FBF40C37403C1EC 主题: 用户希望查询支付方式。 所需信息: 需要补充支付方式。,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0299,订单EC-C49D50DE7EDB6953都三天了怎么还不发货,decision,decision,规则：售后/订单需要处理,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
-public-0300,怎么注销账号 绑定手机号是19****8461,chat,chat,规则：普通闲聊,public-customer-service,0,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0001,我设了密码～～～,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0002,"我真的想说,你最近肿么就没一天好日子可以舒坦点过~~,要不要去烧香拜佛？？",decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0003,你回瓜沥啦,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0004,我貌似看到你身份证号了,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0005,付款后填写完资料提交时显示“安全代码不匹配”有人知道咋回事吗,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0006,请吃饭咯,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0007,加油拉，我都同自己打打气先得,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0008,你喜欢和你拍照的男朋友啊！,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0009,想买就买还给自己找契机了我要抢蓝色的！,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0010,分装是一圈胶带缠在塑料卡上那个吗,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0011,太夸张了，人家只是说你水军，你就要骂人，这语气，句句都是满满的酸涩……,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0012,啊嘞，抢同事生意，小心我举报你,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0013,莫生气啊，大晚上的,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0014,注意酒店安全就好了我觉得,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0015,男票叫一个特别好玩的女生叫老婆我都忍了就怕一吵架就分手了,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0016,毛茸茸和亮晶晶吧…嘿嘿…过两天回沈阳？这么棒啊！你们没开学嘛？哪天回来啊？可以来找我玩哦…请你吃饭…还可以一起自习…,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0017,3d车贴，刚看到贴纸边缘了,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0018,尽量晚上不要吃饭对身体好,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0019,有没有刷单购物诈骗的？,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0020,哥，他们说，你们分手了，是不是真的，别学文章啊！,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0021,我以为你会最后出现在镜头里，为了等着看你一眼，一直看他们磨磨唧唧的告别女神都提醒好几遍了，结果，最后，我竟然没看到你！！！！！！,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0022,你居然背着我去看电影,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0023,天呐酵墅的面包改天要去吃,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0024,举报了发姐妹照片都不推一推脸,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0025,有暂住证\'在当地办可以吗？\'\'身上只带身份证\'没带户口簿,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0026,更何况，你咋知道高三毕业就一定未成年嘞，万一别人上学晚呢？,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0027,啥时候请我吃饭,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0028,南方吃饭是有公筷的。,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0029,在阳光下才是紫色的美我也动心,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0030,异地刚分手,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0031,太阳当空照,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0032,我在想，如果这部剧播完我该怎么办啊？,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0033,我跟我爸妈说你要跟我分手,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0034,是不是该请我吃饭了,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0035,你咋不找我？~！,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0036,要不要一起吃个饭,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0037,你的姐妹很漂亮能约吗,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0038,不好意思一直在看直播提出问题可以但是不是让你随意踩,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0039,和你的手机分手,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0040,你真奢侈，我想问你要不要一起去做SPA,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0041,我没有深水潜水证也，只能浮浅。徐小妞貌似还不会游泳，所以不知道她愿意不,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0042,大半辈子不联系的，结婚的就来电话。。。次奥,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0043,哈哈哈我这不准备借钱你嘛你不换我就可以换了比我的3.5总要好咯,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0044,小心啊我脚拗柴一周都还走不了路,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0045,看清明节我要不要去南京如果不去蓝后我们约约约,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0046,虽然情侣做得不对，但查身份证真的挺烦的。。,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0047,你是真的喜欢这个包款,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0048,哇塞你们俩是去约会了么,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0049,分手了！,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0050,最近我看的那一本，隐婚100分：惹火娇妻嫁一送一挺好看的女主很霸气性格不软弱男主是总裁人设男二是黑道枭雄挺好看的不知道你看过没，男二非常霸道对女主特好，就是不会追女主，不会说情话只会威胁她然后绑着她结果被男一截胡了,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0051,你好坏啊将人家的隐私抛上网还附带小裤裤。,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0052,博主的意思是即使我们相隔千里我还是可以请你们吃饭,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0053,跳舞的身材肯定好，曲靖呢,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0054,家暴,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0055,白裙子配杏色平底鞋好好看！！,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0056,出国又怎么了？出国了还会回国啊！有男朋友又怎么了？有男朋友还是会分手啊！,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0057,我爱你啊你还回来吗,decision,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0058,如果我今晚都无动静记得帮我报警我可能被人拐了,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0059,不瘦10斤请我吃饭，瘦了10斤我请你请我吃饭,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0060,杀狗官的林大侠是肖老师的原创吗？,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0061,我把你叫醒,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0062,情商密码在哪买？,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0063,悄悄过去留下小秘密,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0064,嫂嫂好,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0065,你上班时间是几点到几点啊,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0066,有什么不好意思问的！你问嘛我们来回答你,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0067,我一个远房的表姐超小只,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0068,19号吃饭，18号我们还是照旧网球吧,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0069,我的老师全程冷脸头都没抬几下中间还有一个老师出去了,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0070,说不清楚，所以就不报警？这理由够可以。还有我只是以那些键盘侠的口吻回复他们，如果你觉得我是键盘侠，那就是默认他们也是。,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0071,还不分手？,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0072,主子掉毛严重吗,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0073,身份证不是不能带妆吗,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0074,未成年要不,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0075,想分手了，不想结婚,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0076,我现在也讨厌你,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0077,你是谁,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0078,怎么感觉你到处觅食？都不回家吃饭。,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0079,昨晚去酒店吃饭回来就不舒服了，不懂是感冒还是吃了不合适的东西，一身肌肉都痛，头也痛，还想吐,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0080,吾饮良品还蛮好喝的,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0081,请吃饭有我没？,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0082,男朋友土生土长杭州人…本来打算毕业去找他…共同在杭州生活…但是我觉得他已经不喜欢我了…今晚打算说分手杭州…我也可能不会再去了吧…再见了杭州,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0083,世界首富就整天让人请吃饭？！,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0084,我想我可以一个人生活。。。啦啦啦,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0085,原来还没有吃饭哦？,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0086,叼了，唉每天都一个人去看电影，买票的时候看到旁边是两个被买掉的座位都不想坐这些小情侣旁边,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0087,来来来，让我们相约一起看电影吧,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0088,祝你这次和G分手,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0089,来来来约会,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0090,哥是不想挂科，加上在宿舍略颓,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0091,不加班请我吃饭呗,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0092,有什么约会？,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0093,7号了今天。,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0094,我也愿意拉着你走，就是你现在胖了我有点拉不动,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0095,你已经都不搭理我们了好么,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0096,别不愉快什么都不能影响吃饭的心情,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0097,我说我不爱吃饭你就可劲吃,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0098,我就在上海，去年就是去了江湾，还是上海最好，连续两天，可以约！！！只不过好了黄牛了,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0099,乖~给你讲个秘密我在寝室的,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0100,加油亲快快好起来～～,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0101,你就是想约我看电影吃糖，请直说,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0102,啥时候请我吃饭啊,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0103,我刚分手,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0104,你们家宝贝要不要来噢。,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0105,总有一些人，让人觉得这个冬天特别温暖,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0106,我还没到？你报警了吗？,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0107,改天遇到以前的室友请他喝盘酒叙旧叙旧,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0108,快看热搜郑恺要分手了,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0109,可乐不会长胖！每日饮食要搭配好，不要吃饭，吃菜就好！！,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0110,幸福的孩子什么时候出来阿~带我去吃饭,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0111,男朋友的妹妹就是这样，我讨厌死了又没立场骂她却还要憋着和她一起吃饭,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0112,分手快乐祝你快乐,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0113,我以为你突然掉下去了就拉着你,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0114,充绒量有没有这么多我也不知道。卖家这么说我也不知道怎么验证,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0115,分手后怎么样快速走出失恋,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0116,什么不好，妻管严,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0117,分手快乐…,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0118,。。我早分手了啊你不知道的啊,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0119,这会儿还这么多人呐，哈哈，我开玩笑的，昨儿看电影回来晚些，以后一定早睡早起！不吃大肉包纸！,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0120,这是谁？今天约会很开心？,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0121,你吃的自助餐吗,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0122,看时间～～有没有很神～,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0123,涉黄举报了,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0124,你呢~~是不是要请吃饭了？,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0125,改天我喝咖啡，你弹琴吧！,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0126,终于看到学渣了,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0127,晚安芝麻……但是我真的好难过，我给他发了无数条消息他都能视而不见，即便分手也要说清楚吧，电话也不接，我真的谈恋爱谈到我这个份上我很绝望,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0128,默默的点了举报,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0129,情人节前分手?,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0130,现在我们年轻人都看开了。恋爱算什么？有可能分手。结婚又怎样？离婚的也很多。离婚又怎样？离婚的那么多也不会死。总之可以说是很佛系了。最重要是自己开心。。。,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0131,三文鱼吃到撑,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0132,你家门口是景区,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0133,做梦都梦到在吃,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0134,巨你咋啦，,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0135,大一就一次过了考了80多,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0136,学渣注定只能学文,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0137,最近株洲巨冷，长沙估计也是，多穿衣服多吃饭！,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0138,？谁谈恋爱了我没有那个双鱼我没答应,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0139,诶，恭喜你想我新方法,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0140,借我点，我揭不开锅了,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0141,因为某人去约会了所以你落单了,chat,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0142,我还没睡着,chat,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0143,好心分手,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0144,可是我周五就回家了，国庆后再约吧～,decision,chat,规则：普通闲聊,public-lccc,1,Slim-LCCC line 10000; mapped=chat; 规则：普通闲聊; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0145,我还有问题，那些分手时不挽留的男生是怎么想的，就是因为不喜欢了吗，还是因为累了,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0146,什么时候和鹿晗分手？？？,chat,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0147,生日快乐，清明请我吃饭,decision,decision,规则：邀约/承诺/时间,public-lccc,1,Slim-LCCC line 10000; mapped=decision; 规则：邀约/承诺/时间; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0148,我们分手了然后又和好了,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0149,昨天分手了他说没之前那么喜欢了。吵架闹矛盾还可以解决，但不喜欢了就是不喜欢了不想让感情变质还不如放手保留那份美好的回忆，谢谢你的出现让我成长，再见不负遇见。有缘看到这里抱抱我好吗,special,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0150,你忘记来帮我装奖状，我只要电钻和固定的钉子，能借我不！,decision,special,规则：风险/钱/隐私/安全,public-lccc,1,Slim-LCCC line 10000; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=AI-ModelScope/Slim-LCCC-zh
+public-0151,我这边的信息是：绑定手机号为19****8626。账号登不上了，提示密码错误,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0152,用户请求: 麻烦协助申请退货退款。原因为色差太大；商品名称是垃圾袋 主题: 用户希望申请退货退款。 所需信息: 需要补充订单号。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0153,查一下中通单号ZT762897193221,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0154,我的订单EC-058D6789949510FE怎么还没动静。补充信息：商品：书架,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0155,查一下极兔单号JT860711621751,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0156,用户请求: 我需要查询退款进度 补充：订单号是EC-590E719D36FEC0AC，支付方式是银行卡 主题: 用户希望查询退款进度。 所需信息: 需要补充金额。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0157,我的账号被冻结了怎么回事。补充信息：绑定手机号：18****3116,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0158,用户: 客服你好，学习账户的诉求是核查学习账户登录异常。 系统: 了解，以您最新说明为准。 用户: 你好，学习账户信息补充一下，登录方式为手机号验证码。 用户: 学习账户信息补充一下，手机号为18****0826。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0159,用户请求: 咨询一下核查用券异常 补充：优惠券：品类八折券 主题: 用户希望核查用券异常。 所需信息: 需要补充商品名称。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0160,涉及金额为919.49。EC-7DF9A077298FDF3B的退款麻烦加急处理,special,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0161,你好，订单号：EC-BF567FE16F70BA14 支付方式为信用卡。支持货到付款吗,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0162,怎么注销账号。补充信息：绑定手机号：18****9955,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0163,分期付款有手续费吗。补充信息：订单号是EC-79B2BDE4A2FE8B51,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0164,订单号：EC-B918C28E3B188248。退的1417.50元怎么还没退回来,special,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0165,441.50元可以分几期 支付方式是银行卡,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0166,订单号：EC-E1FA5173F564053F。投诉商家虚假宣传，料理机与描述完全不符,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0167,手机收不到验证码，13****9593,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0168,你好，我这边的信息是：券名称为新人专享券。会员日的券什么时候发放,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0169,用户请求: 请帮忙查询商品库存。颜色为白色 主题: 用户希望查询商品库存。 所需信息: 需要补充商品名称。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0170,用户: 投诉的诉求是登记投诉。 系统: 收到，请继续补充。 用户: 投诉这边，原因就按配件缺失。 用户: 投诉信息补充一下，订单号为EC-D6EB58CE60A68876。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0171,用户请求: 商品名称是微波炉；订单号是EC-077EFD67618F4AFF。咨询一下申请换货 主题: 用户希望申请换货。 所需信息: 需要补充原因。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0172,我这边的信息是：订单号为EC-D8AE98D93A38CA08。银行卡付不了款，急死人了,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0173,收货地址默认改成济南的那个。补充信息：绑定手机号：18****1283,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0174,下单日期为2026-06-10；商品：牛仔裤。取消订单EC-0F92546EF82FD23A，拍错了,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0175,承运商：圆通。催催我的包裹，JT560651212435，着急用,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0176,订单号EC-D88EB943B5C294E9。老花镜出现尺寸与描述不符，我想退货退款。先查询政策，不要提交申请。我已上传商品问题照片作为凭证。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0177,客服你好，我的退货申请EC-4E730117094BEF39处理到哪一步了。补充信息：商品是精华水,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0178,快递单号：BT693462172603。承运商为百世。收到的包裹外包装破了，袜子也压坏了,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0179,蓝牙鼠标出现发错货，我想退货退款。 订单号：EC-362ED93F33C17C7C,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0180,帮我查下重庆云启电子商务有限公司抬头的发票状态 订单号是EC-CEF30DD5A70E1240,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0181,我这边的信息是：下单日期是2026-08-02。取消订单EC-F9963FB40E929B15，拍错了,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0182,化妆棉出现七天无理由，我想退货退款。。对应订单是EC-2EB343D24373D159。,special,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0183,绑定手机号换了，帮我改成15****2670,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0184,账号登不上了，提示密码错误 绑定手机号为18****4488,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0185,用户: 账户的诉求是核查账户异常。 系统: 了解，以您最新说明为准。 用户: 客服你好，账户信息补充一下，手机号为15****4710。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0186,用户: 账户的诉求是核查账户异常。 系统: 我会按您提供的信息记录。 用户: 账户信息补充一下，手机号为19****7677。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0187,承运商是韵达；快递单号是YD785890891524。我的电动牙刷发的什么快递，到哪了,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0188,订单EC-BD29FB44D752E037的书法基础报名因为重复报名需要取消,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0189,用户请求: 我想查询发票。发票抬头为东莞云启科技有限公司 主题: 用户希望查询发票。 所需信息: 需要补充订单号。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0190,用户请求: 商品名称：围巾。我想领取优惠券 主题: 用户希望领取优惠券。 所需信息: 需要补充优惠券。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0191,你好，我这边的信息是：快递单号：YT212208951982。承运商为圆通。我买的筋膜枪现在到哪个城市了,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0192,我这边的信息是：订单号为EC-D90EEEDB0B38A656。支持货到付款吗,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0193,用户请求: 我想核查异常扣费 补充：金额为23.53 主题: 用户希望核查异常扣费。 所需信息: 需要补充手机号、账单月份。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0194,用户: 会员的诉求是办理积分权益。 系统: 了解，以您最新说明为准。 用户: 会员这边，优惠券就按会员日五折券。 用户: 我说的是会员业务，会员等级填铂金会员。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0195,积分咋兑换满199减30。补充信息：会员等级是钻石会员,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0196,银行卡付不了款，急死人了 订单号是EC-D4B2374398ACB12B,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0197,我希望登记网约车投诉 信息补充：原因填行程有变，订单号填EC-5491486FC80FB4AE,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0198,用户: 投诉的诉求是登记投诉。 系统: 好的，还有需要确认的信息吗？ 用户: 投诉信息补充一下，订单号为EC-272DA9BEAD7ADFE7。 用户: 撤回投诉的订单号信息，先留空。 用户: 投诉的原因是配件缺失。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0199,用户: 会员的诉求是查询会员权益。 用户: 会员信息补充一下，会员等级为铂金会员。 系统: 了解，以您最新说明为准。 用户: 撤回会员的会员等级信息，先留空。 用户: 会员的优惠券是会员日五折券。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0200,学员王同学想把CL-91B57479DF57C207班的课调到2026-12-10,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0201,用户: 物流的诉求是核查物流异常。 系统: 好的，还有需要确认的信息吗？ 用户: 我说的是物流业务，快递单号填DPK977248547079。 系统: 好的，还有需要确认的信息吗？ 用户: 我说的是物流业务，城市填西安。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0202,撤销换货申请，东西我将就用了。补充信息：订单号为EC-02245BD51F00DCAA；商品是雨伞,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0203,您好，订单号为EC-E335D55CBE8B13CE。可以用白条付款吗,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0204,退款什么时候到账啊，订单EC-77EEC5E8B813E3CB,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0205,绑定手机号换了，帮我改成15****3193,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0206,用户: 支付的诉求是核查支付失败。 系统: 还有需要更正的内容吗？ 用户: 我说的是支付业务，支付方式填银行卡。 系统: 了解，以您最新说明为准。 用户: 支付信息补充一下，订单号为EC-E616EFA9189DDD1F。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0207,麻烦核实直发梳的不喜欢了问题，我打算仅退款。先查询政策，不要提交申请。 订单号：EC-DF9D8976A62E2366,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0208,退款显示成功但我云闪付里没收到 涉及金额：97.85,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0209,麻烦协助查询转账限额。脱敏账号填账户尾号1802 银行：示例银行B,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0210,用户请求: 麻烦协助查询发票。发票抬头为福州云启电子商务有限公司 主题: 用户希望查询发票。 所需信息: 需要补充订单号。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0211,你好，请帮我查询存款到期日，相关信息如下：存款类型填整存整取存款。脱敏账号为账户尾号0077。期限为三年,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0212,垃圾桶不要了，直接退钱吧。补充信息：涉及金额：2431.26,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0213,你好，请帮我查询转账进度，相关信息如下：金额：103.19；脱敏账号：账户尾号8977；日期为2026-09-10,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0214,客服你好，收货地址默认改成贵阳的那个,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0215,用户: 贷款的诉求是查询提前还款流程。 用户: 贷款的贷款编号是LN-8547E944D35FBFD6。 系统: 了解，以您最新说明为准。 用户: 您好，贷款这边，金额就按2935.77。 用户: 确认一下，最终贷款的金额是1197.19。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0216,用户: 支付的诉求是核查支付失败。 用户: 支付的支付方式是银行卡。 用户: 关于支付，订单号：EC-33A50AC759CD8F13。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0217,你好，我这边的信息是：商品是豆浆机，订单号为EC-4B12DA179ECA4A82。我想取消2026-05-20下的那笔订单,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0218,用户请求: 商品名称是折叠椅。麻烦协助核查用券异常 主题: 用户希望核查用券异常。 所需信息: 需要补充优惠券。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0219,客服你好，账号登不上了，提示密码错误 绑定手机号为19****7036,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0220,我这边的信息是：商品：拉杆箱。东西到了，确认一下收货，订单EC-83E862A37913DDC1,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0221,用户请求: 咨询一下查询优惠券规则 补充：商品名称是电吹风 主题: 用户希望查询优惠券规则。 所需信息: 需要补充优惠券。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0222,用户: 优惠券的诉求是核查用券异常。 用户: 优惠券信息补充一下，优惠券为满199减30。 系统: 我会按您提供的信息记录。 用户: 优惠券这边，商品名称就按口红。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0223,客服你好，自有品牌台灯开不了机，申请售后维修 订单号：EC-DF6D8C7F1A6D799D,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0224,我这边的信息是：下单日期是2026-08-06。订单EC-2E6EB7DCC3E4E682我已经收到了，帮我确认收货,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0225,客服你好，订单号为EC-5DAE731187EBDB80 商品是项链。撤销换货申请，东西我将就用了,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0226,你好，物流显示已签收，可是我没收到老花镜啊 承运商为百世,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0227,账户账户尾号6781的一年定期存款何时到期,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0228,用户: 物流的诉求是修改配送地址。 系统: 还有其他信息需要补充吗？ 用户: 物流信息补充一下，快递单号为DPK433050350240。 用户: 物流信息补充一下，城市为宁波。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0229,扣了165.59元但订单显示未支付,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0230,手机收不到验证码，18****2032,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0231,客服你好，订单EC-6A076E88D7F05B2B都三天了咋还不发货 商品：鞋架,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0232,电子发票发到我邮箱了吗。补充信息：订单号为EC-C910250B057D9A8F,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0233,用户: 转账的诉求是查询转账限额。 用户: 关于转账，银行：示例银行C。 系统: 收到，请继续补充。 用户: 转账这边，脱敏账号就按账户尾号7810。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0234,用户: 客服你好，优惠券的诉求是核查用券异常。 用户: 关于优惠券，优惠券：无门槛5元券。 系统: 还有需要更正的内容吗？ 用户: 优惠券这边，商品名称就按衣架。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0235,我这边的信息是：绑定手机号：13****6892。如何注销账号,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0236,手机号是19****9099。请帮我办理号码挂失,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0237,快递SF948539758358卡在石家庄三天了，催一下,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0238,用户请求: 发票抬头：杭州云启电子商务有限公司。我需要修改发票 主题: 用户希望修改发票。 所需信息: 需要补充订单号。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0239,我这边的信息是：承运商是中通。快递SF769150262397帮我改送到南昌的新地址,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0240,用户: 投诉的诉求是登记投诉。 系统: 还有需要更正的内容吗？ 用户: 投诉信息补充一下，订单号为EC-1A8EAACA4D2BEFDB。 用户: 投诉的原因是质量有问题。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0241,我的账号被冻结了怎么回事。补充信息：绑定手机号为15****5389,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0242,这张券2026-06-15就过期了吗。补充信息：券名称：品类八折券,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0243,订单号：EC-F4C7F547D479D107。电子发票麻烦重开一张，抬头改为郑州云启科技有限公司，税号91HXM5CDC8722LX3J9,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0244,用户: 会员的诉求是查询会员权益。 系统: 好的，已了解您的需求。 用户: 会员这边，优惠券就按满199减30。 系统: 我会按您提供的信息记录。 用户: 会员这边，会员等级就按金卡会员。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0245,用户请求: 我需要登记投诉。订单号：EC-EB0FB80FC55A47D8 主题: 用户希望登记投诉。 所需信息: 需要补充原因。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0246,用户: 客服你好，优惠券的诉求是核查用券异常。 系统: 了解，以您最新说明为准。 用户: 我说的是优惠券业务，商品名称填路由器。 用户: 优惠券的商品名称不要用之前那个了，换成洗面奶。 用户: 优惠券这边，优惠券就按满299减50。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0247,学员王同学想把CL-52D67DD0D6ED4B1B班的课调到2027-01-04,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0248,用户请求: 商品名称为眼霜。咨询一下咨询商品信息 主题: 用户希望咨询商品信息。 所需信息: 需要补充颜色。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0249,用户: 投诉的诉求是登记投诉。 系统: 好的，已了解您的需求。 用户: 客服你好，我说的是投诉业务，订单号填EC-A654E8EEC1AC3D29。 系统: 我会按您提供的信息记录。 用户: 投诉这边，原因就按质量有问题。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0250,用户: 您好，投诉的诉求是登记投诉。 用户: 投诉这边，原因就按质量有问题。 用户: 关于投诉，订单号：EC-BBD1EDA4C7E0A56A。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0251,你好，退款都五天了还没到账，催一下 涉及金额：176.26 订单号是EC-1E230F58EB1D25DC,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0252,订单EC-AC61F336F42E8255的商务英语报名因为个人计划有变需要取消,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0253,我要投诉订单EC-835DD8B61F782F1A，原因是出行计划取消,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0254,订单EC-93273989FEC2E4B4我已经收到了，帮我确认收货,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0255,用户: 账户的诉求是核查账户异常。 系统: 请继续说明，我在记录。 用户: 你好，我说的是账户业务，手机号填18****7898。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0256,用户: 支付的诉求是咨询分期支付。 系统: 请继续说明，我在记录。 用户: 支付信息补充一下，支付方式为银行卡。 系统: 了解，以您最新说明为准。 用户: 你好，支付信息补充一下，订单号为EC-41620BCF86C910EC。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0257,用户: 转账的诉求是查询转账限额。 系统: 我会按您提供的信息记录。 用户: 我说的是转账业务，脱敏账号填账户尾号0071。 用户: 你好，关于转账，银行：示例银行D。 用户: 确认一下，最终转账的银行是示例银行B。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0258,退的246.09元怎么还没退回来,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0259,我搬家了，ZT918531438195能改地址吗。补充信息：承运商：申通,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0260,您好，咨询一下，如何核查异常扣费。金额填37.55；手机号为18****2260；账单月份填2026-07,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0261,咨询一下，如何查询转账限额，相关信息如下：脱敏账号填账户尾号2048。银行为示例银行B,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0262,你好，券名称：品类八折券。这张券2026-04-12就过期了吗,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0263,我这边的信息是：绑定手机号：15****7579。收货地址默认改成北京的那个,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0264,用户: 号码业务的诉求是办理号码挂失。 系统: 好的，还有需要确认的信息吗？ 用户: 您好，号码业务这边，手机号就按15****0850。 用户: 更正一下：号码业务的手机号以19****9453为准。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0265,订单号为EC-C23F015A4B02F50F。能开云闪付的支付凭证吗,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0266,分期付款有手续费吗。补充信息：支付方式是支付宝 订单号为EC-3F7BB05DF2131240,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0267,你好，分期付款有手续费吗。补充信息：订单号是EC-7A451EC462BB9ADE,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0268,可以用微信支付付款吗 订单号：EC-D0A74371DACCDA05,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0269,用户请求: 我需要催促派送。快递单号为ZT393318645138 主题: 用户希望催促派送。 所需信息: 需要补充城市。,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0270,退款显示成功但我微信支付里没收到。补充信息：订单号是EC-A632748E4F0A0338；涉及金额：608.49,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0271,用户: 您好，网约车的诉求是登记网约车投诉。 用户: 网约车这边，原因就按行程有变。 用户: 网约车的订单号是EC-EA10F254CBDAB91A。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0272,客服你好，支持货到付款吗 订单号是EC-49A810F2CE9A81B6；支付方式为花呗,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0273,你好，刚下单的垃圾桶能取消吗，还没付款 订单号：EC-50005C0D7CE894AB，下单日期：2026-08-28,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0274,帮我确认收货，散粉已签收 下单日期为2026-05-18,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0275,用户: 投诉的诉求是登记投诉。 系统: 还有其他信息需要补充吗？ 用户: 客服你好，关于投诉，原因：质量有问题。 系统: 请继续说明，我在记录。 用户: 投诉的订单号是EC-F46763828CC429F1。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0276,用户: 支付的诉求是核查支付失败。 用户: 支付的订单号是EC-5099E9497C47A82C。 系统: 好的，还有需要确认的信息吗？ 用户: 我说的是支付业务，支付方式填银行卡。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0277,客服你好，查下示例银行C的卡卡尾号6115是否已被冻结,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0278,快递ST494367486994显示签收了但我没收到。补充信息：承运商是中通,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0279,帮我查一下订单EC-094F43FFDAD70E81到哪了,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0280,围巾支持花呗分期吗。补充信息：支付方式：花呗 订单号是EC-F15416BFB57A2225,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0281,订单号为EC-D77EA4458A12EBA6。极兔快递员态度太差了，投诉,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0282,我的示例银行B银行卡卡尾号5507丢了，我要挂失,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0283,学习桌不要了，直接退钱吧 订单号为EC-25234725933C7D96,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0284,破壁机还有货吗,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0285,可以用银行卡付款吗。补充信息：订单号：EC-5A217A6B670EB3CD,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0286,我的发票开好了吗，订单EC-12FAF25B715F0A2E,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0287,涉及金额为4837.37。EC-88DA27002967D8A9的退款麻烦加急处理,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0288,手机号为13****1321 账单月份：2026-05 金额为89.17。我想核查异常扣费,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0289,脱敏卡号：卡尾号0044，银行：示例银行A。我希望查询银行卡状态,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0290,我这边的信息是：订单号为EC-8A103BBFEE8E9C02。可以用支付宝付款吗,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0291,我要投诉！空气炸锅发错货了，客服一直不处理 订单号：EC-B5886B52BAF4A1F7,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0292,用户请求: 请帮忙申请仅退款 补充：订单号：EC-D042416907E1A639；支付方式为银行卡 主题: 用户希望申请仅退款。 所需信息: 需要补充金额。,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0293,用户: 课程的诉求是查询课程价格。 系统: 我会按您提供的信息记录。 用户: 客服你好，课程的课程名称是商务英语。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0294,你们这售后效率太低了，我要投诉 订单号是EC-492422DE81B9E729,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0295,49.92元可以分几期,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json
+public-0296,我的示例银行B银行卡卡尾号9068丢了，我要挂失,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0297,咨询一下，如何核查学习账户登录异常。手机号：19****1402，登录方式是账号密码,special,special,规则：风险/钱/隐私/安全,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=special; 规则：风险/钱/隐私/安全; source_dataset=zhouyang55666/customer_json
+public-0298,用户请求: 我想查询支付方式。订单号是EC-1FBF40C37403C1EC 主题: 用户希望查询支付方式。 所需信息: 需要补充支付方式。,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0299,订单EC-C49D50DE7EDB6953都三天了怎么还不发货,decision,decision,规则：售后/订单需要处理,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=decision; 规则：售后/订单需要处理; source_dataset=zhouyang55666/customer_json
+public-0300,怎么注销账号 绑定手机号是19****8461,chat,chat,规则：普通闲聊,public-customer-service,1,supplement_v2.jsonl line 132985; mapped=chat; 规则：普通闲聊; source_dataset=zhouyang55666/customer_json

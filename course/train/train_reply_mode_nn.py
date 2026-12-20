@@ -217,7 +217,7 @@ def main() -> int:
         "macro_f1_mean": round(float(np.mean(f1s)), 4),
         "macro_f1_std": round(float(np.std(f1s)), 4),
         "runs": runs,
-        "note": "281-row course dataset; 79 synthetic hard cases; test includes synthetic rows",
+        "note": f"{len(rows)}-row reviewed training set; includes public Slim-LCCC / customer-service rows after review",
     }
     (out / "metrics.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     (out / "tuning.json").write_text(json.dumps(tuning, ensure_ascii=False, indent=2), encoding="utf-8")
