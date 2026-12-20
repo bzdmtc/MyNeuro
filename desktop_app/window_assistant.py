@@ -137,6 +137,7 @@ class WindowReplyApp:
         self.heartbeat_thread = None
         self.ui_queue: queue.Queue = queue.Queue()
         self.hotkey_listener = None
+        self.hotkey_label = CONFIRM_HOTKEY
 
         self._build_ui()
         self.root.after(100, self._pump)
@@ -204,8 +205,9 @@ class WindowReplyApp:
         self.reply_title = tk.Label(head, text="建议回复", bg=PANEL, fg=TEXT,
                                     font=("Microsoft YaHei", 10, "bold"))
         self.reply_title.pack(side="left")
-        tk.Label(head, text=f"{CONFIRM_HOTKEY} 发送", bg=PANEL_2, fg=MUTED,
-                 font=("Consolas", 8)).pack(side="right")
+        self.hotkey_head_label = tk.Label(head, text=f"{CONFIRM_HOTKEY} 发送", bg=PANEL_2, fg=MUTED,
+                                          font=("Consolas", 8))
+        self.hotkey_head_label.pack(side="right")
         self.style_label = tk.Label(head, text="", bg=PANEL, fg=MUTED, font=("Microsoft YaHei", 8))
         self.style_label.pack(side="right", padx=8)
         self.reply_label = tk.Label(card, text="等待新消息…", bg=PANEL, fg=TEXT, anchor="nw", justify="left",
@@ -231,6 +233,7 @@ class WindowReplyApp:
                                   activebackground="#1d4ed8", relief="flat", bd=0, padx=14, pady=7,
                                   state="normal" if CONFIRM_SEND else "disabled")
         self.send_btn.pack(side="right")
+        self._set_hotkey_ui(self.hotkey_label)
 
         self._build_login()
 
@@ -393,13 +396,19 @@ class WindowReplyApp:
                     self.session.post(
                         WEB + "/api/assistant/heartbeat",
                         json={"source": source, "state": state, "version": "desktop-1",
-                              "voice": VOICE, "hotkey": CONFIRM_HOTKEY,
+                              "voice": VOICE, "hotkey": self.hotkey_label,
                               "incoming": self.latest_incoming, "reply": reply,
                               "action": self.last_action, "mode": self.mode,
                               "prompt": self.prompt},
                         headers={"X-CSRF-Token": self.csrf},
                         timeout=4,
                     )
+                    # Pick up a shortcut saved in Web settings and re-register it
+                    # in the dedicated Win32 hotkey thread.
+                    hk = self.session.get(WEB + "/api/hotkey", timeout=4)
+                    if hk.status_code == 200:
+                        label = (hk.json() or {}).get("confirm_hotkey") or CONFIRM_HOTKEY
+                        self.apply_hotkey(label)
                 except Exception:
                     pass
             self.heartbeat_stop.wait(5)
@@ -1080,7 +1089,7 @@ class WindowReplyApp:
                     "text": text,
                     "incoming": self.latest_incoming,
                     "contact": self.contact_var.get().strip() or "对方",
-                    "hotkey": CONFIRM_HOTKEY,
+                    "hotkey": self.hotkey_label,
                     "persona": os.environ.get("ZLR_PERSONA", ""),
                 },
                 headers={"X-CSRF-Token": self.csrf},
@@ -1114,7 +1123,7 @@ class WindowReplyApp:
             self.suggestions = data.get("suggestions", [])[:1]
             if not self.suggestions and data.get("reply"):
                 self.suggestions = [{"style": "建议", "text": data["reply"]}]
-            self.post(f"{self.sentiment} · 建议已复制，按 {CONFIRM_HOTKEY} 确认发送", "ok")
+            self.post(f"{self.sentiment} · 建议已复制，按 {self.hotkey_label} 确认发送", "ok")
             if self.importance == "high":
                 self.post("重要情感信息：建议本人看一眼，已记录到「重要消息」", "muted")
             self.ui_queue.put(("suggestions", self.suggestions))
@@ -1275,39 +1284,114 @@ class WindowReplyApp:
             self.post(f"发送失败：{exc}", "error")
 
     # ---------- hotkeys / UI queue ----------
+    @staticmethod
+    def _parse_hotkey(label: str):
+        """Parse a UI label such as Ctrl+Alt+Enter into Win32 modifiers/VK."""
+        parts = [p.strip().lower() for p in (label or "").replace(" ", "").split("+") if p.strip()]
+        mods = 0
+        key = ""
+        mod_map = {
+            "ctrl": 0x0002, "control": 0x0002,
+            "alt": 0x0001, "shift": 0x0004,
+            "win": 0x0008, "windows": 0x0008, "meta": 0x0008,
+        }
+        key_map = {
+            "enter": 0x0D, "return": 0x0D, "space": 0x20, "tab": 0x09,
+            "esc": 0x1B, "escape": 0x1B, "backspace": 0x08, "delete": 0x2E,
+            "up": 0x26, "arrowup": 0x26, "down": 0x28, "arrowdown": 0x28,
+            "left": 0x25, "arrowleft": 0x25, "right": 0x27, "arrowright": 0x27,
+            "home": 0x24, "end": 0x23, "pageup": 0x21, "pagedown": 0x22,
+        }
+        for i in range(1, 13):
+            key_map[f"f{i}"] = 0x70 + i - 1
+        for part in parts:
+            if part in mod_map:
+                mods |= mod_map[part]
+            else:
+                key = part
+        if not mods or not key:
+            return None
+        vk = key_map.get(key)
+        if vk is None and len(key) == 1 and (key.isalnum()):
+            vk = ord(key.upper())
+        return (mods | 0x4000, vk) if vk else None  # MOD_NOREPEAT
+
+    def _set_hotkey_ui(self, label: str) -> None:
+        self.hotkey_label = label
+        try:
+            self.hotkey_head_label.config(text=f"{label} 发送")
+            self.send_btn.config(text=f"确认发送（{label}）")
+        except Exception:
+            pass
+
+    def apply_hotkey(self, label: str) -> None:
+        label = (label or "").strip()[:40]
+        if not label or label == self.hotkey_label:
+            return
+        self.hotkey_label = label
+        self.ui_queue.put(("hotkey", label))
+
     def _start_hotkeys(self) -> None:
         # RegisterHotKey + a Win32 message pump is more reliable than a low-level
-        # keyboard hook inside games / elevated windows. Each id maps to an action.
+        # keyboard hook inside games / elevated windows. The send key is
+        # configurable from Web settings; replay stays on a safe fixed combo.
         import ctypes
         import ctypes.wintypes as wt
 
         user32 = ctypes.windll.user32
-        mods = 0x0002 | 0x0001 | 0x4000  # MOD_CONTROL | MOD_ALT | MOD_NOREPEAT
-        bindings = {
-            0x5104: (0x20, ("replay", 0)),
-            0x5105: (0x0D, ("send", 0)),
-        }
-        thread_id = wt.DWORD()
+        send_id = 0x5105
+        replay_id = 0x5104
+        replay_mods, replay_vk = (0x0002 | 0x0001 | 0x4000), 0x20
 
         def run():
+            current = None
             registered = []
-            try:
-                thread_id.value = ctypes.windll.kernel32.GetCurrentThreadId()
-                for hid, (vk, _action) in bindings.items():
-                    if user32.RegisterHotKey(None, hid, mods, vk):
-                        registered.append(hid)
-                if not registered:
-                    self.ui_queue.put(("error", "全局热键注册失败（可能被其他程序占用）"))
-                    return
-                msg = wt.MSG()
-                while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) != 0:
-                    if msg.message == 0x0312 and msg.wParam in bindings:
-                        self.ui_queue.put(bindings[msg.wParam][1])
-            finally:
-                for hid in registered:
-                    user32.UnregisterHotKey(None, hid)
+            hotkey_file = ROOT / "desktop_app" / "hotkey.json"
+            last_file_mtime = 0
+            while True:
+                try:
+                    # Web settings writes a tiny local file; this path works even
+                    # when the heartbeat/API request is temporarily unavailable.
+                    try:
+                        if hotkey_file.exists():
+                            mtime = hotkey_file.stat().st_mtime_ns
+                            if mtime != last_file_mtime:
+                                last_file_mtime = mtime
+                                data = json.loads(hotkey_file.read_text(encoding="utf-8"))
+                                label = (data.get("confirm_hotkey") or "").strip()
+                                if label:
+                                    self.apply_hotkey(label)
+                    except Exception:
+                        pass
+                    label = self.hotkey_label
+                    if label != current:
+                        for hid in registered:
+                            user32.UnregisterHotKey(None, hid)
+                        registered = []
+                        parsed = self._parse_hotkey(label)
+                        if parsed:
+                            mods, vk = parsed
+                            if user32.RegisterHotKey(None, send_id, mods, vk):
+                                registered.append(send_id)
+                            else:
+                                self.ui_queue.put(("status", f"快捷键 {label} 注册失败（可能被占用），请换一个", "error"))
+                            if user32.RegisterHotKey(None, replay_id, replay_mods, replay_vk):
+                                registered.append(replay_id)
+                        else:
+                            self.ui_queue.put(("status", f"快捷键格式无效：{label}，请至少包含一个修饰键", "error"))
+                        current = label
+                    msg = wt.MSG()
+                    while user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):
+                        if msg.message == 0x0312:
+                            if msg.wParam == send_id:
+                                self.ui_queue.put(("send",))
+                            elif msg.wParam == replay_id:
+                                self.ui_queue.put(("replay", 0))
+                    time.sleep(0.08)
+                except Exception as exc:  # noqa: BLE001
+                    self.ui_queue.put(("status", f"快捷键监听异常：{exc}", "error"))
+                    time.sleep(0.5)
 
-        self._hotkey_thread_id = thread_id
         threading.Thread(target=run, daemon=True, name="window-hotkeys").start()
 
     def _reassert_topmost(self) -> None:
@@ -1356,6 +1440,8 @@ class WindowReplyApp:
                     self.status.config(text=item[1], fg={"error": ACCENT, "ok": GREEN, "muted": MUTED}.get(item[2], MUTED))
                 elif kind == "latest":
                     self.latest.config(text=item[1] or "等待识别到新的对方消息…")
+                elif kind == "hotkey":
+                    self._set_hotkey_ui(item[1])
                 elif kind == "prompt":
                     prompt, mode = item[1]
                     self.reply_title.config(text="需要你决定" if mode == "decision" else "特殊消息")

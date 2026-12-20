@@ -8,7 +8,7 @@
     if (button) button.setAttribute("aria-label", theme === "dark" ? "切换日间模式" : "切换夜间模式");
   };
   applyTheme(document.documentElement.dataset.theme || "light");
-  const state = { me: null, status: null, coach: null, sources: [], conversations: [], pet: null, assistant: null, healthServices: [], replyEvents: [], ledger: [], ledgerKey: "", feedback: [], importantEvents: [], importantFilter: "all", isAdmin: false, correctionTarget: null };
+  const state = { me: null, status: null, coach: null, sources: [], conversations: [], pet: null, assistant: null, healthServices: [], replyEvents: [], ledger: [], ledgerKey: "", feedback: [], importantEvents: [], importantFilter: "all", isAdmin: false, correctionTarget: null, hotkey: "Ctrl+Alt+Enter" };
   // 项目根目录下的启动脚本；不写死盘符，台式机/笔记本通用。
   const launch = "启动窗口助手.bat";
 
@@ -450,11 +450,10 @@
     $("#settingVoice").textContent = voiceName(info.voice);
   };
 
-  /* Shortcut binding is UI-only (demo); the desktop HUD keeps its real hotkey. */
-  const HOTKEY_KEY = "zlr-hotkey";
+  /* Shortcut binding is stored on the Web backend; HUD polls it every 5s. */
   const DEFAULT_HOTKEY = "Alt+Ctrl+Enter";
   const readHotkey = () => {
-    try { return localStorage.getItem(HOTKEY_KEY) || DEFAULT_HOTKEY; } catch (_) { return DEFAULT_HOTKEY; }
+    return state.hotkey || DEFAULT_HOTKEY;
   };
   const keyLabel = (e) => {
     const mods = [];
@@ -462,8 +461,10 @@
     if (e.ctrlKey) mods.push("Ctrl");
     if (e.shiftKey) mods.push("Shift");
     if (e.metaKey) mods.push("Win");
-    const key = e.key && e.key.length === 1 ? e.key.toUpperCase() : e.key;
-    if (["Control", "Alt", "Shift", "Meta"].includes(e.key)) return "";
+    let key = e.key;
+    if (["Control", "Alt", "Shift", "Meta"].includes(key)) return "";
+    if (key === " ") key = "Space";
+    if (key.length === 1) key = key.toUpperCase();
     return mods.concat([key]).join("+");
   };
   const setHotkeyMessage = (text) => {
@@ -504,8 +505,9 @@
       api("/api/health/services"),
       api("/api/reply-events"),
       api("/api/important-events"),
+      api("/api/hotkey"),
     ]);
-    const [me, status, coach, sources, conversations, pet, assistant, feedback, healthServices, replyEvents, importantEvents] = results;
+    const [me, status, coach, sources, conversations, pet, assistant, feedback, healthServices, replyEvents, importantEvents, hotkey] = results;
     if (me.status === "fulfilled") state.me = me.value.user;
     if (status.status === "fulfilled") state.status = status.value;
     if (coach.status === "fulfilled") state.coach = coach.value;
@@ -520,6 +522,7 @@
     if (healthServices.status === "fulfilled") state.healthServices = healthServices.value.services || [];
     if (replyEvents.status === "fulfilled") state.replyEvents = replyEvents.value.events || [];
     if (importantEvents.status === "fulfilled") state.importantEvents = importantEvents.value.events || [];
+    if (hotkey.status === "fulfilled") state.hotkey = hotkey.value.confirm_hotkey || "Ctrl+Alt+Enter";
     render();
     const key = (state.conversations || []).map((c) => `${c.id}:${c.updated_at}`).join("|")
       + "|" + (state.replyEvents || []).map((e) => `${e.id}:${e.action}:${e.correction ? e.correction.id : 0}`).join("|");
@@ -831,20 +834,46 @@
       if (e.key === "Escape") { hotkeyBox.blur(); return; }
       const value = keyLabel(e);
       if (!value) return;
+      if (!/Alt|Ctrl|Shift|Win/.test(value)) {
+        setHotkeyMessage("全局热键至少需要一个修饰键（Ctrl / Alt / Shift / Win）。");
+        return;
+      }
       hotkeyBox.value = value;
-      setHotkeyMessage("已记录，点“保存偏好”后生效（界面演示）。");
+      setHotkeyMessage("已记录，点“保存偏好”后桌面端会在几秒内生效。");
     });
   }
-  $("#hotkeySave")?.addEventListener("click", () => {
-    try { localStorage.setItem(HOTKEY_KEY, $("#hotkeyInput").value || DEFAULT_HOTKEY); } catch (_) {}
-    setHotkeyMessage("偏好已保存到本机浏览器；桌面端实际热键仍是 Alt+Ctrl+Enter。");
-    renderSettings();
+  $("#hotkeySave")?.addEventListener("click", async () => {
+    const value = $("#hotkeyInput").value || DEFAULT_HOTKEY;
+    setHotkeyMessage("正在保存…");
+    try {
+      const d = await api("/api/hotkey", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
+        body: JSON.stringify({ confirm_hotkey: value }),
+      });
+      state.hotkey = d.confirm_hotkey || value;
+      setHotkeyMessage("已保存到后端；桌面 HUD 会在几秒内切换全局热键。");
+      toast("快捷键已保存");
+      renderSettings();
+    } catch (_) {
+      setHotkeyMessage("保存失败：请确认桌面 HUD 在线并稍后重试。");
+    }
   });
-  $("#hotkeyReset")?.addEventListener("click", () => {
-    try { localStorage.removeItem(HOTKEY_KEY); } catch (_) {}
-    $("#hotkeyInput").value = DEFAULT_HOTKEY;
-    setHotkeyMessage("已恢复默认 Alt+Ctrl+Enter。");
-    renderSettings();
+  $("#hotkeyReset")?.addEventListener("click", async () => {
+    setHotkeyMessage("正在恢复默认…");
+    try {
+      const d = await api("/api/hotkey", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf() },
+        body: JSON.stringify({ confirm_hotkey: DEFAULT_HOTKEY }),
+      });
+      state.hotkey = d.confirm_hotkey || DEFAULT_HOTKEY;
+      $("#hotkeyInput").value = state.hotkey;
+      setHotkeyMessage("已恢复默认 Alt+Ctrl+Enter；桌面 HUD 会在几秒内生效。");
+      renderSettings();
+    } catch (_) {
+      setHotkeyMessage("恢复失败，请稍后重试。");
+    }
   });
 
   const syncHash = () => {

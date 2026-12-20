@@ -65,8 +65,9 @@ powershell -ExecutionPolicy Bypass -File .\launch.ps1 -Stop
 special 召回有限
 768 中心集也不是大数据；扩样含模板改写，0.907 不作泛化结论
 窗口最小化/独占全屏抓不到
-快捷键偏好为界面演示，实际热键仍为默认组合
+快捷键绑定接入 Web 配置，HUD 动态重注册全局热键
 ```
+
 
 
 

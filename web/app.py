@@ -1269,6 +1269,7 @@ async def analyze_media(
 PET_DEFAULTS = {
     "persona_name": "小零",
     "persona_prompt": "",
+    "confirm_hotkey": "Ctrl+Alt+Enter",
 }
 
 
@@ -1312,6 +1313,10 @@ class PersonaSettingsIn(BaseModel):
     persona_prompt: str | None = None
 
 
+class HotkeySettingsIn(BaseModel):
+    confirm_hotkey: str = "Ctrl+Alt+Enter"
+
+
 class ApiSettingsIn(BaseModel):
     base_url: str
     model: str
@@ -1335,6 +1340,36 @@ def persona_put(body: PersonaSettingsIn, request: Request, db=Depends(get_db)):
         updates["persona_prompt"] = updates["persona_prompt"].strip()[:2000]
     merged = write_pet_config({**current, **updates})
     return {"ok": True, "settings": merged}
+
+
+@app.get("/api/hotkey")
+def hotkey_get(request: Request, user=Depends(require_perm("chat.use"))):
+    local_only(request)
+    return {"confirm_hotkey": read_pet_config().get("confirm_hotkey") or "Ctrl+Alt+Enter"}
+
+
+@app.put("/api/hotkey")
+def hotkey_put(body: HotkeySettingsIn, request: Request, user=Depends(require_perm("chat.use"))):
+    local_only(request)
+    value = (body.confirm_hotkey or "").strip()[:40]
+    if not value:
+        return JSONResponse({"error": "快捷键不能为空"}, status_code=400)
+    # The desktop HUD performs the final Win32 parsing; this only stores the
+    # compact key label. Reject obvious junk early so the UI gets feedback.
+    if not any(x in value for x in ("Ctrl", "Alt", "Shift", "Win")):
+        return JSONResponse({"error": "全局热键至少需要一个修饰键（Ctrl/Alt/Shift/Win）"}, status_code=400)
+    current = read_pet_config()
+    merged = write_pet_config({**current, "confirm_hotkey": value})
+    # Local desktop HUD watches this file, so the shortcut takes effect even
+    # if the HUD's heartbeat request is temporarily unavailable.
+    try:
+        (ROOT / "desktop_app" / "hotkey.json").write_text(
+            json.dumps({"confirm_hotkey": merged["confirm_hotkey"]}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+    except Exception:
+        pass
+    return {"ok": True, "confirm_hotkey": merged["confirm_hotkey"]}
 
 
 @app.get("/api/admin/llm")
@@ -1677,6 +1712,7 @@ def admin_page(request: Request, db=Depends(get_db)):
 
 app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
 app.mount("/audio", StaticFiles(directory=AUDIO), name="audio")
+
 
 
 
