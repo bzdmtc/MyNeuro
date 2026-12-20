@@ -98,6 +98,17 @@ high      重要度，不等于阻断
 .\.envs\zlr\python.exe scripts\label_reply_mode_gui.py --csv course\eval\reply_mode_candidates.csv
 ```
 
+公开数据补充（**待人工复核，尚未并入训练集**）：
+
+```text
+Slim-LCCC（Apache-2.0）：AI-ModelScope/Slim-LCCC-zh
+客服任务语料（Apache-2.0，合成）：zhouyang55666/customer_json
+产物：course/eval/reply_mode_public_candidates.csv（300 条，reviewed=0）
+复核：scripts/label_reply_mode_gui.py --csv ...
+合并：scripts/merge_public_reviewed.py（只合并 reviewed=1）
+说明：docs/defense/公开数据来源与复核流程.md
+```
+
 ### 2. 训练与调参
 
 ```powershell
@@ -182,6 +193,7 @@ GitHub 仓库只放代码和网页资源；以下大文件/私密文件未上传
 - `tools/ffmpeg.exe`（本地工具）
 
 本项目当前依赖与运行说明见 [部署手册](docs/部署手册.md)。
+
 
 
 
