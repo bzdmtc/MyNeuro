@@ -182,6 +182,9 @@ _NOISE_LINES = {
     "小号", "QQ", "微信", "发送", "关闭", "最小化", "最大化",
     "消息免打扰", "设为置顶", "删除聊天记录", "文件传输列表",
 }
+# OCR often glues a symbol onto a button label ("发送 |", "关闭 ×"); compare
+# the bare CJK/Latin characters so those still count as UI noise.
+_CANON_NOISE = {re.sub(r"[\s\W_]+", "", x) for x in _NOISE_LINES}
 
 
 def _looks_noise(text: str) -> bool:
@@ -189,6 +192,11 @@ def _looks_noise(text: str) -> bool:
     if not t:
         return True
     if t in _NOISE_LINES:
+        return True
+    canon = re.sub(r"[\s\W_]+", "", t)
+    if canon and canon in _CANON_NOISE:
+        return True
+    if not re.search(r"[\u4e00-\u9fffA-Za-z0-9]", t):
         return True
     if len(t) == 1 and t not in _SHORT_OK:
         return True
